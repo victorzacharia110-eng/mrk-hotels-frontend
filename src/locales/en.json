@@ -1788,8 +1788,8 @@
     "statusServed": "Served",
     "waiter": "Waiter",
     "orderType": "Order type",
-    "dineIn": "Dine in",
-    "hotelMenu": "From hotel menu",
+    "dineIn": "Dine In",
+    "hotelMenu": "From Hotel Menu",
     "saveOrder": "Save Order",
     "updateOrder": "Update Order",
     "refresh": "Refresh",
@@ -1849,7 +1849,7 @@
     "paymentCollected": "Payment collected.",
     "billedToRoom": "Billed to room.",
     "billToRoomConfirm": "Bill {amount} to room {number}?",
-    "atBar": "At bar",
+    "atBar": "At Bar",
     "preparedBy": "Prepared by",
     "itemReady": "Ready",
     "itemServed": "Serve",
@@ -5614,8 +5614,8 @@
       "logout": "Logout"
     },
     "orderTypes": {
-      "dineIn": "IN HOUSE",
-      "takeAway": "TAKE OUT",
+      "dineIn": "In House",
+      "takeAway": "Take Out",
       "roomService": "Room Service",
       "delivery": "Delivery",
       "noCharge": "No Charge"
@@ -6054,8 +6054,7 @@
       "reminderText": "Orders you enter will be saved under the business date: {today}.",
       "reminderTitle": "Close Day",
       "unsettledReminderTitle": "Unsettled orders",
-      "unsettledReminderText": "{count} order(s) from a previous business date are still running or unpaid. Settle or void them on the Day Close screen, then run DAY CLOSE before taking orders on the new working date ({today}).",
-      "takeNewOrders": "Take New Orders",
+      "unsettledReminderText": "{count} order(s) are still running or unpaid. Confirm to continue entering orders on the open business date ({today}). Settle or void these orders before Day Close.",
       "timezoneSaved": "Standard time updated successfully."
     },
     "printer": {

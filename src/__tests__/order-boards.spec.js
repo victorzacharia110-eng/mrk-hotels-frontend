@@ -67,6 +67,25 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
+describe('Order type dropdown labels', () => {
+  it('uses Title Case for every word without changing the API codes', () => {
+    const en = i18n.global.getLocaleMessage('en')
+
+    expect(en.cashier.orderTypes).toMatchObject({
+      dineIn: 'In House',
+      takeAway: 'Take Out',
+      roomService: 'Room Service',
+      delivery: 'Delivery',
+      noCharge: 'No Charge',
+    })
+    expect(en.orders).toMatchObject({
+      dineIn: 'Dine In',
+      hotelMenu: 'From Hotel Menu',
+      atBar: 'At Bar',
+    })
+  })
+})
+
 describe('dates utils — human-readable order date/time', () => {
   it('formats an ISO timestamp as a human date + time', () => {
     const stamp = '2026-09-20T14:35:00'

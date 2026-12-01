@@ -32,9 +32,9 @@ const CAN_PROCEED = ['cashier', 'bartender', 'waiter', 'store_manager', 'hotel_a
 
 let pinia
 
-const mountModal = (role, proceedRoute = 'cashier-day-close', newOrderRoute = '') =>
+const mountModal = (role, proceedRoute = 'cashier-day-close') =>
   mount(DayCloseReminderModal, {
-    props: { proceedRoute, canProceedRoles: CAN_PROCEED, role, newOrderRoute },
+    props: { proceedRoute, canProceedRoles: CAN_PROCEED, role },
     // The SAME pinia the assertions read from — a second instance here would
     // give the component an empty store.
     global: { plugins: [pinia, i18n] },
@@ -213,27 +213,29 @@ describe('DayCloseReminderModal', () => {
     const store = useWorkingDateStore()
     store.blockingOrdersCount = 5
 
-    const wrapper = mountModal('cashier', 'cashier-day-close', 'cashier-dine-in')
+    const wrapper = mountModal('cashier')
 
     expect(wrapper.text()).toContain('Unsettled orders')
-    expect(wrapper.text()).toContain('5 order(s) from a previous business date are still running or unpaid.')
-    expect(wrapper.text()).toContain(`new working date (${store.today})`)
+    expect(wrapper.text()).toContain('5 order(s) are still running or unpaid.')
+    expect(wrapper.text()).toContain('open business date (Friday, September 25, 2026)')
     expect(wrapper.text()).toContain('Proceed to Day Close')
-    expect(wrapper.text()).toContain('Take New Orders')
+    expect(wrapper.text()).toContain('Confirm')
+    expect(wrapper.text()).not.toContain('Take New Orders')
 
     await wrapper.findAll('button')[0].trigger('click')
     expect(push).toHaveBeenCalledWith({ name: 'cashier-day-close' })
     expect(store.dayCloseReminderVisible).toBe(false)
   })
 
-  it('opens the new-order tab straight from the blocking-orders modal', async () => {
+  it('confirms without leaving the dashboard or changing the business date', async () => {
     const store = useWorkingDateStore()
     store.blockingOrdersCount = 1
 
-    const wrapper = mountModal('bartender', 'cashier-day-close', 'cashier-dine-in')
+    const wrapper = mountModal('bartender')
     await wrapper.findAll('button')[1].trigger('click')
 
-    expect(push).toHaveBeenCalledWith({ name: 'cashier-dine-in' })
+    expect(push).not.toHaveBeenCalled()
     expect(store.dayCloseReminderVisible).toBe(false)
+    expect(store.workingDate).toBe('2026-09-25')
   })
 })

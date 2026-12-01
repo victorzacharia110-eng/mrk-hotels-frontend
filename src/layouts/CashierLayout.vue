@@ -12,23 +12,23 @@
     <aside class="pos-sidebar">
       <router-link :to="{ name: 'cashier-dine-in' }" class="pos-brand">
         <img src="/MRK_logo_transparent.png" alt="MRK Hotels" class="pos-brand-logo" />
-        <span class="pos-brand-text" v-show="!sidebarCollapsed"><strong>MRK</strong> {{ $t('cashier.panelTitle') }}</span>
+        <span class="pos-brand-text" v-show="!sidebarCollapsed"><strong>MRK</strong> {{ $t('cashier.panelTitle')
+          }}</span>
       </router-link>
 
       <nav class="pos-nav">
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('ordering') }"
-          @click="toggleGroup('ordering')" v-show="!sidebarCollapsed"
-          :aria-expanded="isOpen('ordering')">
+          @click="toggleGroup('ordering')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('ordering')">
           {{ $t('cashier.nav.ordering') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
         <div class="pos-group-items" :class="{ open: isOpen('ordering') }">
           <div class="pos-group-inner">
-          <router-link v-for="item in orderingNav" :key="item.to" :to="item.to" class="pos-nav-link"
-            :class="{ active: isActive(item.to) }" :title="$t(item.labelKey)" @click="mobileOpen = false">
-            <i :class="item.icon" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t(item.labelKey) }}</span>
-          </router-link>
+            <router-link v-for="item in orderingNav" :key="item.to" :to="item.to" class="pos-nav-link"
+              :class="{ active: isActive(item.to) }" :title="$t(item.labelKey)" @click="mobileOpen = false">
+              <i :class="item.icon" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t(item.labelKey) }}</span>
+            </router-link>
           </div>
         </div>
 
@@ -47,148 +47,142 @@
         </router-link>
 
         <router-link :to="{ name: 'cashier-sales' }" class="pos-nav-link"
-          :class="{ active: isActive('/cashier/sales') }" @click="mobileOpen = false"
-          :title="$t('cashier.nav.sales')">
+          :class="{ active: isActive('/cashier/sales') }" @click="mobileOpen = false" :title="$t('cashier.nav.sales')">
           <i class="fas fa-receipt" aria-hidden="true"></i>
           <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.sales') }}</span>
         </router-link>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('reports') }"
-          @click="toggleGroup('reports')" v-show="!sidebarCollapsed"
-          :aria-expanded="isOpen('reports')">
+          @click="toggleGroup('reports')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('reports')">
           {{ $t('cashier.nav.reports') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
         <div class="pos-group-items" :class="{ open: isOpen('reports') }">
           <div class="pos-group-inner">
-          <router-link :to="{ name: 'cashier-reports' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/reports') }" @click="mobileOpen = false"
-            :title="$t('cashier.nav.summaryReport')">
-            <i class="fas fa-chart-simple" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.summaryReport') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-pos-reports' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/pos-report-browser') }" @click="mobileOpen = false"
-            :title="$t('cashier.nav.posReports')">
-            <i class="fas fa-utensils" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.posReports') }}</span>
-          </router-link>
+            <router-link :to="{ name: 'cashier-reports' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/reports') }" @click="mobileOpen = false"
+              :title="$t('cashier.nav.summaryReport')">
+              <i class="fas fa-chart-simple" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.summaryReport') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-pos-reports' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/pos-report-browser') }" @click="mobileOpen = false"
+              :title="$t('cashier.nav.posReports')">
+              <i class="fas fa-utensils" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.posReports') }}</span>
+            </router-link>
           </div>
         </div>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('manager') }"
-          @click="toggleGroup('manager')" v-show="!sidebarCollapsed"
-          :aria-expanded="isOpen('manager')">
+          @click="toggleGroup('manager')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('manager')">
           {{ $t('cashier.nav.managerGroup') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
         <div class="pos-group-items" :class="{ open: isOpen('manager') }">
           <div class="pos-group-inner">
-          <router-link :to="{ name: 'cashier-item-lookup' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/item-lookup') }" @click="mobileOpen = false">
-            <i class="fas fa-book-open" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.itemLookup') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-ingredients' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/ingredients') }" @click="mobileOpen = false">
-            <i class="fas fa-flask" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.ingredients') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-shift-manager' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/shift-manager') }" @click="mobileOpen = false">
-            <i class="fas fa-cash-register" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.shiftManager') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-day-close' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/day-close') }" @click="mobileOpen = false">
-            <i class="fas fa-calendar-check" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.dayClose') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-transaction-lock' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/transaction-lock') }" @click="mobileOpen = false">
-            <i class="fas fa-lock" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.transactionLock') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-account-lookup' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/account-lookup') }" @click="mobileOpen = false">
-            <i class="fas fa-users" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.accountLookup') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-drivers' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/drivers') }" @click="mobileOpen = false">
-            <i class="fas fa-id-card" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.drivers') }}</span>
-          </router-link>
+            <router-link :to="{ name: 'cashier-item-lookup' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/item-lookup') }" @click="mobileOpen = false">
+              <i class="fas fa-book-open" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.itemLookup') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-ingredients' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/ingredients') }" @click="mobileOpen = false">
+              <i class="fas fa-flask" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.ingredients') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-shift-manager' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/shift-manager') }" @click="mobileOpen = false">
+              <i class="fas fa-cash-register" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.shiftManager') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-day-close' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/day-close') }" @click="mobileOpen = false">
+              <i class="fas fa-calendar-check" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.dayClose') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-transaction-lock' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/transaction-lock') }" @click="mobileOpen = false">
+              <i class="fas fa-lock" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.transactionLock') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-account-lookup' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/account-lookup') }" @click="mobileOpen = false">
+              <i class="fas fa-users" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.accountLookup') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-drivers' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/drivers') }" @click="mobileOpen = false">
+              <i class="fas fa-id-card" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.drivers') }}</span>
+            </router-link>
           </div>
         </div>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('inventory') }"
-          @click="toggleGroup('inventory')" v-show="!sidebarCollapsed"
-          :aria-expanded="isOpen('inventory')">
+          @click="toggleGroup('inventory')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('inventory')">
           {{ $t('cashier.nav.inventoryGroup') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
         <div class="pos-group-items" :class="{ open: isOpen('inventory') }">
           <div class="pos-group-inner">
-          <router-link :to="{ name: 'cashier-low-stock' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/inventory/low-stock') }" @click="mobileOpen = false">
-            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.lowStock') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-stock-transfers' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/inventory/transfers') }" @click="mobileOpen = false">
-            <i class="fas fa-right-left" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.stockTransfers') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-stock-counts' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/inventory/stock-counts') }" @click="mobileOpen = false">
-            <i class="fas fa-clipboard-list" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.stockCounts') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'cashier-stock-adjust' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/inventory/stock-adjust') }" @click="mobileOpen = false">
-            <i class="fas fa-sliders" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.stockAdjust') }}</span>
-          </router-link>
+            <router-link :to="{ name: 'cashier-low-stock' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/inventory/low-stock') }" @click="mobileOpen = false">
+              <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.lowStock') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-stock-transfers' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/inventory/transfers') }" @click="mobileOpen = false">
+              <i class="fas fa-right-left" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.stockTransfers') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-stock-counts' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/inventory/stock-counts') }" @click="mobileOpen = false">
+              <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.stockCounts') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'cashier-stock-adjust' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/inventory/stock-adjust') }" @click="mobileOpen = false">
+              <i class="fas fa-sliders" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.stockAdjust') }}</span>
+            </router-link>
           </div>
         </div>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('printer') }"
-          @click="toggleGroup('printer')" v-show="!sidebarCollapsed"
-          :aria-expanded="isOpen('printer')">
+          @click="toggleGroup('printer')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('printer')">
           {{ $t('cashier.nav.printerGroup') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
         <div class="pos-group-items" :class="{ open: isOpen('printer') }">
           <div class="pos-group-inner">
-          <router-link :to="{ name: 'cashier-printer' }" class="pos-nav-link"
-            :class="{ active: isActive('/cashier/printer') }" @click="mobileOpen = false">
-            <i class="fas fa-print" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.printer') }}</span>
-          </router-link>
+            <router-link :to="{ name: 'cashier-printer' }" class="pos-nav-link"
+              :class="{ active: isActive('/cashier/printer') }" @click="mobileOpen = false">
+              <i class="fas fa-print" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.printer') }}</span>
+            </router-link>
           </div>
         </div>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('comm') }"
-          @click="toggleGroup('comm')" v-show="!sidebarCollapsed"
-          :aria-expanded="isOpen('comm')">
+          @click="toggleGroup('comm')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('comm')">
           {{ $t('cashier.nav.communication') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
         <div class="pos-group-items" :class="{ open: isOpen('comm') }">
           <div class="pos-group-inner">
-          <router-link :to="{ name: 'hotel-messages' }" class="pos-nav-link"
-            :class="{ active: isActive('/app/messages') }" @click="mobileOpen = false"
-            :title="$t('cashier.nav.messages')">
-            <i class="fas fa-comments" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.messages') }}</span>
-          </router-link>
-          <router-link :to="{ name: 'hotel-statuses' }" class="pos-nav-link"
-            :class="{ active: isActive('/app/statuses') }" @click="mobileOpen = false"
-            :title="$t('cashier.nav.statuses')">
-            <i class="fas fa-circle-dot" aria-hidden="true"></i>
-            <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.statuses') }}</span>
-          </router-link>
+            <router-link :to="{ name: 'hotel-messages' }" class="pos-nav-link"
+              :class="{ active: isActive('/app/messages') }" @click="mobileOpen = false"
+              :title="$t('cashier.nav.messages')">
+              <i class="fas fa-comments" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.messages') }}</span>
+            </router-link>
+            <router-link :to="{ name: 'hotel-statuses' }" class="pos-nav-link"
+              :class="{ active: isActive('/app/statuses') }" @click="mobileOpen = false"
+              :title="$t('cashier.nav.statuses')">
+              <i class="fas fa-circle-dot" aria-hidden="true"></i>
+              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.statuses') }}</span>
+            </router-link>
           </div>
         </div>
       </nav>
@@ -220,7 +214,8 @@
             <i class="fas fa-chevron-down" aria-hidden="true"></i>
           </button>
           <div class="sm-user" style="position: relative;">
-            <button type="button" class="sm-user-trigger" @click="toggleProfile" aria-haspopup="true" :aria-expanded="profileOpen">
+            <button type="button" class="sm-user-trigger" @click="toggleProfile" aria-haspopup="true"
+              :aria-expanded="profileOpen">
               <span v-if="accountAvatarUrl" class="sm-user-avatar has-image" aria-hidden="true">
                 <img :src="accountAvatarUrl" alt="" class="sm-user-avatar-img" />
               </span>
@@ -251,8 +246,10 @@
                 {{ $t('cashier.profile.darkMode') || 'Dark Mode' }}
               </button>
               <div class="sm-profile-lang">
-                <button type="button" class="sm-lang-btn" :class="{ active: locale === 'en' }" @click="switchLanguage('en')">EN</button>
-                <button type="button" class="sm-lang-btn" :class="{ active: locale === 'sw' }" @click="switchLanguage('sw')">SW</button>
+                <button type="button" class="sm-lang-btn" :class="{ active: locale === 'en' }"
+                  @click="switchLanguage('en')">EN</button>
+                <button type="button" class="sm-lang-btn" :class="{ active: locale === 'sw' }"
+                  @click="switchLanguage('sw')">SW</button>
               </div>
               <button type="button" class="sm-profile-link sm-profile-logout" @click="handleLogout">
                 <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
@@ -291,8 +288,7 @@
         </p>
 
         <div v-if="gateStep === 'type'" class="outlet-gate-list">
-          <button v-for="group in outletTypeGroups" :key="group.type" class="outlet-option"
-            @click="chooseType(group)">
+          <button v-for="group in outletTypeGroups" :key="group.type" class="outlet-option" @click="chooseType(group)">
             <span class="ico"><i :class="group.icon" aria-hidden="true"></i></span>
             <span class="gate-option-copy">
               <strong>{{ group.label }}</strong>
@@ -370,18 +366,17 @@
               </span>
             </div>
             <div class="gate-keypad">
-              <button v-for="digit in [1, 2, 3, 4, 5, 6, 7, 8, 9]" :key="digit" type="button"
-                class="gate-key" @click="appendPin(digit)">
+              <button v-for="digit in [1, 2, 3, 4, 5, 6, 7, 8, 9]" :key="digit" type="button" class="gate-key"
+                @click="appendPin(digit)">
                 {{ digit }}
               </button>
-              <button type="button" class="gate-key gate-key-soft" :disabled="!accessCodeInput"
-                @click="clearPin">
+              <button type="button" class="gate-key gate-key-soft" :disabled="!accessCodeInput" @click="clearPin">
                 {{ $t('cashier.outletGate.clearPin') }}
               </button>
               <button type="button" class="gate-key" @click="appendPin(0)">0</button>
               <button type="button" class="gate-key gate-key-soft" :disabled="!accessCodeInput"
-                :aria-label="$t('cashier.outletGate.backspacePin')"
-                :title="$t('cashier.outletGate.backspacePin')" @click="backspacePin">
+                :aria-label="$t('cashier.outletGate.backspacePin')" :title="$t('cashier.outletGate.backspacePin')"
+                @click="backspacePin">
                 <i class="fas fa-delete-left" aria-hidden="true"></i>
               </button>
             </div>
@@ -402,10 +397,8 @@
           <p class="gate-hint">{{ $t('cashier.outletGate.codeOnceHint') }}</p>
           <div class="gate-code-wrap">
             <div class="gate-code" role="status">{{ createdCode }}</div>
-            <button type="button" class="gate-code-copy"
-              :aria-label="$t('cashier.outletGate.copyCode')"
-              :title="$t('cashier.outletGate.copyCode')"
-              @click="copyCreatedCode">
+            <button type="button" class="gate-code-copy" :aria-label="$t('cashier.outletGate.copyCode')"
+              :title="$t('cashier.outletGate.copyCode')" @click="copyCreatedCode">
               <i :class="codeCopied ? 'fas fa-check' : 'fas fa-copy'" aria-hidden="true"></i>
             </button>
           </div>
@@ -452,12 +445,8 @@
     <!-- Day Close reminder: a new calendar day started or orders are still
          unsettled, so staff can settle them or continue taking orders. The
          modal is shared with the other panels so it can never appear twice. -->
-    <DayCloseReminderModal
-      proceed-route="cashier-day-close"
-      new-order-route="cashier-dine-in"
-      :can-proceed-roles="DAY_CLOSE_ROLES"
-      :role="authStore.user?.user_role"
-    />
+    <DayCloseReminderModal proceed-route="cashier-day-close"
+      :can-proceed-roles="DAY_CLOSE_ROLES" :role="authStore.user?.user_role" />
   </div>
 </template>
 
@@ -974,6 +963,7 @@ onMounted(() => {
   font-family: 'Inter', sans-serif;
   color: #1f2937;
 }
+
 .pos-sidebar {
   width: 230px;
   flex-shrink: 0;
@@ -985,8 +975,16 @@ onMounted(() => {
   overflow-y: auto;
   transition: width 0.2s ease;
 }
-.collapsed .pos-sidebar { width: 72px; }
-.collapsed .pos-brand { justify-content: center; padding-inline: 8px; }
+
+.collapsed .pos-sidebar {
+  width: 72px;
+}
+
+.collapsed .pos-brand {
+  justify-content: center;
+  padding-inline: 8px;
+}
+
 .pos-collapse {
   border: 1px solid #e2e8f0;
   background: #fff;
@@ -998,7 +996,11 @@ onMounted(() => {
   font-size: 15px;
   flex-shrink: 0;
 }
-.pos-collapse:hover { background: var(--mrk-blue-pale); }
+
+.pos-collapse:hover {
+  background: var(--mrk-blue-pale);
+}
+
 .pos-brand {
   display: flex;
   align-items: center;
@@ -1009,6 +1011,7 @@ onMounted(() => {
   background: var(--mrk-blue-dark);
   border-bottom: 3px solid var(--mrk-blue-tint);
 }
+
 .pos-brand-logo {
   width: 40px;
   height: 40px;
@@ -1018,16 +1021,34 @@ onMounted(() => {
   padding: 4px;
   flex-shrink: 0;
 }
-.pos-brand-text { font-size: 15px; white-space: nowrap; color: #d7e6f9; }
-.pos-brand-text strong { color: #fff; }
-.pos-nav { flex: 1; padding: 12px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+
+.pos-brand-text {
+  font-size: 15px;
+  white-space: nowrap;
+  color: #d7e6f9;
+}
+
+.pos-brand-text strong {
+  color: #fff;
+}
+
+.pos-nav {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .pos-nav-heading {
   margin: 10px 8px 2px;
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #b0cde9;
 }
+
 .pos-group {
   display: flex;
   align-items: center;
@@ -1041,9 +1062,20 @@ onMounted(() => {
   padding-inline: 8px;
   text-align: left;
 }
-.pos-group:hover { color: #fff; }
-.pos-group .pos-chevron { transition: transform 0.2s ease; font-size: 12px; }
-.pos-group.open .pos-chevron { transform: rotate(180deg); }
+
+.pos-group:hover {
+  color: #fff;
+}
+
+.pos-group .pos-chevron {
+  transition: transform 0.2s ease;
+  font-size: 12px;
+}
+
+.pos-group.open .pos-chevron {
+  transform: rotate(180deg);
+}
+
 /* Smooth exclusive accordion: the group collapses to a 0-high row and grows
    open with a height animation instead of popping in/out. */
 .pos-group-items {
@@ -1051,8 +1083,20 @@ onMounted(() => {
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.3s ease;
 }
-.pos-group-items.open { grid-template-rows: 1fr; }
-.pos-group-inner { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding-block: 4px; }
+
+.pos-group-items.open {
+  grid-template-rows: 1fr;
+}
+
+.pos-group-inner {
+  overflow: hidden;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 4px;
+}
+
 .pos-nav-link {
   display: flex;
   align-items: center;
@@ -1072,8 +1116,19 @@ onMounted(() => {
   border-left: 3px solid transparent;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-.pos-nav-link i { width: 20px; text-align: center; font-size: 16px; flex-shrink: 0; }
-.pos-nav-link:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+.pos-nav-link i {
+  width: 20px;
+  text-align: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.pos-nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
 .pos-nav-link.router-link-active {
   background: #fff;
   border-left-color: var(--mrk-blue-bright);
@@ -1081,9 +1136,30 @@ onMounted(() => {
   font-weight: 700;
   box-shadow: 0 4px 14px rgba(6, 42, 82, 0.45);
 }
-.pos-sidebar-footer { flex-shrink: 0; padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255, 255, 255, 0.2); display: flex; flex-direction: column; gap: 4px; }
-.pos-logout:hover { background: rgba(220, 38, 38, 0.25); color: #fca5a5; }
-.pos-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+.pos-sidebar-footer {
+  flex-shrink: 0;
+  padding: 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pos-logout:hover {
+  background: rgba(220, 38, 38, 0.25);
+  color: #fca5a5;
+}
+
+.pos-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .pos-topbar {
   display: flex;
   align-items: center;
@@ -1094,6 +1170,7 @@ onMounted(() => {
   box-shadow: inset 0 -3px 0 var(--mrk-blue);
   z-index: 20;
 }
+
 .pos-topbar-main {
   display: flex;
   align-items: center;
@@ -1101,6 +1178,7 @@ onMounted(() => {
   flex: 1;
   min-width: 0;
 }
+
 .pos-topbar-sub {
   display: flex;
   align-items: center;
@@ -1109,32 +1187,82 @@ onMounted(() => {
   flex-wrap: wrap;
   flex-shrink: 0;
 }
-.pos-page-title { font-size: 18px; font-weight: 700; margin: 0; flex: 1; color: var(--mrk-charcoal); }
+
+.pos-page-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  flex: 1;
+  color: var(--mrk-charcoal);
+}
+
 .pos-outlet-select {
-  display: inline-flex; align-items: center; gap: 9px;
-  background: var(--mrk-blue-pale); color: var(--mrk-blue-deep);
-  border: 1px solid var(--mrk-blue); border-radius: 999px;
-  padding: 8px 14px; font-size: 13px; font-weight: 700;
-  cursor: pointer; font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--mrk-blue-pale);
+  color: var(--mrk-blue-deep);
+  border: 1px solid var(--mrk-blue);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
 }
-.pos-outlet-select:hover { background: var(--mrk-blue-tint); }
+
+.pos-outlet-select:hover {
+  background: var(--mrk-blue-tint);
+}
+
 .pos-waiter-btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: var(--mrk-charcoal); color: #fff;
-  border-radius: 999px; padding: 8px 14px;
-  font-size: 13px; font-weight: 700; text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--mrk-charcoal);
+  color: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
 }
-.pos-waiter-btn:hover { background: #444444; }
-.sm-user { display: flex; align-items: center; gap: 10px; }
+
+.pos-waiter-btn:hover {
+  background: #444444;
+}
+
+.sm-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .sm-user-avatar {
-  width: 38px; height: 38px; border-radius: 50%;
-  background: var(--mrk-blue); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 700; font-size: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--mrk-blue);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
   overflow: hidden;
 }
-.sm-user-avatar.has-image { background: #e2e8f0; }
-.sm-user-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.sm-user-avatar.has-image {
+  background: #e2e8f0;
+}
+
+.sm-user-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .sm-user-trigger {
   display: flex;
   align-items: center;
@@ -1144,12 +1272,14 @@ onMounted(() => {
   cursor: pointer;
   font-family: inherit;
 }
+
 .sm-profile-backdrop {
   position: fixed;
   inset: 0;
   z-index: 95;
   background: transparent;
 }
+
 .sm-profile-panel {
   position: absolute;
   right: 0;
@@ -1162,6 +1292,7 @@ onMounted(() => {
   z-index: 96;
   overflow: hidden;
 }
+
 .sm-profile-head {
   display: flex;
   align-items: center;
@@ -1169,16 +1300,19 @@ onMounted(() => {
   padding: 12px 14px;
   border-bottom: 1px solid #f1f5f9;
 }
+
 .sm-profile-head strong {
   display: block;
   font-size: 14px;
   color: var(--mrk-charcoal);
 }
+
 .sm-profile-head small {
   display: block;
   font-size: 12px;
   color: #64748b;
 }
+
 .sm-profile-link {
   display: flex;
   align-items: center;
@@ -1193,14 +1327,17 @@ onMounted(() => {
   cursor: pointer;
   font-family: inherit;
 }
+
 .sm-profile-link i {
   width: 18px;
   text-align: center;
   color: #64748b;
 }
+
 .sm-profile-link:hover {
   background: #f8fafc;
 }
+
 .sm-profile-lang {
   display: flex;
   gap: 8px;
@@ -1208,6 +1345,7 @@ onMounted(() => {
   border-top: 1px solid #f1f5f9;
   border-bottom: 1px solid #f1f5f9;
 }
+
 .sm-lang-btn {
   flex: 1;
   padding: 6px 0;
@@ -1218,134 +1356,360 @@ onMounted(() => {
   font-weight: 600;
   cursor: pointer;
 }
+
 .sm-lang-btn.active {
   background: var(--mrk-blue-pale);
   border-color: var(--mrk-blue);
   color: var(--mrk-blue-deep);
 }
+
 .sm-profile-logout {
   color: #dc2626;
 }
+
 .sm-profile-logout i {
   color: #dc2626;
 }
+
 html[data-theme='dark'] .sm-profile-panel {
   background: #1e293b;
   border-color: #334155;
 }
+
 html[data-theme='dark'] .sm-profile-head {
   border-bottom-color: #334155;
 }
+
 html[data-theme='dark'] .sm-profile-head strong {
   color: #e2e8f0;
 }
+
 html[data-theme='dark'] .sm-profile-link {
   color: #cbd5e1;
 }
+
 html[data-theme='dark'] .sm-profile-link:hover {
   background: #334155;
 }
+
 html[data-theme='dark'] .sm-profile-lang {
   border-color: #334155;
 }
+
 html[data-theme='dark'] .sm-lang-btn {
   background: #1e293b;
   border-color: #475569;
   color: #cbd5e1;
 }
+
 html[data-theme='dark'] .sm-lang-btn.active {
   background: rgba(18, 105, 189, 0.3);
   border-color: #60a5fa;
   color: #bfdbfe;
 }
-.pos-content { flex: 1; min-height: 0; overflow-y: auto; padding: 24px; }
-.gate-hint { color: #64748b; font-size: 13px; margin: 4px 0 16px; }
-.gate-back {
-  display: inline-flex; align-items: center; gap: 7px;
-  border: 0; background: transparent; color: #64748b;
-  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
-  padding: 0; margin-bottom: 8px;
+
+.pos-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px;
 }
-.gate-back:hover { color: var(--mrk-blue-deep); }
+
+.gate-hint {
+  color: #64748b;
+  font-size: 13px;
+  margin: 4px 0 16px;
+}
+
+.gate-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.gate-back:hover {
+  color: var(--mrk-blue-deep);
+}
+
 .gate-foot {
-  display: flex; justify-content: flex-end; margin-top: 16px; padding-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid #e2e8f0;
 }
+
 .gate-logout {
-  display: inline-flex; align-items: center; gap: 7px; border: 0; background: none;
-  color: #64748b; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: none;
+  color: #64748b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
-.gate-logout:hover { color: #b91c1c; }
-.gate-logout:disabled { opacity: .6; cursor: not-allowed; }
-.gate-option-copy { flex: 1; min-width: 0; }
-.gate-option-copy small { display: block; margin-top: 2px; }
-.gate-option-copy .gate-meta { color: #94a3b8; font-size: 11.5px; }
-.gate-option-arrow { color: #94a3b8; font-size: 12px; }
+
+.gate-logout:hover {
+  color: #b91c1c;
+}
+
+.gate-logout:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.gate-option-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.gate-option-copy small {
+  display: block;
+  margin-top: 2px;
+}
+
+.gate-option-copy .gate-meta {
+  color: #94a3b8;
+  font-size: 11.5px;
+}
+
+.gate-option-arrow {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
 .gate-empty {
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 22px 16px; border: 1px dashed #cbd5e1; border-radius: 14px;
-  color: #64748b; text-align: center; font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  color: #64748b;
+  text-align: center;
+  font-size: 13px;
 }
-.gate-empty i { font-size: 22px; color: var(--mrk-blue); }
-.gate-empty p { margin: 0; }
+
+.gate-empty i {
+  font-size: 22px;
+  color: var(--mrk-blue);
+}
+
+.gate-empty p {
+  margin: 0;
+}
+
 .gate-create-link {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border: 1px dashed var(--mrk-blue); background: transparent; color: var(--mrk-blue);
-  border-radius: 12px; padding: 12px 16px; font: inherit; font-size: 13px;
-  font-weight: 700; cursor: pointer; margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed var(--mrk-blue);
+  background: transparent;
+  color: var(--mrk-blue);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 2px;
 }
-.gate-create-link:hover { background: var(--mrk-blue-pale); }
-.gate-form { display: flex; flex-direction: column; gap: 9px; }
-.gate-form label { font-size: 12px; font-weight: 700; color: var(--mrk-charcoal); }
+
+.gate-create-link:hover {
+  background: var(--mrk-blue-pale);
+}
+
+.gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.gate-form label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mrk-charcoal);
+}
+
 .gate-form input,
 .gate-form select {
-  width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 10px;
-  padding: 10px 12px; font: inherit; font-size: 14px; color: var(--mrk-charcoal);
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--mrk-charcoal);
   background: #fff;
 }
+
 .gate-form input:focus,
-.gate-form select:focus { outline: 2px solid var(--mrk-blue-tint); border-color: var(--mrk-blue); }
-.gate-pin { display: flex; justify-content: center; gap: 10px; margin: 4px 0 2px; }
+.gate-form select:focus {
+  outline: 2px solid var(--mrk-blue-tint);
+  border-color: var(--mrk-blue);
+}
+
+.gate-pin {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 2px;
+}
+
 .gate-pin-slot {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 46px; height: 52px; border: 1px solid #cbd5e1; border-radius: 12px;
-  background: #fff; color: var(--mrk-blue-deep); font-size: 24px; font-weight: 800;
-  line-height: 1; transition: border-color 0.15s ease, background 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 52px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--mrk-blue-deep);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
-.gate-pin-slot.filled { border-color: var(--mrk-blue); background: var(--mrk-blue-pale); }
-.gate-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+.gate-pin-slot.filled {
+  border-color: var(--mrk-blue);
+  background: var(--mrk-blue-pale);
+}
+
+.gate-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
 .gate-key {
-  border: 1px solid #cbd5e1; border-radius: 10px; background: #fff;
-  padding: 12px 0; font: inherit; font-size: 18px; font-weight: 700;
-  color: var(--mrk-charcoal); cursor: pointer;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  padding: 12px 0;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--mrk-charcoal);
+  cursor: pointer;
 }
-.gate-key:hover { border-color: var(--mrk-blue); background: var(--mrk-blue-pale); }
-.gate-key:disabled { cursor: not-allowed; opacity: 0.45; }
-.gate-key-soft { font-size: 12px; font-weight: 700; color: #64748b; }
-.gate-form .sm-btn { justify-content: center; margin-top: 4px; }
-.gate-error { margin: 0; color: #b91c1c; font-size: 12.5px; font-weight: 600; }
+
+.gate-key:hover {
+  border-color: var(--mrk-blue);
+  background: var(--mrk-blue-pale);
+}
+
+.gate-key:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.gate-key-soft {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.gate-form .sm-btn {
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.gate-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
 .gate-counter {
-  display: flex; flex-direction: column; gap: 3px;
-  background: var(--mrk-blue-pale); border-radius: 12px; padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--mrk-blue-pale);
+  border-radius: 12px;
+  padding: 12px 14px;
 }
-.gate-counter strong { display: flex; align-items: center; gap: 8px; color: var(--mrk-blue-deep); }
-.gate-counter small { color: #64748b; font-size: 12px; }
-.gate-code-wrap { position: relative; }
+
+.gate-counter strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mrk-blue-deep);
+}
+
+.gate-counter small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.gate-code-wrap {
+  position: relative;
+}
+
 .gate-code {
-  border: 1px dashed var(--mrk-blue); background: #fff; border-radius: 12px;
-  padding: 16px 48px; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 20px; font-weight: 700; letter-spacing: 0.08em; color: var(--mrk-blue-deep);
+  border: 1px dashed var(--mrk-blue);
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px 48px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--mrk-blue-deep);
   word-break: break-all;
 }
+
 .gate-code-copy {
-  position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px; border: 0; border-radius: 8px;
-  background: transparent; color: #64748b; cursor: pointer;
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
 }
-.gate-code-copy:hover { background: var(--mrk-blue-pale); color: var(--mrk-blue); }
-.gate-copied { margin: 0; color: #15803d; font-size: 12.5px; font-weight: 600; }
-.pos-backdrop { display: none; }
+
+.gate-code-copy:hover {
+  background: var(--mrk-blue-pale);
+  color: var(--mrk-blue);
+}
+
+.gate-copied {
+  margin: 0;
+  color: #15803d;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pos-backdrop {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .pos-sidebar {
     position: fixed;
@@ -1356,9 +1720,20 @@ html[data-theme='dark'] .sm-lang-btn.active {
     box-shadow: 8px 0 24px rgba(6, 42, 82, 0.35);
     width: 230px;
   }
-  .mobile-open .pos-sidebar { transform: translateX(0); }
-  .collapsed .pos-sidebar { width: 230px; }
-  .collapsed .pos-brand { justify-content: flex-start; padding-inline: 16px; }
+
+  .mobile-open .pos-sidebar {
+    transform: translateX(0);
+  }
+
+  .collapsed .pos-sidebar {
+    width: 230px;
+  }
+
+  .collapsed .pos-brand {
+    justify-content: flex-start;
+    padding-inline: 16px;
+  }
+
   .pos-backdrop {
     display: block;
     position: fixed;
@@ -1366,7 +1741,10 @@ html[data-theme='dark'] .sm-lang-btn.active {
     z-index: 55;
     background: rgba(33, 33, 33, 0.5);
   }
-  .pos-page-title { font-size: 16px; }
+
+  .pos-page-title {
+    font-size: 16px;
+  }
 
   /* Header collapses into two tidy rows: title above, then the outlet and
      profile controls below. */
@@ -1375,21 +1753,25 @@ html[data-theme='dark'] .sm-lang-btn.active {
     gap: 8px 12px;
     padding: 12px 16px;
   }
+
   .pos-topbar-main {
     flex: 1 1 100%;
     padding-bottom: 8px;
     border-bottom: 1px dashed #dbe4ef;
   }
+
   .pos-topbar-main .pos-page-title {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
   .pos-topbar-sub {
     flex: 1 1 100%;
     gap: 10px;
     justify-content: space-between;
   }
+
   .pos-outlet-select {
     flex: 1 1 auto;
     min-width: 0;
@@ -1400,13 +1782,21 @@ html[data-theme='dark'] .sm-lang-btn.active {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
   .pos-waiter-btn {
     padding: 6px 12px;
     font-size: 12px;
   }
 }
+
 @media (max-width: 480px) {
-  .pos-topbar { padding: 10px 12px; }
-  .pos-collapse { width: 32px; height: 32px; }
+  .pos-topbar {
+    padding: 10px 12px;
+  }
+
+  .pos-collapse {
+    width: 32px;
+    height: 32px;
+  }
 }
 </style>

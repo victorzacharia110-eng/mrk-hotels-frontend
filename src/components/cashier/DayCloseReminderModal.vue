@@ -22,8 +22,6 @@ const props = defineProps({
   canProceedRoles: { type: Array, default: () => [] },
   /** The signed-in user's role, checked against canProceedRoles. */
   role: { type: String, default: '' },
-  /** Optional order-pad route offered straight from the reminder. */
-  newOrderRoute: { type: String, default: '' },
 })
 
 const { t, d } = useI18n()
@@ -47,13 +45,10 @@ const openLabel = computed(() => {
 })
 
 const canProceed = computed(() => props.canProceedRoles.includes(props.role))
-const showUnsettledOrders = computed(
-  () => workingDateStore.hasUnsettledOrders && !!props.newOrderRoute,
-)
+const showUnsettledOrders = computed(() => workingDateStore.hasUnsettledOrders)
 const unsettledCount = computed(
   () => workingDateStore.blockingOrdersCount || workingDateStore.unsettledOrdersCount || workingDateStore.runningOrdersCount,
 )
-const newWorkingDate = computed(() => workingDateStore.today)
 
 function confirm() {
   workingDateStore.dismissDayCloseReminder()
@@ -62,11 +57,6 @@ function confirm() {
 function proceed() {
   workingDateStore.dismissDayCloseReminder()
   router.push({ name: props.proceedRoute })
-}
-
-function takeNewOrders() {
-  workingDateStore.dismissDayCloseReminder()
-  router.push({ name: props.newOrderRoute })
 }
 </script>
 
@@ -80,32 +70,20 @@ function takeNewOrders() {
         </h3>
       </div>
       <p v-if="showUnsettledOrders" class="dc-reminder-text">
-        {{ t('cashier.dayClose.unsettledReminderText', { count: unsettledCount, today: newWorkingDate }) }}
+        {{ t('cashier.dayClose.unsettledReminderText', { count: unsettledCount, today: openLabel }) }}
       </p>
       <p v-else class="dc-reminder-text">
         {{ t('cashier.dayClose.reminderText', { today: openLabel }) }}
       </p>
       <div class="dc-reminder-foot">
-        <template v-if="showUnsettledOrders">
-          <button v-if="canProceed" type="button" class="dc-btn ok" @click="proceed">
-            <i class="fas fa-calendar-check" aria-hidden="true"></i>
-            {{ t('cashier.dayClose.proceed') }}
-          </button>
-          <button type="button" class="dc-btn" @click="takeNewOrders">
-            <i class="fas fa-plus" aria-hidden="true"></i>
-            {{ t('cashier.dayClose.takeNewOrders') }}
-          </button>
-        </template>
-        <template v-else>
-          <button v-if="canProceed" type="button" class="dc-btn ok" @click="proceed">
-            <i class="fas fa-calendar-check" aria-hidden="true"></i>
-            {{ t('cashier.dayClose.proceed') }}
-          </button>
-          <button type="button" class="dc-btn" @click="confirm">
-            <i class="fas fa-check" aria-hidden="true"></i>
-            {{ t('cashier.dayClose.confirm') }}
-          </button>
-        </template>
+        <button v-if="canProceed" type="button" class="dc-btn ok" @click="proceed">
+          <i class="fas fa-calendar-check" aria-hidden="true"></i>
+          {{ t('cashier.dayClose.proceed') }}
+        </button>
+        <button type="button" class="dc-btn" @click="confirm">
+          <i class="fas fa-check" aria-hidden="true"></i>
+          {{ t('cashier.dayClose.confirm') }}
+        </button>
       </div>
     </div>
   </div>

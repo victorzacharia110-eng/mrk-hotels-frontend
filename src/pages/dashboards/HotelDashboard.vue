@@ -248,7 +248,7 @@
         <span>
           <template v-if="barTip.rawStatus === 'checked_in'">{{ $t('stayview.balanceDue') }}</template>
           <template v-else>{{ barTip.paymentPending ? $t('stayview.paymentPending') : $t('stayview.paymentPaid')
-          }}</template>
+            }}</template>
           <strong v-if="barTip.paymentPending"> · {{ curCode() }} {{ barTip.balance }}</strong>
         </span>
       </div>
@@ -278,7 +278,7 @@
         <li v-for="task in hkTip.tasks" :key="task.task_id" class="sv-hk-item" :class="task.priority">
           <div class="sv-hk-item-top">
             <span class="sv-hk-task-type"><i class="fas fa-broom" aria-hidden="true"></i> {{ hkLabel(task, 'task_type')
-            }}</span>
+              }}</span>
             <span class="sv-hk-status" :class="task.status">{{ hkLabel(task, 'status') }}</span>
           </div>
           <div class="sv-hk-item-meta">
@@ -333,7 +333,7 @@
               <span><i class="fas fa-layer-group" aria-hidden="true"></i> {{ order.items_count ?? 0 }} {{
                 $t('laundry.items') }}</span>
               <span><i class="fas fa-coins" aria-hidden="true"></i> {{ curCode() }} {{ fmtNum(order.total_charge)
-                }}</span>
+              }}</span>
               <span v-if="order.attendant?.full_name"><i class="fas fa-user-gear" aria-hidden="true"></i> {{
                 order.attendant.full_name }}</span>
             </div>
@@ -422,14 +422,14 @@
                           </td>
                           <td>
                             {{ r.guest_name || r.label }}<template v-if="r.room_number"> · {{ r.room_number
-                            }}</template>
+                              }}</template>
                           </td>
                           <td class="sv-folio-col-num">
                             <template v-if="ledgerHeader.guest">{{ folioRowBalanceText(r) }}</template>
                           </td>
                           <td class="sv-folio-col-num">
                             <strong :class="{ 'sv-balance-negative': folioRowBalance(r) < 0 }">{{ folioRowBalanceText(r)
-                            }}</strong>
+                              }}</strong>
                           </td>
                           <td class="sv-folio-col-view">
                             <button type="button" class="sv-folio-print-btn" :disabled="printBusy || folioLoading"
@@ -452,7 +452,7 @@
                   <i class="fas fa-book-bookmark" aria-hidden="true"></i>
                   <span>{{ $t('stayview.viewingFolio') }} <strong>{{ ledgerHeader.code }}</strong> — {{
                     ledgerHeader.guest
-                  }}</span>
+                    }}</span>
                   <button type="button" class="sv-folio-return" :disabled="folioLoading"
                     @click="switchFolio({ reservation_id: activeBar.id })">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ $t('stayview.backToCurrentFolio') }}
@@ -470,7 +470,7 @@
                   <div class="sv-panel-card" :class="activeBar.paymentPending ? 'pay-pending' : 'pay-ok'">
                     <span>{{ $t('stayview.balance') }}</span>
                     <strong :class="{ 'sv-balance-negative': balanceDisplay.negative }">{{ balanceDisplay.text
-                    }}</strong>
+                      }}</strong>
                   </div>
                 </div>
 
@@ -541,7 +541,7 @@
                           <td colspan="4">{{ $t('folio.balance') }}</td>
                           <td class="num">
                             <strong :class="{ 'sv-balance-negative': ledgerBalance.negative }">{{ ledgerBalance.text
-                            }}</strong>
+                              }}</strong>
                           </td>
                           <td></td>
                         </tr>
@@ -607,7 +607,7 @@
                     <strong>{{ curCode() }} {{ fmtNum((folio?.folio?.total_amount ?? 0) + (folio?.folio?.room_charges ??
                       0),
                       2)
-                      }}</strong>
+                    }}</strong>
                   </div>
                   <div class="sv-panel-card">
                     <span>{{ $t('stayview.totalPaid') }}</span>
@@ -616,7 +616,7 @@
                   <div class="sv-panel-card">
                     <span>{{ $t('folio.balance') }}</span>
                     <strong :class="{ 'sv-balance-negative': balanceDisplay.negative }">{{ balanceDisplay.text
-                    }}</strong>
+                      }}</strong>
                   </div>
                 </div>
                 <div v-if="chargeNights.length" class="sv-table-wrap">
@@ -1479,7 +1479,7 @@
                           :disabled="actionBusy || newFolioBusy || tt.reservation_id === activeBar?.id" />
                         <span class="sv-split-op-text">
                           <span><strong>{{ tt.guest_name || '—' }}</strong> <span class="sv-cap">· {{ tt.folio_code
-                          }}</span></span>
+                              }}</span></span>
                           <span class="sv-cap sv-muted">{{ tt.room_number || '—' }} · {{ (tt.status || '').replace('_',
                             ' ') }}</span>
                         </span>
@@ -1575,8 +1575,7 @@
               <button type="button" class="btn btn-secondary" :disabled="actionBusy" @click="folioEdit = null">
                 {{ $t('common.close') }}
               </button>
-              <button type="button" class="btn btn-primary"
-                :disabled="actionBusy || !folioEditCanSave()"
+              <button type="button" class="btn btn-primary" :disabled="actionBusy || !folioEditCanSave()"
                 @click="submitEditEntry">
                 <i class="fas fa-check" aria-hidden="true"></i>
                 {{ actionBusy ? $t('common.loading') : $t('folio.save') }}
@@ -1659,7 +1658,7 @@
                     <div class="sv-receipt-total-row">
                       <span>{{ $t('folio.billAmount') }}</span>
                       <strong>{{ curCode() }} {{ fmtNum(viewEntryReceipt.billAmount ?? viewEntryReceipt.amount, 2)
-                        }}</strong>
+                      }}</strong>
                     </div>
                     <div class="sv-receipt-total-row">
                       <span>{{ $t('folio.tax') }}</span>
@@ -1883,7 +1882,7 @@
                       <span class="sv-room-picker-trigger-main">
                         <i class="fas fa-door-open" aria-hidden="true"></i>
                         <span>{{ roomSelectionsArray.length ? $t('stayview.editRooms') : $t('stayview.selectRooms')
-                          }}</span>
+                        }}</span>
                       </span>
                       <span v-if="roomSelectionsArray.length" class="sv-room-picker-count">
                         {{ $t('stayview.roomsSelected', { count: roomSelectionsArray.length }) }}
@@ -1973,7 +1972,7 @@
                   <span v-if="bookingErrors.advance_payment_provider" class="sv-field-msg" role="alert"><i
                       class="fas fa-circle-exclamation" aria-hidden="true"></i> {{
                         bookingErrors.advance_payment_provider
-                    }}</span>
+                      }}</span>
                 </label>
               </div>
               <p v-if="actionError" class="sv-action-error">{{ actionError }}</p>
@@ -2060,7 +2059,7 @@
                         <div class="sv-group-selected-name">{{ sel.room_number }} · {{ roomTypeLabel(sel.room_type) }}
                         </div>
                         <div class="muted sv-group-selected-price">{{ curCode() }} {{ formatPrice(sel.price_per_night)
-                          }}
+                        }}
                         </div>
                       </div>
                       <div class="sv-room-summary-tags">
@@ -2233,7 +2232,7 @@
                 <i class="fas fa-layer-group" aria-hidden="true"></i>
                 <span>{{ roomTypeLabel(roomModal.room_type) }} · {{ curCode() }} {{
                   formatPrice(roomModal.price_per_night)
-                  }}</span>
+                }}</span>
               </div>
               <header class="sv-dot-rules-head">
                 <i class="fas fa-circle-info" aria-hidden="true"></i>
