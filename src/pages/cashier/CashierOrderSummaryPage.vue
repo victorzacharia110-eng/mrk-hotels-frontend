@@ -669,7 +669,9 @@ const canMoveBill = (order) =>
 
 const ORDER_TYPE_FILTERS = ['dine_in', 'room_service', 'delivery', 'no_charge', 'takeaway']
 const orderTypeOptions = computed(() => {
-  const present = orders.value.map((order) => order.order_type).filter(Boolean)
+  const present = orders.value
+    .map((order) => order.order_type)
+    .filter((type) => type && type !== 'at_bar')
   return [...new Set([...ORDER_TYPE_FILTERS, ...present])]
 })
 

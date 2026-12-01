@@ -212,10 +212,17 @@ describe('cashier summary: void selected only', () => {
 })
 
 describe('cashier summary: review follow-ups', () => {
-  it('always offers every order type the panel review lists', () => {
+  it('always offers every supported order type the panel review lists', () => {
     expect(cashier).toMatch(/ORDER_TYPE_FILTERS = \['dine_in', 'room_service', 'delivery', 'no_charge', 'takeaway'\]/)
     expect(cashier).toMatch(/cashier\.orderTypes\.dineIn/)
     expect(cashier).toMatch(/cashier\.orderTypes\.takeAway/)
+  })
+
+  it('does not add At Bar to the All Types dropdown from loaded orders', () => {
+    const at = cashier.indexOf('const orderTypeOptions = computed')
+    expect(at, 'orderTypeOptions not found').toBeGreaterThan(-1)
+    const body = cashier.slice(at, cashier.indexOf('\n})', at))
+    expect(body).toMatch(/filter\(\(type\) => type && type !== 'at_bar'\)/)
   })
 
   it('shows the void reason on the voided order row', () => {
