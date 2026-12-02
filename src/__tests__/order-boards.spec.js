@@ -81,7 +81,6 @@ describe('Order type dropdown labels', () => {
     expect(en.orders).toMatchObject({
       dineIn: 'Dine In',
       hotelMenu: 'From Hotel Menu',
-      atBar: 'At Bar',
     })
   })
 })

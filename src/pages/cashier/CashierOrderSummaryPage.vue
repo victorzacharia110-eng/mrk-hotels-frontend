@@ -10,8 +10,8 @@
   <div class="sm-page">
     <div class="sm-toolbar">
       <div class="status-tabs">
-        <button v-for="tab in filterTabs" :key="tab.key" class="status-tab"
-          :class="{ active: activeTab === tab.key }" @click="activeTab = tab.key">
+        <button v-for="tab in filterTabs" :key="tab.key" class="status-tab" :class="{ active: activeTab === tab.key }"
+          @click="activeTab = tab.key">
           {{ tab.label }} <span class="n">{{ tab.count }}</span>
         </button>
       </div>
@@ -50,10 +50,11 @@
       <div class="table-actions">
         <button type="button" class="sm-btn sm ghost" :disabled="!selectedRunningOrders.length"
           :title="$t('cashier.summary.settle')" @click="openSettleSelected">
-          <i class="fas fa-money-bill" aria-hidden="true"></i> {{ $t('cashier.summary.settle') }}<template v-if="selectedRunningOrders.length > 1"> ({{ selectedRunningOrders.length }})</template>
+          <i class="fas fa-money-bill" aria-hidden="true"></i> {{ $t('cashier.summary.settle') }}<template
+            v-if="selectedRunningOrders.length > 1"> ({{ selectedRunningOrders.length }})</template>
         </button>
-        <button type="button" class="sm-btn sm" :disabled="!canFreezeSelected"
-          :title="$t('storeManager.common.freeze')" @click="actOnSingle(freeze)">
+        <button type="button" class="sm-btn sm" :disabled="!canFreezeSelected" :title="$t('storeManager.common.freeze')"
+          @click="actOnSingle(freeze)">
           <i class="fas fa-snowflake" aria-hidden="true"></i> {{ $t('storeManager.common.freeze') }}
         </button>
         <button type="button" class="sm-btn sm ghost" :disabled="!singleSelected"
@@ -67,73 +68,65 @@
         <span class="spacer"></span>
         <button type="button" class="sm-btn sm danger-ghost" :disabled="!selectedOrders.length"
           :title="$t('cashier.summary.voidSelected')" @click="openSelectedVoid">
-          <i class="fas fa-ban" aria-hidden="true"></i> {{ $t('cashier.summary.void') }}<template v-if="selectedOrders.length"> ({{ selectedOrders.length }})</template>
+          <i class="fas fa-ban" aria-hidden="true"></i> {{ $t('cashier.summary.void') }}<template
+            v-if="selectedOrders.length"> ({{ selectedOrders.length }})</template>
         </button>
       </div>
       <p v-if="!selected.length && !loading" class="table-actions-hint">
         <i class="fas fa-circle-info" aria-hidden="true"></i> {{ $t('cashier.summary.selectToAct') }}
       </p>
       <div class="table-scroll">
-      <SkeletonLoader v-if="loading" variant="table" :count="8" :cols="7" />
-      <table class="sm-table" v-else>
-        <thead>
-          <tr>
-            <th class="col-check">
-              <input
-                type="checkbox"
-                :checked="allPageSelected"
-                :indeterminate.prop="somePageSelected"
-                :disabled="!pagedOrders.length"
-                :aria-label="$t('cashier.summary.selectAll')"
-                :title="$t('cashier.summary.selectAll')"
-                @change="toggleSelectAll"
-              />
-            </th>
-            <th>{{ $t('cashier.summary.order') }}</th>
-            <th>{{ $t('cashier.summary.waiter') }}</th>
-            <th>{{ $t('cashier.summary.time') }}</th>
-            <th>{{ $t('cashier.summary.table') }}</th>
-            <th>{{ $t('cashier.summary.type') }}</th>
-            <th>{{ $t('common.status') }}</th>
-            <th>{{ $t('cashier.summary.amount') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="order in pagedOrders" :key="order.order_id"
-            :class="{ 'row-frozen': order.is_frozen }">
-            <td class="col-check">
-              <input
-                type="checkbox"
-                :value="order.order_id"
-                v-model="selected"
-                :aria-label="$t('cashier.summary.selectOrder')"
-              />
-            </td>
-            <td>
-              <button type="button" class="order-link" @click="openDrawer(order)"
-                :title="$t('cashier.summary.viewOrder')">
-                <strong>{{ order.order_number }}</strong>
-                <i class="fas fa-book-open" aria-hidden="true"></i>
-              </button>
-              <span v-if="order.is_frozen" class="frozen-tag"><i class="fas fa-snowflake" aria-hidden="true"></i> {{ $t('storeManager.common.frozen') }}</span>
-              <span v-if="order.is_no_charge" class="nc-tag">{{ $t('cashier.noCharge.tag') }}</span>
-              <span v-if="order.status === 'cancelled' && order.void_reason" class="void-reason">
-                <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-                {{ $t('storeManager.common.reason') }}: {{ order.void_reason }}
-              </span>
-            </td>
-            <td>{{ order.waiter_name || '—' }}</td>
-            <td>{{ timeOf(order) }}</td>
-            <td>{{ order.table_number || order.room_number || '—' }}</td>
-            <td>{{ typeLabel(order.order_type) }}</td>
-            <td><span class="chip" :class="chipFor(order)">{{ statusLabel(order) }}</span></td>
-            <td>{{ money(order.total_amount) }}</td>
-          </tr>
-          <tr v-if="!filteredOrders.length">
-            <td colspan="8" class="empty"><i class="fas fa-circle-info" aria-hidden="true"></i> {{ $t('cashier.summary.none') }}</td>
-          </tr>
-        </tbody>
-      </table>
+        <SkeletonLoader v-if="loading" variant="table" :count="8" :cols="7" />
+        <table class="sm-table" v-else>
+          <thead>
+            <tr>
+              <th class="col-check">
+                <input type="checkbox" :checked="allPageSelected" :indeterminate.prop="somePageSelected"
+                  :disabled="!pagedOrders.length" :aria-label="$t('cashier.summary.selectAll')"
+                  :title="$t('cashier.summary.selectAll')" @change="toggleSelectAll" />
+              </th>
+              <th>{{ $t('cashier.summary.order') }}</th>
+              <th>{{ $t('cashier.summary.waiter') }}</th>
+              <th>{{ $t('cashier.summary.time') }}</th>
+              <th>{{ $t('cashier.summary.table') }}</th>
+              <th>{{ $t('cashier.summary.type') }}</th>
+              <th>{{ $t('common.status') }}</th>
+              <th>{{ $t('cashier.summary.amount') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in pagedOrders" :key="order.order_id" :class="{ 'row-frozen': order.is_frozen }">
+              <td class="col-check">
+                <input type="checkbox" :value="order.order_id" v-model="selected"
+                  :aria-label="$t('cashier.summary.selectOrder')" />
+              </td>
+              <td>
+                <button type="button" class="order-link" @click="openDrawer(order)"
+                  :title="$t('cashier.summary.viewOrder')">
+                  <strong>{{ order.order_number }}</strong>
+                  <i class="fas fa-book-open" aria-hidden="true"></i>
+                </button>
+                <span v-if="order.is_frozen" class="frozen-tag"><i class="fas fa-snowflake" aria-hidden="true"></i> {{
+                  $t('storeManager.common.frozen') }}</span>
+                <span v-if="order.is_no_charge" class="nc-tag">{{ $t('cashier.noCharge.tag') }}</span>
+                <span v-if="order.status === 'cancelled' && order.void_reason" class="void-reason">
+                  <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                  {{ $t('storeManager.common.reason') }}: {{ order.void_reason }}
+                </span>
+              </td>
+              <td>{{ order.waiter_name || '—' }}</td>
+              <td>{{ timeOf(order) }}</td>
+              <td>{{ order.table_number || order.room_number || '—' }}</td>
+              <td>{{ typeLabel(order.order_type) }}</td>
+              <td><span class="chip" :class="chipFor(order)">{{ statusLabel(order) }}</span></td>
+              <td>{{ money(order.total_amount) }}</td>
+            </tr>
+            <tr v-if="!filteredOrders.length">
+              <td colspan="8" class="empty"><i class="fas fa-circle-info" aria-hidden="true"></i> {{
+                $t('cashier.summary.none') }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
       <PaginationBar :page="page" :last-page="lastPage" @change="page = $event" />
     </section>
@@ -145,10 +138,17 @@
           <div>
             <h2>{{ drawerOrder.order_number }}</h2>
             <p class="drawer-meta">
-              <span v-if="drawerOrder.table_number || drawerOrder.room_number"><i class="fas fa-table" aria-hidden="true"></i> {{ drawerOrder.table_number || drawerOrder.room_number }}</span>
-              <span v-if="drawerOrder.waiter_name"><i class="fas fa-user" aria-hidden="true"></i> {{ drawerOrder.waiter_name }}</span>
-              <span v-if="drawerOrder.guest_name"><i class="fas fa-users" aria-hidden="true"></i> {{ drawerOrder.guest_name }}</span>
-              <span v-if="drawerOrder.created_at"><i class="fas fa-clock" aria-hidden="true"></i> {{ dateTimeOf(drawerOrder) }}</span>
+              <span v-if="drawerOrder.table_number || drawerOrder.room_number"><i class="fas fa-table"
+                  aria-hidden="true"></i> {{ drawerOrder.table_number || drawerOrder.room_number }}</span>
+              <span v-if="drawerOrder.waiter_name"><i class="fas fa-user" aria-hidden="true"></i> {{
+                drawerOrder.waiter_name
+                }}</span>
+              <span v-if="drawerOrder.guest_name"><i class="fas fa-users" aria-hidden="true"></i> {{
+                drawerOrder.guest_name
+                }}</span>
+              <span v-if="drawerOrder.created_at"><i class="fas fa-clock" aria-hidden="true"></i> {{
+                dateTimeOf(drawerOrder)
+                }}</span>
             </p>
           </div>
           <button type="button" class="drawer-close" aria-label="Close" @click="closeDrawer">
@@ -174,8 +174,8 @@
           </div>
 
           <ul v-if="drawerOrder.items?.length" class="drawer-item-list">
-            <li v-for="line in drawerOrder.items" :key="line.order_item_id"
-              class="drawer-item" :class="{ 'split-selected': splitting && splitLines.includes(line.order_item_id) }">
+            <li v-for="line in drawerOrder.items" :key="line.order_item_id" class="drawer-item"
+              :class="{ 'split-selected': splitting && splitLines.includes(line.order_item_id) }">
               <label class="drawer-item-check" v-if="splitting">
                 <input type="checkbox" :value="line.order_item_id" v-model="splitLines" :disabled="savingSplit" />
               </label>
@@ -194,50 +194,44 @@
                     <i class="fas fa-trash" aria-hidden="true"></i>
                   </button>
                 </template>
-                <span v-else class="drawer-item-total">{{ money(line.subtotal ?? line.unit_price * line.quantity) }}</span>
+                <span v-else class="drawer-item-total">{{ money(line.subtotal ?? line.unit_price * line.quantity)
+                  }}</span>
               </div>
             </li>
           </ul>
-          <p v-else class="drawer-empty"><i class="fas fa-circle-info" aria-hidden="true"></i> {{ $t('cashier.summary.none') }}</p>
+          <p v-else class="drawer-empty"><i class="fas fa-circle-info" aria-hidden="true"></i> {{
+            $t('cashier.summary.none')
+            }}</p>
         </div>
 
         <div v-if="splitting" class="drawer-split">
-          <p class="drawer-split-hint"><i class="fas fa-scissors" aria-hidden="true"></i> {{ $t('cashier.summary.splitHint') }}</p>
+          <p class="drawer-split-hint"><i class="fas fa-scissors" aria-hidden="true"></i> {{
+            $t('cashier.summary.splitHint')
+            }}</p>
           <div class="drawer-void-actions">
-            <button type="button" class="sm-btn sm ghost" :disabled="savingSplit" @click="splitting = false">{{ $t('common.cancel') }}</button>
-            <button type="button" class="sm-btn sm primary" :disabled="savingSplit || !splitLines.length" @click="confirmSplit">
-              <i class="fas fa-scissors" aria-hidden="true"></i> {{ savingSplit ? $t('common.saving') : $t('cashier.summary.splitToNewTicket') }}
+            <button type="button" class="sm-btn sm ghost" :disabled="savingSplit" @click="splitting = false">{{
+              $t('common.cancel') }}</button>
+            <button type="button" class="sm-btn sm primary" :disabled="savingSplit || !splitLines.length"
+              @click="confirmSplit">
+              <i class="fas fa-scissors" aria-hidden="true"></i> {{ savingSplit ? $t('common.saving') :
+                $t('cashier.summary.splitToNewTicket') }}
             </button>
           </div>
         </div>
 
         <div v-if="transferring" class="drawer-transfer">
           <label :for="transferTargetId">{{ transferTargetLabel }}</label>
-          <SearchableSelect
-            v-if="isRoomTransfer"
-            :id="transferTargetId"
-            v-model="transferTarget"
-            :options="transferRoomOptions"
-            :placeholder="$t('cashier.summary.transferRoomPlaceholder')"
-            :empty-label="$t('cashier.summary.transferRoomEmpty')"
-            empty-as-hint
-            :disabled="savingTransfer"
-          />
+          <SearchableSelect v-if="isRoomTransfer" :id="transferTargetId" v-model="transferTarget"
+            :options="transferRoomOptions" :placeholder="$t('cashier.summary.transferRoomPlaceholder')"
+            :empty-label="$t('cashier.summary.transferRoomEmpty')" empty-as-hint :disabled="savingTransfer" />
           <!-- Review: "When ORDER TYPE is of a table no the standard procedure
                to transfer to another table should follow that of the DINE IN
                open order page" — so this is the same searchable table picker,
                not a free-text box that accepted any string. -->
-          <SearchableSelect
-            v-else
-            :id="transferTargetId"
-            v-model="transferTarget"
-            :options="transferTableOptions"
+          <SearchableSelect v-else :id="transferTargetId" v-model="transferTarget" :options="transferTableOptions"
             :placeholder="$t('cashier.summary.transferPlaceholder')"
-            :empty-label="$t('cashier.summary.transferTableEmpty')"
-            :empty-as-hint="true"
-            :force-search="true"
-            :disabled="savingTransfer"
-          />
+            :empty-label="$t('cashier.summary.transferTableEmpty')" :empty-as-hint="true" :force-search="true"
+            :disabled="savingTransfer" />
           <p class="drawer-split-hint"><i class="fas fa-right-left" aria-hidden="true"></i> {{ transferHint }}</p>
           <div class="drawer-void-actions">
             <button type="button" class="sm-btn sm ghost" :disabled="savingTransfer" @click="transferring = false">
@@ -245,7 +239,8 @@
             </button>
             <button type="button" class="sm-btn sm primary" :disabled="savingTransfer || !transferTarget"
               @click="confirmTransfer">
-              <i class="fas fa-right-left" aria-hidden="true"></i> {{ savingTransfer ? $t('common.saving') : $t('cashier.summary.moveTicket') }}
+              <i class="fas fa-right-left" aria-hidden="true"></i> {{ savingTransfer ? $t('common.saving') :
+                $t('cashier.summary.moveTicket') }}
             </button>
           </div>
         </div>
@@ -257,8 +252,12 @@
 
         <div v-if="drawerOrder && drawerOrder.status === 'cancelled'" class="drawer-void-info">
           <div><strong>{{ $t('storeManager.common.reason') }}:</strong> {{ drawerOrder.void_reason || '—' }}</div>
-          <div v-if="drawerOrder.voided_by_name"><strong>{{ $t('common.by') }}:</strong> {{ drawerOrder.voided_by_name }}</div>
-          <div v-if="drawerOrder.voided_at"><strong>{{ $t('common.at') }}:</strong> {{ formatDateTime(drawerOrder.voided_at) }}</div>
+          <div v-if="drawerOrder.voided_by_name"><strong>{{ $t('common.by') }}:</strong> {{ drawerOrder.voided_by_name
+            }}
+          </div>
+          <div v-if="drawerOrder.voided_at"><strong>{{ $t('common.at') }}:</strong> {{
+            formatDateTime(drawerOrder.voided_at)
+            }}</div>
         </div>
 
         <div v-if="drawerOrder && drawerOrder.status !== 'cancelled' && voidConfirming" class="drawer-void">
@@ -266,9 +265,11 @@
           <input :id="voidReasonId" v-model.trim="voidReason" type="text" maxlength="255" :disabled="savingVoid"
             :placeholder="$t('storeManager.common.reasonTitle')" />
           <div class="drawer-void-actions">
-            <button type="button" class="sm-btn sm ghost" :disabled="savingVoid" @click="voidConfirming = false">{{ $t('common.cancel') }}</button>
+            <button type="button" class="sm-btn sm ghost" :disabled="savingVoid" @click="voidConfirming = false">{{
+              $t('common.cancel') }}</button>
             <button type="button" class="sm-btn sm danger" :disabled="savingVoid || !voidReason" @click="confirmVoid">
-              <i class="fas fa-ban" aria-hidden="true"></i> {{ savingVoid ? $t('common.saving') : $t('cashier.summary.voidOrder') }}
+              <i class="fas fa-ban" aria-hidden="true"></i> {{ savingVoid ? $t('common.saving') :
+                $t('cashier.summary.voidOrder') }}
             </button>
           </div>
         </div>
@@ -289,7 +290,8 @@
               </button>
             </template>
           </template>
-          <button v-if="isRunning(drawerOrder)" type="button" class="sm-btn sm primary" :disabled="splitting || transferring || voidConfirming" @click="settleFromDrawer">
+          <button v-if="isRunning(drawerOrder)" type="button" class="sm-btn sm primary"
+            :disabled="splitting || transferring || voidConfirming" @click="settleFromDrawer">
             <i class="fas fa-money-bill" aria-hidden="true"></i> {{ $t('cashier.summary.settle') }}
           </button>
         </div>
@@ -317,7 +319,8 @@
             {{ $t('cashier.summary.settleSelectedSummary', { count: payingOrders.length }) }}
           </p>
           <p class="void-order-list">
-            <span v-for="order in payingOrders" :key="order.order_id" class="void-order-chip">{{ order.order_number }}</span>
+            <span v-for="order in payingOrders" :key="order.order_id" class="void-order-chip">{{ order.order_number
+              }}</span>
           </p>
         </template>
         <p class="pay-amount-label">{{ $t('cashier.summary.settleAmount') }}</p>
@@ -326,37 +329,35 @@
         <form @submit.prevent="confirmPay">
           <!-- Collect cash/mobile/bank, or post the ticket to an in-house room. -->
           <div class="settle-mode" role="tablist" :aria-label="$t('cashier.summary.settleModeLabel')">
-            <button type="button" class="mode-btn" :class="{ active: settleMode === 'collect' }"
-              :disabled="savingPay" @click="switchMode('collect')">
+            <button type="button" class="mode-btn" :class="{ active: settleMode === 'collect' }" :disabled="savingPay"
+              @click="switchMode('collect')">
               <i class="fas fa-money-bill-wave" aria-hidden="true"></i> {{ $t('cashier.summary.settleModeCollect') }}
             </button>
-            <button type="button" class="mode-btn" :class="{ active: settleMode === 'room' }"
-              :disabled="savingPay" @click="switchMode('room')">
+            <button type="button" class="mode-btn" :class="{ active: settleMode === 'room' }" :disabled="savingPay"
+              @click="switchMode('room')">
               <i class="fas fa-bed" aria-hidden="true"></i> {{ $t('cashier.summary.settleModeRoom') }}
             </button>
-            <button type="button" class="mode-btn" :class="{ active: settleMode === 'creditor' }"
-              :disabled="savingPay" @click="switchMode('creditor')">
-              <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> {{ $t('cashier.summary.settleModeCreditor') || 'CREDITORS' }}
+            <button type="button" class="mode-btn" :class="{ active: settleMode === 'creditor' }" :disabled="savingPay"
+              @click="switchMode('creditor')">
+              <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> {{ $t('cashier.summary.settleModeCreditor')
+                ||
+              'CREDITORS' }}
             </button>
-            <button type="button" class="mode-btn" :class="{ active: settleMode === 'nocharge' }"
-              :disabled="savingPay" @click="switchMode('nocharge')">
-              <i class="fas fa-gift" aria-hidden="true"></i> {{ $t('cashier.summary.settleModeNoCharge') || 'NO CHARGES' }}
+            <button type="button" class="mode-btn" :class="{ active: settleMode === 'nocharge' }" :disabled="savingPay"
+              @click="switchMode('nocharge')">
+              <i class="fas fa-gift" aria-hidden="true"></i> {{ $t('cashier.summary.settleModeNoCharge') || 'NO CHARGES'
+              }}
             </button>
           </div>
 
           <template v-if="settleMode === 'room'">
             <div class="pay-room">
               <label :for="roomPickId">{{ $t('cashier.summary.roomSelectLabel') }}</label>
-              <SearchableSelect
-                :id="roomPickId"
-                v-model="postRoom"
-                :options="roomOptions"
-                :placeholder="$t('cashier.summary.roomPlaceholder')"
-                :empty-label="$t('cashier.summary.roomNone')"
-                :disabled="savingPay"
-                required
-              />
-              <p class="room-post-hint"><i class="fas fa-circle-info" aria-hidden="true"></i> {{ $t('cashier.summary.roomPostHint') }}</p>
+              <SearchableSelect :id="roomPickId" v-model="postRoom" :options="roomOptions"
+                :placeholder="$t('cashier.summary.roomPlaceholder')" :empty-label="$t('cashier.summary.roomNone')"
+                :disabled="savingPay" required />
+              <p class="room-post-hint"><i class="fas fa-circle-info" aria-hidden="true"></i> {{
+                $t('cashier.summary.roomPostHint') }}</p>
             </div>
           </template>
           <template v-else-if="settleMode === 'creditor'">
@@ -364,7 +365,8 @@
               <label>{{ $t('cashier.summary.creditorAccount') || 'Credit Account' }}</label>
               <select v-model="selectedCreditAccountId" class="sm-input" :disabled="savingPay" required>
                 <option value="">{{ $t('common.select') }}</option>
-                <option v-for="acc in activeCreditorAccounts" :key="acc.credit_account_id" :value="acc.credit_account_id">
+                <option v-for="acc in activeCreditorAccounts" :key="acc.credit_account_id"
+                  :value="acc.credit_account_id">
                   {{ acc.name }}
                 </option>
               </select>
@@ -379,7 +381,8 @@
               <label>{{ $t('cashier.summary.noChargeAccount') || 'No Charge Account' }}</label>
               <select v-model="selectedCreditAccountId" class="sm-input" :disabled="savingPay" required>
                 <option value="">{{ $t('common.select') }}</option>
-                <option v-for="acc in activeNoChargeAccounts" :key="acc.credit_account_id" :value="acc.credit_account_id">
+                <option v-for="acc in activeNoChargeAccounts" :key="acc.credit_account_id"
+                  :value="acc.credit_account_id">
                   {{ acc.name }}
                 </option>
               </select>
@@ -390,23 +393,12 @@
             </div>
           </template>
           <template v-else>
-            <PaymentMethodSelect
-              v-model:method="payMethod"
-              v-model:provider="payProvider"
-              v-model:account="payAccount"
-              :methods="PAYMENT_METHODS"
-              :disabled="savingPay"
-            />
+            <PaymentMethodSelect v-model:method="payMethod" v-model:provider="payProvider" v-model:account="payAccount"
+              :methods="PAYMENT_METHODS" :disabled="savingPay" />
             <div v-if="needsRef" class="pay-ref">
               <label :for="payRefId">{{ $t('cashier.summary.refLabel') }}</label>
-              <input
-                :id="payRefId"
-                v-model.trim="payRef"
-                type="text"
-                :placeholder="$t('cashier.summary.refPlaceholder')"
-                :disabled="savingPay"
-                maxlength="50"
-              />
+              <input :id="payRefId" v-model.trim="payRef" type="text"
+                :placeholder="$t('cashier.summary.refPlaceholder')" :disabled="savingPay" maxlength="50" />
             </div>
           </template>
 
@@ -417,7 +409,9 @@
             <button type="submit" class="btn btn-primary"
               :disabled="savingPay || (settleMode === 'collect' && needsRef && !payRef) || (settleMode === 'room' && !postRoom) || ((settleMode === 'creditor' || settleMode === 'nocharge') && !selectedCreditAccountId)">
               <i class="fas fa-check"></i>
-              {{ savingPay ? $t('common.saving') : settleMode === 'room' ? $t('cashier.summary.roomPostConfirm') : (settleMode === 'creditor' || settleMode === 'nocharge') ? ($t('cashier.summary.postToAccount') || $t('common.confirm')) : $t('cashier.summary.settleConfirm') }}
+              {{ savingPay ? $t('common.saving') : settleMode === 'room' ? $t('cashier.summary.roomPostConfirm') :
+                (settleMode === 'creditor' || settleMode === 'nocharge') ? ($t('cashier.summary.postToAccount') ||
+                  $t('common.confirm')) : $t('cashier.summary.settleConfirm') }}
             </button>
           </div>
         </form>
@@ -439,28 +433,26 @@
           {{ $t('cashier.summary.voidAllSummary', { count: selectedOrders.length, total: money(selectedVoidTotal) }) }}
         </p>
         <p class="void-order-list" v-if="selectedOrders.length">
-          <span v-for="order in selectedOrders" :key="order.order_id" class="void-order-chip">{{ order.order_number }}</span>
+          <span v-for="order in selectedOrders" :key="order.order_id" class="void-order-chip">{{ order.order_number
+            }}</span>
         </p>
 
         <div class="pay-ref">
           <label :for="selectedVoidReasonId">{{ $t('storeManager.common.reason') }}</label>
-          <input
-            :id="selectedVoidReasonId"
-            v-model.trim="selectedVoidReason"
-            type="text"
-            maxlength="255"
-            :disabled="savingSelectedVoid"
-            :placeholder="$t('storeManager.common.reasonTitle')"
-          />
+          <input :id="selectedVoidReasonId" v-model.trim="selectedVoidReason" type="text" maxlength="255"
+            :disabled="savingSelectedVoid" :placeholder="$t('storeManager.common.reasonTitle')" />
         </div>
 
         <div class="pay-modal-foot">
           <button type="button" class="btn btn-secondary" :disabled="savingSelectedVoid" @click="closeSelectedVoid">
             {{ $t('common.cancel') }}
           </button>
-          <button type="button" class="btn btn-primary" :disabled="savingSelectedVoid || !selectedVoidReason" @click="confirmSelectedVoid">
+          <button type="button" class="btn btn-primary" :disabled="savingSelectedVoid || !selectedVoidReason"
+            @click="confirmSelectedVoid">
             <i class="fas fa-ban" aria-hidden="true"></i>
-            {{ savingSelectedVoid ? $t('common.saving') : $t('cashier.summary.voidAllConfirm', { count: selectedOrders.length }) }}
+            {{ savingSelectedVoid ? $t('common.saving') : $t('cashier.summary.voidAllConfirm', {
+              count:
+                selectedOrders.length }) }}
           </button>
         </div>
       </div>
@@ -671,7 +663,6 @@ const ORDER_TYPE_FILTERS = ['dine_in', 'room_service', 'delivery', 'no_charge', 
 const orderTypeOptions = computed(() => {
   const present = orders.value
     .map((order) => order.order_type)
-    .filter((type) => type && type !== 'at_bar')
   return [...new Set([...ORDER_TYPE_FILTERS, ...present])]
 })
 
@@ -1354,7 +1345,10 @@ onUnmounted(() => {
 
 
 <style scoped>
-.row-frozen td { background: #f8fafc; }
+.row-frozen td {
+  background: #f8fafc;
+}
+
 .order-link {
   background: none;
   border: none;
@@ -1367,10 +1361,37 @@ onUnmounted(() => {
   font-weight: 700;
   font-size: 14px;
 }
-.order-link:hover { color: #00264f; text-decoration: underline; }
-.order-link i { font-size: 12px; opacity: 0.7; }
-.frozen-tag { margin-left: 8px; font-size: 11px; color: #00468c; background: #e8f1fa; border-radius: 999px; padding: 2px 8px; font-weight: 700; }
-.nc-tag { margin-left: 6px; font-size: 11px; color: #333333; background: #ececec; border-radius: 999px; padding: 2px 8px; font-weight: 700; }
+
+.order-link:hover {
+  color: #00264f;
+  text-decoration: underline;
+}
+
+.order-link i {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.frozen-tag {
+  margin-left: 8px;
+  font-size: 11px;
+  color: #00468c;
+  background: #e8f1fa;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 700;
+}
+
+.nc-tag {
+  margin-left: 6px;
+  font-size: 11px;
+  color: #333333;
+  background: #ececec;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 700;
+}
+
 .void-reason {
   display: block;
   margin-top: 4px;
@@ -1378,8 +1399,16 @@ onUnmounted(() => {
   color: #b91c1c;
   line-height: 1.35;
 }
-.void-reason i { margin-right: 4px; }
-.sm-inline-label { font-size: 13px; color: #475569; font-weight: 600; }
+
+.void-reason i {
+  margin-right: 4px;
+}
+
+.sm-inline-label {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 600;
+}
 
 /* Action bar above the table: every order action runs on the ticked rows. */
 .table-actions {
@@ -1390,7 +1419,11 @@ onUnmounted(() => {
   padding: 10px 12px;
   border-bottom: 1px solid #e2e8f0;
 }
-.table-actions .spacer { flex: 1; }
+
+.table-actions .spacer {
+  flex: 1;
+}
+
 .table-actions-hint {
   margin: 0;
   padding: 8px 12px;
@@ -1398,13 +1431,36 @@ onUnmounted(() => {
   color: #64748b;
   border-bottom: 1px solid #e2e8f0;
 }
-.table-actions-hint i { margin-right: 6px; }
+
+.table-actions-hint i {
+  margin-right: 6px;
+}
 
 /* Multi-select void: row tick boxes + the confirm modal's order list. */
-.col-check { width: 36px; text-align: center; }
-.col-check input { width: 16px; height: 16px; accent-color: #b91c1c; cursor: pointer; }
-.col-check input:disabled { cursor: not-allowed; opacity: 0.4; }
-.void-order-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.col-check {
+  width: 36px;
+  text-align: center;
+}
+
+.col-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #b91c1c;
+  cursor: pointer;
+}
+
+.col-check input:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.void-order-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+
 .void-order-chip {
   font-size: 12px;
   font-weight: 700;
@@ -1428,6 +1484,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: flex-end;
 }
+
 .drawer {
   width: 100%;
   max-width: 420px;
@@ -1440,13 +1497,21 @@ onUnmounted(() => {
   gap: 14px;
   overflow-y: auto;
 }
+
 .drawer-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
 }
-.drawer-head h2 { margin: 0; font-size: 22px; font-weight: 800; color: #0f172a; }
+
+.drawer-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
 .drawer-meta {
   margin: 6px 0 0;
   display: flex;
@@ -1455,8 +1520,17 @@ onUnmounted(() => {
   font-size: 13px;
   color: #475569;
 }
-.drawer-meta span { display: inline-flex; align-items: center; gap: 5px; }
-.drawer-meta i { color: #94a3b8; }
+
+.drawer-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.drawer-meta i {
+  color: #94a3b8;
+}
+
 .drawer-close {
   background: none;
   border: none;
@@ -1465,15 +1539,35 @@ onUnmounted(() => {
   cursor: pointer;
   padding: 4px;
 }
-.drawer-items { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.drawer-items {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .drawer-items-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
 }
-.drawer-items-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; }
-.drawer-items-tools { display: flex; gap: 6px; }
+
+.drawer-items-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.drawer-items-tools {
+  display: flex;
+  gap: 6px;
+}
+
 .drawer-item-list {
   list-style: none;
   margin: 0;
@@ -1482,6 +1576,7 @@ onUnmounted(() => {
   border-radius: 8px;
   overflow: hidden;
 }
+
 .drawer-item {
   display: flex;
   justify-content: space-between;
@@ -1490,12 +1585,41 @@ onUnmounted(() => {
   padding: 10px 12px;
   border-bottom: 1px solid #eef2f7;
 }
-.drawer-item:last-child { border-bottom: none; }
-.drawer-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.drawer-item-name { font-size: 14px; font-weight: 600; color: #1e293b; }
-.drawer-item-price { font-size: 12px; color: #94a3b8; }
-.drawer-item-right { display: flex; align-items: center; gap: 10px; }
-.drawer-item-total { font-size: 14px; font-weight: 700; color: #0f172a; }
+
+.drawer-item:last-child {
+  border-bottom: none;
+}
+
+.drawer-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.drawer-item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.drawer-item-price {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.drawer-item-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.drawer-item-total {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
 .qty-stepper {
   display: inline-flex;
   align-items: center;
@@ -1503,6 +1627,7 @@ onUnmounted(() => {
   border-radius: 6px;
   overflow: hidden;
 }
+
 .qty-btn {
   width: 28px;
   height: 28px;
@@ -1513,9 +1638,23 @@ onUnmounted(() => {
   font-weight: 700;
   color: #334155;
 }
-.qty-btn:hover:not(:disabled) { background: #e2e8f0; }
-.qty-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.qty-val { min-width: 34px; text-align: center; font-weight: 700; font-size: 14px; }
+
+.qty-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.qty-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.qty-val {
+  min-width: 34px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
 .drawer-empty {
   padding: 14px;
   text-align: center;
@@ -1524,6 +1663,7 @@ onUnmounted(() => {
   border: 1px dashed #cbd5e1;
   border-radius: 8px;
 }
+
 .drawer-total {
   display: flex;
   justify-content: space-between;
@@ -1534,9 +1674,25 @@ onUnmounted(() => {
   font-weight: 700;
   color: #0f172a;
 }
-.drawer-total strong { font-size: 20px; }
-.drawer-void { display: flex; flex-direction: column; gap: 8px; }
-.drawer-void label { font-size: 12px; font-weight: 700; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.4px; }
+
+.drawer-total strong {
+  font-size: 20px;
+}
+
+.drawer-void {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-void label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #b91c1c;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
 .drawer-void input {
   width: 100%;
   padding: 10px 12px;
@@ -1544,9 +1700,26 @@ onUnmounted(() => {
   border-radius: 6px;
   font-size: 14px;
 }
-.drawer-void-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.drawer-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.drawer-split, .drawer-transfer { display: flex; flex-direction: column; gap: 8px; }
+
+.drawer-void-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.drawer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.drawer-split,
+.drawer-transfer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .drawer-split-hint {
   margin: 0;
   font-size: 12px;
@@ -1555,6 +1728,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 6px;
 }
+
 .drawer-transfer label {
   font-size: 12px;
   font-weight: 700;
@@ -1562,6 +1736,7 @@ onUnmounted(() => {
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
+
 .drawer-transfer input {
   width: 100%;
   padding: 10px 12px;
@@ -1569,10 +1744,24 @@ onUnmounted(() => {
   border-radius: 6px;
   font-size: 14px;
 }
-.drawer-item { transition: background 0.15s ease; }
-.drawer-item.split-selected { background: #eef2ff; }
-.drawer-item-check { display: inline-flex; }
-.drawer-item-check input { width: 16px; height: 16px; accent-color: #00468c; }
+
+.drawer-item {
+  transition: background 0.15s ease;
+}
+
+.drawer-item.split-selected {
+  background: #eef2ff;
+}
+
+.drawer-item-check {
+  display: inline-flex;
+}
+
+.drawer-item-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #00468c;
+}
 
 .printer-banner {
   display: flex;
@@ -1586,8 +1775,15 @@ onUnmounted(() => {
   font-size: 13px;
   color: #92400e;
 }
-.printer-banner i { font-size: 16px; color: #d97706; }
-.printer-banner span { flex: 1; }
+
+.printer-banner i {
+  font-size: 16px;
+  color: #d97706;
+}
+
+.printer-banner span {
+  flex: 1;
+}
 
 .pay-modal-overlay {
   position: fixed;
@@ -1613,7 +1809,7 @@ onUnmounted(() => {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
 }
 
-.pay-modal > form {
+.pay-modal>form {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -1794,7 +1990,7 @@ onUnmounted(() => {
     padding: 18px 16px 0;
   }
 
-  .pay-modal > form {
+  .pay-modal>form {
     padding: 0 16px 18px;
   }
 

@@ -718,20 +718,16 @@ const statusOptions = [
 
 const orderTypeOptions = [
   { value: 'dine_in', label: t('orders.dineIn') },
-  { value: 'at_bar', label: t('orders.atBar') },
   { value: 'hotel_menu', label: t('orders.hotelMenu') },
 ]
 
 // Order types allowed for the selected department (bar vs restaurant).
 const formOrderTypeOptions = computed(() =>
-  form.department === 'bar'
-    ? orderTypeOptions.filter((option) => option.value !== 'dine_in')
-    : orderTypeOptions.filter((option) => option.value !== 'at_bar'),
+  orderTypeOptions,
 )
 
 /** Translates an order type code into its display label. */
 function orderTypeLabel(value) {
-  if (value === 'at_bar') return t('orders.atBar')
   if (value === 'hotel_menu') return t('orders.hotelMenu')
   return t('orders.dineIn')
 }
@@ -1045,7 +1041,7 @@ function onDepartmentChange() {
   form.items = []
   form.waiter_name = ''
   formCategory.value = ''
-  form.order_type = form.department === 'bar' ? 'at_bar' : 'dine_in'
+  form.order_type = 'dine_in'
   loadMenu()
 }
 
@@ -1101,7 +1097,7 @@ function openCreate() {
     form.waiter_name = current.full_name
   }
   if (current?.department === 'bar') form.department = 'bar'
-  form.order_type = form.department === 'bar' ? 'at_bar' : 'dine_in'
+  form.order_type = 'dine_in'
 
   loadFormOptions()
   loadMenu()

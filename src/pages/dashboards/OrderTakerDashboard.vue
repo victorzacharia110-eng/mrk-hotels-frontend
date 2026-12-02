@@ -193,9 +193,6 @@
               <input v-model="form.is_vip" type="checkbox" :disabled="vipSaving || selectingTable" @change="saveVipStatus" />
               <span>{{ $t('orderTaker.vip') }}</span>
             </label>
-            <button v-if="canManageTables" type="button" class="oh-manage" @click="openTableManager">
-              <i class="fas fa-chair" aria-hidden="true"></i> {{ $t('orderTaker.manageTables') }}
-            </button>
           </header>
 
           <!-- One continuous order list; the order panel scrolls without pages. -->
@@ -268,9 +265,6 @@
           <div class="dash-tools">
             <input v-model="dashDate" type="date" class="dash-date" :aria-label="$t('staffDashboard.date')"
               @change="loadDashboard" />
-            <button v-if="canManageTables" type="button" class="oh-manage" @click="openTableManager">
-              <i class="fas fa-chair" aria-hidden="true"></i> {{ $t('orderTaker.manageTables') }}
-            </button>
             <button type="button" class="oh-manage" @click="loadDashboard">
               <i class="fas fa-rotate" aria-hidden="true"></i> {{ $t('staffDashboard.refresh') }}
             </button>
@@ -983,102 +977,7 @@
     <AccompanimentManager v-if="showAccompanimentManager" :department="department" :lock-department="!!fixedDept"
       @close="showAccompanimentManager = false" @changed="loadAccompaniments(true)" />
 
-    <!-- Manager-only table management modal (CRUD for the table list) -->
-    <Teleport to="body">
-      <Transition name="fade">
-        <div v-if="tableManagerOpen" class="cat-pop" :class="{ 'pos-theme': isPosRole }"
-          @click.self="tableManagerOpen = false">
-          <div class="cat-pop-backdrop" @click="tableManagerOpen = false"></div>
-          <div class="cat-pop-panel tm-pop" role="dialog" :aria-label="$t('orderTaker.manageTables')">
-            <header class="cat-pop-head">
-              <strong>{{ $t('orderTaker.manageTables') }}</strong>
-              <button type="button" class="cat-pop-close" @click="tableManagerOpen = false">
-                <i class="fas fa-times" aria-hidden="true"></i>
-              </button>
-            </header>
-            <form class="tm-form" @submit.prevent="saveTable">
-              <input v-model.trim="tableForm.table_name" type="text" class="tm-input"
-                :placeholder="$t('orderTaker.tableName')" required />
-              <select v-model="tableForm.section" class="tm-input" :disabled="!!fixedDept"
-                :title="fixedDept ? $t('orderTaker.pinnedDept') : ''">
-                <option v-for="sec in sectionOptions" :key="sec" :value="sec">
-                  {{ $t('orderTaker.' + sec, sec) }}
-                </option>
-              </select>
-              <select v-model="tableForm.outlet_id" class="tm-input" :disabled="!!fixedDept"
-                :title="fixedDept ? $t('orderTaker.pinnedOutlet') : $t('orderTaker.unassignedTableHint')">
-                <option :value="null">{{ $t('orderTaker.unassignedOutlet') }}</option>
-                <option v-for="outlet in tableOutletOptions" :key="outlet.outlet_id" :value="outlet.outlet_id">
-                  {{ outlet.name }}
-                </option>
-              </select>
-              <input v-model.number="tableForm.capacity" type="number" min="1" max="50" class="tm-input tm-cap"
-                :placeholder="$t('orderTaker.capacity')" />
-              <button type="submit" class="tm-add" :disabled="tableSaving">
-                <i class="fas" :class="tableForm.table_id ? 'fa-save' : 'fa-plus'" aria-hidden="true"></i>
-                {{ tableForm.table_id ? $t('common.update') : $t('common.add') }}
-              </button>
-              <button v-if="tableForm.table_id" type="button" class="tm-cancel" @click="resetTableForm">
-                {{ $t('common.cancel') }}
-              </button>
-            </form>
-            <p v-if="tableError" class="tm-error">{{ tableError }}</p>
-            <div class="tm-filter">
-              <label class="tm-filter-label" for="tm-outlet-filter">{{ $t('orderTaker.tableOutletFilter') }}</label>
-              <select id="tm-outlet-filter" v-model="tableOutletFilter" class="tm-input tm-filter-select">
-                <option value="all">{{ $t('orderTaker.tableOutletFilterAll') }}</option>
-                <option value="scoped" :disabled="!selectedOutlet?.outlet_id">
-                  {{ selectedOutlet?.name || $t('orderTaker.tableOutletFilterScoped') }}
-                </option>
-                <option value="unassigned">{{ $t('orderTaker.unassignedOutlet') }}</option>
-              </select>
-            </div>
-            <ul class="tm-list">
-              <li v-for="tbl in managerTables" :key="tbl.table_id" class="tm-row">
-                <span class="tm-name">{{ tbl.table_name }}</span>
-                <span class="tm-meta">
-                  {{ $t('orderTaker.' + tbl.section, tbl.section) }} ·
-                  {{ tbl.outlet_name || $t('orderTaker.unassignedOutlet') }} · {{ tbl.capacity }}
-                </span>
-                <button type="button" class="tm-btn" :disabled="!canTouchTable(tbl)" @click="editTable(tbl)">
-                  <i class="fas fa-pen" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="tm-btn danger" :disabled="!canTouchTable(tbl)" @click="deleteTable(tbl)">
-                  <i class="fas fa-trash" aria-hidden="true"></i>
-                </button>
-              </li>
-              <li v-if="!managerTables.length" class="tm-empty">{{ $t('orderTaker.noTables') }}</li>
-            </ul>
-
-            <div v-if="canManageLocations" class="tm-locs">
-              <div class="tm-locs-head">
-                <strong>{{ $t('orderTaker.tableLocations') }}</strong>
-                <span class="tm-locs-hint">{{ $t('orderTaker.tableLocationsHint') }}</span>
-              </div>
-              <form class="tm-locs-form" @submit.prevent="addLocation">
-                <input v-model.trim="locationInput" type="text" class="tm-input"
-                  :placeholder="$t('orderTaker.locationPlaceholder')" />
-                <button type="submit" class="tm-add" :disabled="locationSaving || !locationInput">
-                  <i class="fas fa-plus" aria-hidden="true"></i>
-                  {{ $t('common.add') }}
-                </button>
-              </form>
-              <p v-if="locationError" class="tm-error">{{ locationError }}</p>
-              <ul class="tm-chip-list">
-                <li v-for="loc in tableLocations" :key="loc.location_id" class="tm-chip">
-                  <span>{{ $t('orderTaker.' + loc.name, loc.name) }}</span>
-                  <button type="button" class="tm-chip-del" :aria-label="$t('common.delete')"
-                    @click="removeLocation(loc)">
-                    <i class="fas fa-times" aria-hidden="true"></i>
-                  </button>
-                </li>
-                <li v-if="!tableLocations.length" class="tm-empty">{{ $t('orderTaker.noLocations') }}</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    
 
     <AlertModal
       :show="!!sendError"
@@ -1161,9 +1060,9 @@ function openLowStock() {
   router.push({ name: 'cashier-low-stock', query: { department: department.value } })
 }
 
-/** The order type the API accepts for the current department (dine_in / at_bar). */
+/** The order type the API accepts for the current department (dine_in). */
 function defaultOrderType() {
-  return department.value === 'bar' ? 'at_bar' : 'dine_in'
+  return 'dine_in'
 }
 
 /** Flips between restaurant and bar: clears the ticket, resets category and reloads. */
@@ -2311,24 +2210,11 @@ function onTableDropdownChange(option) {
 /** Active tables as searchable options (name + section for context). Occupied
  *  tables are listed (with the occupant's name) but disabled for other waiters. */
 const tableOptions = computed(() =>
-  servingTables.value.map((tbl) => {
-    const name = String(tbl.table_name)
-    const occupant = occupiedTables.value.get(name)
-    const isSelf = occupant && String(occupant).trim().toLowerCase() === String(waiterName.value).trim().toLowerCase()
-    const disabled = Boolean(occupant) && !isSelf
-    const label = tbl.section ? `${tbl.table_name} · ${tbl.section}` : tbl.table_name
-    return {
-      value: tbl.table_name,
-      label: occupant && disabled ? `${label} — ${t('orderTaker.occupiedBy', { waiter: occupant })}` : label,
-      disabled,
-      _occupant: occupant,
-    }
-  }),
+  activeTables.value
+    .filter((t) => t.is_active && (!fixedDept.value || t.section === fixedDept.value))
+    .filter((t) => isTableInCurrentOutlet(t, selectedOutlet.value?.outlet_id))
+    .map((t) => ({ value: t.table_name, label: tableLabel(t), section: t.section }))
 )
-// Hotel staff own the full table plan; bartenders manage the bar only (the
-// restaurant side stays with the manager). Locations remain hotel staff work.
-const canManageTables = computed(() => ['hotel_admin', 'manager', 'bartender'].includes(role.value))
-const canManageLocations = computed(() => ['hotel_admin', 'manager'].includes(role.value))
 
 /** Tables shown in the manager popup: bartenders only ever see their bar rows,
  *  and the outlet filter narrows the list to one selling point (or to the
@@ -2413,28 +2299,10 @@ async function ensureBarTables() {
 
 /* ---------------- Manager: table CRUD ---------------- */
 
-const tableManagerOpen = ref(false)
-const tableSaving = ref(false)
-const tableError = ref('')
-const tableForm = ref({
-  table_id: null,
-  table_name: '',
-  section: 'restaurant',
-  outlet_id: null,
-  capacity: 4,
-})
 // Which rows the manager list shows: everything loaded, only the picked
 // outlet's tables, or only the tables nobody has assigned an outlet yet.
-const tableOutletFilter = ref('all')
 
 /** Opens the table manager and refreshes the list. */
-function openTableManager() {
-  resetTableForm()
-  tableManagerOpen.value = true
-  loadTables({ includeUnassigned: true })
-  loadTableLocations()
-  if (fixedDept.value === 'bar') ensureBarTables()
-}
 
 /** Loads the registrable locations for the section dropdown (all staff can read). */
 async function loadTableLocations() {
@@ -2468,76 +2336,13 @@ const tableOutletOptions = computed(() =>
 
 /** Clears the table form back to "add" mode. Floor roles default (and stay)
  *  on their own department so a bartender's new tables are always bar tables. */
-function resetTableForm() {
-  tableForm.value = {
-    table_id: null,
-    table_name: '',
-    section: fixedDept.value || 'restaurant',
-    outlet_id: selectedOutlet.value?.outlet_id || null,
-    capacity: 4,
-  }
-  tableError.value = ''
-}
 
 /** Loads an existing table into the form for editing. Cross-department tables
  *  are off-limits to bartenders and cashiers. */
-function editTable(tbl) {
-  if (!canTouchTable(tbl)) {
-    tableError.value = t(fixedDept.value === 'bar' ? 'orderTaker.barTableLocked' : 'orderTaker.restaurantTableLocked')
-    return
-  }
-  tableForm.value = {
-    table_id: tbl.table_id,
-    table_name: tbl.table_name,
-    section: tbl.section,
-    outlet_id: tbl.outlet_id || null,
-    capacity: tbl.capacity,
-  }
-}
 
 /** Creates or updates a table, then refreshes the picker list. */
-async function saveTable() {
-  if (fixedDept.value && tableForm.value.section !== fixedDept.value) {
-    tableError.value = t(fixedDept.value === 'bar' ? 'orderTaker.barTableLocked' : 'orderTaker.restaurantTableLocked')
-    return
-  }
-  tableSaving.value = true
-  tableError.value = ''
-  try {
-    const payload = {
-      table_name: tableForm.value.table_name,
-      section: fixedDept.value || tableForm.value.section,
-      outlet_id: tableForm.value.outlet_id || null,
-      capacity: tableForm.value.capacity,
-    }
-    if (tableForm.value.table_id) {
-      await tableApi.update(tableForm.value.table_id, payload)
-    } else {
-      await tableApi.store(payload)
-    }
-    resetTableForm()
-    await loadTables({ includeUnassigned: tableManagerOpen.value })
-  } catch (err) {
-    tableError.value = err.response?.data?.message || t('orderTaker.tableSaveError')
-  } finally {
-    tableSaving.value = false
-  }
-}
 
 /** Deletes a table and refreshes the picker list. */
-async function deleteTable(tbl) {
-  if (!canTouchTable(tbl)) {
-    tableError.value = t(fixedDept.value === 'bar' ? 'orderTaker.barTableLocked' : 'orderTaker.restaurantTableLocked')
-    return
-  }
-  tableError.value = ''
-  try {
-    await tableApi.destroy(tbl.table_id)
-    await loadTables({ includeUnassigned: tableManagerOpen.value })
-  } catch (err) {
-    tableError.value = err.response?.data?.message || t('orderTaker.tableSaveError')
-  }
-}
 
 /* ---------------- Manager: table locations (registrable dropdown) ---------------- */
 

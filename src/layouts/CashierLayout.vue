@@ -727,10 +727,26 @@ function markOutletUnlocked(outlet) {
   }
 }
 
+function counterPinEnabled() {
+  return authStore.user?.tenant?.counter_access_pin_enabled !== false
+}
+
 /** Loads outlets and opens the gate only when the restored counter is still locked. */
 async function loadOutlets() {
   await loadOutletList({ sellingOnly: true })
   resetGate()
+  if (!counterPinEnabled()) {
+    if (selectedOutlet.value) {
+      applyOutlet(selectedOutlet.value)
+      return
+    }
+    if (outlets.value.length === 1) {
+      applyOutlet(outlets.value[0])
+      return
+    }
+    gateOpen.value = true
+    return
+  }
   if (selectedOutlet.value) {
     if (isOutletUnlocked(selectedOutlet.value)) {
       gateOpen.value = false
@@ -780,7 +796,7 @@ function chooseType(group) {
 
 function beginUnlock(outlet) {
   if (!outlet) return
-  if (isOutletUnlocked(outlet)) {
+  if (!counterPinEnabled() || isOutletUnlocked(outlet)) {
     applyOutlet(outlet)
     return
   }

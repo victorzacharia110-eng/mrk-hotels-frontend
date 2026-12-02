@@ -1849,7 +1849,6 @@
     "paymentCollected": "Malipo yamepokelewa.",
     "billedToRoom": "Imetozwa kwenye chumba.",
     "billToRoomConfirm": "Kutoza {amount} kwenye chumba {number}?",
-    "atBar": "Kwenye Baa",
     "preparedBy": "Imeandaliwa na",
     "itemReady": "Tayari",
     "itemServed": "Kutolewa",
@@ -4119,6 +4118,8 @@
     "vrn": "VRN (Nambari ya Usajili wa VAT)",
     "timezone": "Eneo la Wakati",
     "timezoneHint": "Tarehe ya biashara huhamia mchana katika eno hili la wakati, kwa hivyo inaongoza night audit.",
+    "counterPinEnabled": "Hitaji PIN ya kaunta/sehemu ya mauzo baada ya kuingia",
+    "counterPinEnabledHint": "Ikiwa imezimwa, wafanyakazi wanaweza kufungua kaunta waliyopewa bila kuingiza PIN ya pili.",
     "logoSection": "Nembo",
     "logoHint": "Huchapishwa juu ya ankara, risiti na ripoti zinazotolewa.",
     "logoChoose": "Chagua nembo",
@@ -5444,7 +5445,6 @@
     "noDataYet": "Hakuna data kwa kipindi hiki — jaribu kupanua vipindi vya tarehe.",
     "orderTypes": {
       "dine_in": "Kula Mahali",
-      "at_bar": "Kwenye Baa",
       "hotel_menu": "Menyu ya Hoteli",
       "takeaway": "Chukua Nje",
       "room_service": "Huduma ya Chumbani",
@@ -6248,7 +6248,6 @@
     },
     "types": {
       "dine_in": "Kula Ndani",
-      "at_bar": "Kwenye Baa",
       "hotel_menu": "Menyu Ya Hoteli",
       "takeaway": "Chukua Nje",
       "room_service": "Huduma Ya Chumba",

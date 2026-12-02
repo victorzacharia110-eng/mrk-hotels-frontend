@@ -218,11 +218,8 @@ describe('cashier summary: review follow-ups', () => {
     expect(cashier).toMatch(/cashier\.orderTypes\.takeAway/)
   })
 
-  it('does not add At Bar to the All Types dropdown from loaded orders', () => {
-    const at = cashier.indexOf('const orderTypeOptions = computed')
-    expect(at, 'orderTypeOptions not found').toBeGreaterThan(-1)
-    const body = cashier.slice(at, cashier.indexOf('\n})', at))
-    expect(body).toMatch(/filter\(\(type\) => type && type !== 'at_bar'\)/)
+  it('does not expose At Bar in the All Types dropdown', () => {
+    expect(cashier).not.toMatch(/type !== 'at_bar'/)
   })
 
   it('shows the void reason on the voided order row', () => {

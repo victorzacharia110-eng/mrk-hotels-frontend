@@ -656,16 +656,10 @@ const categories = [
     label: 'posReports.catInventory',
     icon: 'fas fa-boxes-stacked',
     reports: [
-      { key: 'purchase-order-detail', label: 'posReports.purchaseOrderDetail', icon: 'fas fa-file-invoice' },
-      { key: 'purchase-order-register', label: 'posReports.purchaseOrderRegister', icon: 'fas fa-file-signature' },
       { key: 'stock-adjustment-detail', label: 'posReports.stockAdjustmentDetail', icon: 'fas fa-pen-to-square' },
       { key: 'physical-stock-detail', label: 'posReports.physicalStockDetail', icon: 'fas fa-clipboard-list' },
       { key: 'stock-transfer-detail', label: 'posReports.stockTransferDetail', icon: 'fas fa-right-left' },
       { key: 'stock-transfer-summary', label: 'posReports.stockTransferSummary', icon: 'fas fa-chart-simple' },
-      { key: 'goods-received-detail', label: 'posReports.goodsReceivedDetail', icon: 'fas fa-box-open' },
-      { key: 'goods-received-register', label: 'posReports.goodsReceivedRegister', icon: 'fas fa-box' },
-      { key: 'goods-return-detail', label: 'posReports.goodsReturnDetail', icon: 'fas fa-rotate-left' },
-      { key: 'inventory', label: 'posReports.inventoryMovements', icon: 'fas fa-arrow-right-arrow-left' },
     ],
   },
   {
@@ -687,29 +681,14 @@ const categories = [
     label: 'posReports.catAudit',
     icon: 'fas fa-file-pen',
     reports: [
-      { key: 'audit-void-purchase-order', label: 'posReports.auditVoidPurchaseOrder', icon: 'fas fa-file-invoice' },
-      { key: 'audit-void-goods-received', label: 'posReports.auditVoidGoodsReceived', icon: 'fas fa-box-open' },
       { key: 'audit-void-physical-stock', label: 'posReports.auditVoidPhysicalStock', icon: 'fas fa-clipboard-list' },
       { key: 'audit-void-requisitions', label: 'posReports.auditVoidRequisitions', icon: 'fas fa-file-lines' },
       { key: 'audit-void-stock-adjustment-detail', label: 'posReports.auditVoidStockAdjustmentDetail', icon: 'fas fa-pen-to-square' },
       { key: 'audit-void-stock-transfer-detail', label: 'posReports.auditVoidStockTransferDetail', icon: 'fas fa-right-left' },
       { key: 'audit-void-items', label: 'posReports.auditVoidItems', icon: 'fas fa-boxes-stacked' },
-      { key: 'audit-void-charges', label: 'posReports.auditVoidCharges', icon: 'fas fa-pound-sign' },
       { key: 'audit-void-order', label: 'posReports.auditVoidOrder', icon: 'fas fa-receipt' },
       { key: 'audit-void-payments', label: 'posReports.auditVoidPayments', icon: 'fas fa-money-bill-transfer' },
-      { key: 'audit-void-expense-income-voucher', label: 'posReports.auditVoidExpenseIncomeVoucher', icon: 'fas fa-file-circle-xmark' },
       { key: 'audit-trail', label: 'posReports.auditTrail', icon: 'fas fa-list-check' },
-      { key: 'audit', label: 'posReports.orderEvents', icon: 'fas fa-file-pen' },
-    ],
-  },
-  {
-    key: 'more',
-    label: 'posReports.catMore',
-    icon: 'fas fa-ellipsis',
-    reports: [
-      { key: 'statistical', label: 'posReports.statistical', icon: 'fas fa-chart-column' },
-      { key: 'user-terminal', label: 'posReports.userTerminal', icon: 'fas fa-desktop' },
-      { key: 'custom', label: 'posReports.custom', icon: 'fas fa-wand-magic-sparkles' },
     ],
   },
 ]
@@ -1145,18 +1124,14 @@ function groupCellTotal(group, col) {
   return String(Math.round(sum * 100) / 100)
 }
 
-const businessSources = computed(() => {
-  const orderTypes = {
-    dine_in: t('posReports.orderTypes.dine_in'),
-    at_bar: t('posReports.orderTypes.at_bar'),
-    hotel_menu: t('posReports.orderTypes.hotel_menu'),
-    takeaway: t('posReports.orderTypes.takeaway'),
-    room_service: t('posReports.orderTypes.room_service'),
-    delivery: t('posReports.orderTypes.delivery'),
-    no_charge: t('posReports.orderTypes.no_charge'),
-  }
-  return orderTypes
-})
+const businessSources = computed(() => ({
+  dine_in: t('posReports.orderTypes.dine_in'),
+  hotel_menu: t('posReports.orderTypes.hotel_menu'),
+  takeaway: t('posReports.orderTypes.takeaway'),
+  room_service: t('posReports.orderTypes.room_service'),
+  delivery: t('posReports.orderTypes.delivery'),
+  no_charge: t('posReports.orderTypes.no_charge'),
+}))
 
 function columnLabel(key, fallback) {
   if (te(`reportColumns.${key}`)) return t(`reportColumns.${key}`)

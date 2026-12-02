@@ -102,6 +102,13 @@
             </datalist>
             <small class="muted">{{ $t('hotelSettings.timezoneHint') }}</small>
           </div>
+          <div class="form-group form-wide">
+            <label class="method-check compact">
+              <input type="checkbox" v-model="form.counter_access_pin_enabled" :disabled="!canEdit" />
+              <span>{{ $t('hotelSettings.counterPinEnabled', 'Require counter/selling point PIN after login') }}</span>
+            </label>
+            <small class="muted">{{ $t('hotelSettings.counterPinEnabledHint', 'When off, staff can open an assigned counter without entering a second PIN.') }}</small>
+          </div>
         </div>
       </div>
 

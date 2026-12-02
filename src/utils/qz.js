@@ -110,10 +110,13 @@ function configureSecurity(instance) {
   instance.security.setSignaturePromise((toSign) => (resolve, reject) => {
     // POST the raw message rather than a query string: a raster logo makes the
     // payload hundreds of KB, well past any URL length limit.
+    const token = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')
+    const headers = { 'Content-Type': 'text/plain' }
+    if (token) headers.Authorization = `Bearer ${token}`
     fetch(signUrl, {
       method: 'POST',
       cache: 'no-store',
-      headers: { 'Content-Type': 'text/plain' },
+      headers,
       body: toSign,
     })
       .then((resp) => (resp.ok ? resp.text().then(resolve) : reject(new Error('QZ signature request failed'))))
