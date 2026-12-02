@@ -218,8 +218,9 @@ describe('cashier summary: review follow-ups', () => {
     expect(cashier).toMatch(/cashier\.orderTypes\.takeAway/)
   })
 
-  it('does not expose At Bar in the All Types dropdown', () => {
-    expect(cashier).not.toMatch(/type !== 'at_bar'/)
+  it('excludes At Bar orders from summary filters/options', () => {
+    expect(cashier).toMatch(/order\.order_type === 'at_bar'\) return false/)
+    expect(cashier).toMatch(/type && type !== 'at_bar'/)
   })
 
   it('shows the void reason on the voided order row', () => {

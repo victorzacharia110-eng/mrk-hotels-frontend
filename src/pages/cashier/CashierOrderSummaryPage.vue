@@ -663,6 +663,7 @@ const ORDER_TYPE_FILTERS = ['dine_in', 'room_service', 'delivery', 'no_charge', 
 const orderTypeOptions = computed(() => {
   const present = orders.value
     .map((order) => order.order_type)
+    .filter((type) => type && type !== 'at_bar')
   return [...new Set([...ORDER_TYPE_FILTERS, ...present])]
 })
 
@@ -672,6 +673,7 @@ const filteredOrders = computed(() => {
     if (activeTab.value === 'running' && !isRunning(order)) return false
     if (activeTab.value === 'settled' && !isSettled(order)) return false
     if (activeTab.value === 'voided' && order.status !== 'cancelled') return false
+    if (order.order_type === 'at_bar') return false
     if (typeFilter.value && order.order_type !== typeFilter.value) return false
     if (term && !(order.waiter_name || '').toLowerCase().includes(term)) return false
     return true
