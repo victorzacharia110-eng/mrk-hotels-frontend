@@ -913,7 +913,6 @@
       "Integrations": "Integrations",
       "ABOUT US": "ABOUT US",
       "Setting the standard for modern, friction-free hospitality software.": "Setting the standard for modern, friction-free hospitality software.",
-      "RESTAURANT POS": "RESTAURANT POS",
       "MRK": "MRK",
       "HOUSEKEEPING": "HOUSEKEEPING",
       "CHANNEL MANAGER": "CHANNEL MANAGER",
@@ -5604,7 +5603,13 @@
     "ignoreZeroStock": "Ignore Zero Stock",
     "costMethod": "Cost Calculate With",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "editTemplate": "Edit Template",
+    "editTemplateHint": "Choose columns to show for this report. Saved on this device.",
+    "settlementDetail": "Settlement Detail",
+    "noChargeAccount": "No Charge Account",
+    "shiftSession": "Shift Session",
+    "provider": "Provider"
   },
   "cashier": {
     "profile": {

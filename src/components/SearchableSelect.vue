@@ -26,7 +26,7 @@
           :placeholder="resolvedSearchPlaceholder" autocomplete="off" :aria-label="resolvedSearchPlaceholder"
           @keydown.esc="close" @input="onSearchInput" />
         <ul class="ss-list" role="listbox" :aria-label="resolvedListboxLabel" @keydown="onListKeydown">
-          <li v-if="emptyAsHint ? (!searching && !options.length) : (emptyLabel !== null && emptyLabel !== undefined)"
+          <li v-if="!isMulti && (emptyAsHint ? (!searching && !options.length) : (emptyLabel !== null && emptyLabel !== undefined))"
             role="option" tabindex="-1" data-value="" class="ss-option"
             :class="{ 'is-active': !modelValue, 'ss-muted': emptyAsHint }" :aria-selected="!modelValue ? 'true' : 'false'"
             @click="emptyAsHint ? null : pick('')">
@@ -36,10 +36,11 @@
             <i class="fas fa-spinner fa-spin" aria-hidden="true" /> {{ resolvedLoadingLabel }}
           </li>
           <li v-for="o in filteredOptions" v-else :key="o.value" :data-value="o.value" role="option" tabindex="-1"
-            class="ss-option" :class="{ 'is-active': String(modelValue) === String(o.value), 'is-disabled': o.disabled }"
-            :aria-selected="String(modelValue) === String(o.value) ? 'true' : 'false'"
+            class="ss-option" :class="{ 'is-active': isSelected(o.value), 'is-disabled': o.disabled }"
+            :aria-selected="isSelected(o.value) ? 'true' : 'false'"
             :aria-disabled="o.disabled ? 'true' : 'false'" @click="pick(o.value)">
-            <slot name="option" :option="o" :active="String(modelValue) === String(o.value)">
+            <slot name="option" :option="o" :active="isSelected(o.value)">
+              <span v-if="isMulti" class="ss-check" aria-hidden="true"><i v-if="isSelected(o.value)" class="fas fa-check"></i></span>
               {{ o.label }}
             </slot>
           </li>
@@ -68,7 +69,7 @@ import { useI18n } from 'vue-i18n'
 // Props: the bound value, options, and a set of presentation/label
 // overrides plus form flags. Emits model updates, change and search events.
 const props = defineProps({
-  modelValue: { type: [String, Number, Boolean], default: '' },
+  modelValue: { type: [String, Number, Boolean, Array], default: '' },
   options: { type: Array, default: () => [] },
   emptyLabel: { type: String, default: null },
   placeholder: { type: String, default: '' },
@@ -80,6 +81,7 @@ const props = defineProps({
   searchable: { type: Boolean, default: true },
   forceSearch: { type: Boolean, default: false },
   searching: { type: Boolean, default: false },
+  multiple: { type: Boolean, default: false },
   // Renders emptyLabel as a non-selectable hint (never a pickable "option")
   // and only while there are genuinely no options to choose from.
   emptyAsHint: { type: Boolean, default: false },
@@ -124,18 +126,29 @@ const filteredOptions = computed(() => {
   )
 })
 
+const isMulti = computed(() => props.multiple)
+const selectedValues = computed(() => Array.isArray(props.modelValue) ? props.modelValue.map(String) : [])
+
 /**
- * The label currently shown on the trigger button: the matching option's
- * label, the empty label when nothing is selected, or a blank string.
- *
- * @returns {string} Displayed trigger label.
+ * The label currently shown on the trigger button.
  */
 const selectedLabel = computed(() => {
+  if (isMulti.value) {
+    const labels = props.options.filter((o) => selectedValues.value.includes(String(o.value))).map((o) => o.label)
+    if (!labels.length) return props.emptyLabel || ''
+    if (labels.length <= 2) return labels.join(', ')
+    return `${labels.length} selected`
+  }
   const found = props.options.find((option) => String(option.value) === String(props.modelValue))
   if (found) return found.label
   if (!props.modelValue && props.emptyLabel) return props.emptyLabel
   return ''
 })
+
+function isSelected(value) {
+  if (isMulti.value) return selectedValues.value.includes(String(value))
+  return String(props.modelValue) === String(value)
+}
 
 /**
  * Toggles the dropdown between open and closed based on its current state.
@@ -329,11 +342,18 @@ let lastPickAt = 0
  */
 function pick(value) {
   if (props.disabled) return
-  // In hint mode the empty label is informational, never a selectable choice.
-  // Real options must still be pickable, otherwise the whole list is dead.
   if (props.emptyAsHint && (value === '' || value === null || value === undefined)) return
   const target = props.options.find((option) => String(option.value) === String(value))
   if (target?.disabled) return
+  if (isMulti.value) {
+    const current = selectedValues.value.slice()
+    const idx = current.indexOf(String(value))
+    if (idx >= 0) current.splice(idx, 1)
+    else current.push(String(value))
+    emit('update:modelValue', current)
+    emit('change', current)
+    return
+  }
   emit('update:modelValue', value)
   emit('change', target || { value })
   close()
@@ -343,7 +363,6 @@ function pick(value) {
     window.__ss_last_pick = Date.now()
     window.__ss_last_pick_root = rootEl.value
   }
-  // Dropping focus is cosmetic, and blur() can throw on a detached node.
   try { document.activeElement?.blur() } catch { /* ignored */ }
   nextTick(() => {
     if (open.value) close()
@@ -501,6 +520,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
 }
+.ss-check { width: 14px; display: inline-flex; justify-content: center; color: #005eb8; font-size: 11px; }
 
 .ss-native {
   position: absolute;

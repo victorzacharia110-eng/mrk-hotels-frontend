@@ -913,7 +913,6 @@
       "Integrations": "Muunganisho",
       "ABOUT US": "KUHUSU SISI",
       "Setting the standard for modern, friction-free hospitality software.": "Kuweka kiwango cha programu ya ukarimu ya kisasa isiyo na vikwazo.",
-      "RESTAURANT POS": "POS YA MGAHAWA",
       "MRK": "MRK",
       "HOUSEKEEPING": "USAFI",
       "CHANNEL MANAGER": "MENEJA WA NJIA",
@@ -5604,7 +5603,13 @@
     "ignoreZeroStock": "Puuza Stoo ya Sifuri",
     "costMethod": "Gharama Huhesabiwa Kwa",
     "yes": "Ndiyo",
-    "no": "Hapana"
+    "no": "Hapana",
+    "editTemplate": "Hariri Kiolezo",
+    "editTemplateHint": "Chagua safu wima za kuonyesha kwa ripoti hii. Huhifadhiwa kwenye kifaa hiki.",
+    "settlementDetail": "Maelezo ya Malipo",
+    "noChargeAccount": "Akaunti ya No Charge",
+    "shiftSession": "Kipindi cha Shift",
+    "provider": "Mtoa Huduma"
   },
   "cashier": {
     "panelTitle": "KARO",

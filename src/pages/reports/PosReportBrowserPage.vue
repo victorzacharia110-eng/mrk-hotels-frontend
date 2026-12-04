@@ -17,7 +17,7 @@
     :title="isInventoryScope ? $t('storeManager.nav.reports') : $t('posReports.title')"
     :subtitle="isInventoryScope ? $t('storeManager.reports.subtitle') : windowLabel"
     :exporting="exporting"
-    :pos-print="['sales', 'sales-detail', 'cashier-sales-summary'].includes(activeReport)"
+    :pos-print="['sales', 'sales-detail', 'cashier-sales-summary', 'cashier-sales-detail'].includes(activeReport)"
     @select="selectReport"
     @print="printReport"
     @pos-print="printPosReceipt"
@@ -33,25 +33,21 @@
           <div class="posr-grid">
             <label class="posr-field">
               <span>{{ $t('posReports.fromDate') }}</span>
-              <input v-model="filterValues.from" type="date" class="rb-input" />
+              <input v-model="filterValues.from" type="date" class="rb-input" @change="syncDateRange('from')" />
             </label>
             <label class="posr-field">
               <span>{{ $t('posReports.toDate') }}</span>
-              <input v-model="filterValues.to" type="date" class="rb-input" />
+              <input v-model="filterValues.to" type="date" class="rb-input" @change="syncDateRange('to')" />
             </label>
             <label class="posr-field">
               <span>{{ $t('posReports.outlet') }}</span>
               <SearchableSelect
-                v-if="isInventoryScope"
                 v-model="filterValues.outlet_id"
                 :options="searchableVenueOptions"
                 :empty-label="$t('posReports.all')"
+                :multiple="!isInventoryScope"
                 force-search
               />
-              <select v-else v-model="filterValues.outlet_id" class="rb-input rb-select" :disabled="venuesLoading">
-                <option value="">{{ $t('posReports.all') }}</option>
-                <option v-for="v in venueOptions" :key="v.id" :value="v.id">{{ v.label }}</option>
-              </select>
             </label>
           </div>
         </div>
@@ -64,39 +60,51 @@
             <template v-if="!isInventoryScope || !usesDepartments">
               <label class="posr-field">
                 <span>{{ $t('posReports.user') }}</span>
-                <div class="rb-filter-block" :class="{ 'rb-off': !userFilterReady }" @click="alertFilterUnavailable('user')">
-                  <select v-model="filterValues.user_id" class="rb-input rb-select" :disabled="!userFilterReady">
-                    <option value="">{{ $t('posReports.all') }}</option>
-                    <option v-for="u in userOptions" :key="u.user_id" :value="u.user_id">{{ u.full_name }}</option>
-                  </select>
-                  <i v-if="!userFilterReady" class="fas fa-circle-info" aria-hidden="true"></i>
-                </div>
+                <SearchableSelect
+                  v-model="filterValues.user_id"
+                  :options="userOptions.map(u => ({ value: u.user_id, label: u.full_name }))"
+                  :empty-label="$t('posReports.all')"
+                  :multiple="true"
+                  force-search
+                />
               </label>
               <label class="posr-field">
                 <span>{{ $t('posReports.terminal') }}</span>
-                <select v-model="filterValues.terminal_id" class="rb-input rb-select" :disabled="venuesLoading">
-                  <option value="">{{ $t('posReports.all') }}</option>
-                  <option v-for="v in venueOptions" :key="'t' + v.id" :value="v.id">{{ v.label }}</option>
-                </select>
+                <SearchableSelect
+                  v-model="filterValues.terminal_id"
+                  :options="searchableVenueOptions"
+                  :empty-label="$t('posReports.all')"
+                  :multiple="true"
+                  force-search
+                />
               </label>
               <label class="posr-field">
                 <span>{{ $t('posReports.orderType') }}</span>
-                <select v-model="filterValues.business_source" class="rb-input rb-select">
-                  <option value="">{{ $t('posReports.all') }}</option>
-                  <option v-for="(label, value) in businessSources" :key="value" :value="value">{{ label }}</option>
-                </select>
+                <SearchableSelect
+                  v-model="filterValues.business_source"
+                  :options="Object.entries(businessSources).map(([value,label]) => ({ value, label }))"
+                  :empty-label="$t('posReports.all')"
+                  :multiple="true"
+                  force-search
+                />
               </label>
             </template>
-            <template v-if="activeReport === 'cashier-sales-summary' || usesProductFilter">
+            <template v-if="usesProductFilter || activeReport === 'cashier-sales-summary' || activeReport === 'cashier-sales-detail'">
               <label class="posr-field">
                 <span>{{ $t('posReports.menuItem') }}</span>
-                <input v-model="filterValues.menu_item" type="text" class="rb-input" placeholder="e.g. Chicken Tikka" />
+                <SearchableSelect
+                  v-model="filterValues.menu_item"
+                  :options="menuItemOptions"
+                  :empty-label="$t('posReports.all')"
+                  :multiple="true"
+                  force-search
+                />
               </label>
             </template>
-            <template v-if="activeReport === 'cashier-sales-summary'">
+            <template v-if="activeReport === 'cashier-sales-summary' || activeReport === 'cashier-sales-detail'">
               <label class="posr-field">
                 <span>{{ $t('posReports.tax') }}</span>
-                <input v-model="filterValues.tax" type="text" class="rb-input" placeholder="e.g. VAT" />
+                <input v-model="filterValues.tax" type="text" class="rb-input" placeholder="VAT" />
               </label>
               <label class="posr-field">
                 <span>{{ $t('posReports.discount') }}</span>
@@ -104,14 +112,14 @@
               </label>
               <label class="posr-field">
                 <span>{{ $t('posReports.payment') }}</span>
-                <input v-model="filterValues.payment" type="text" class="rb-input" placeholder="e.g. M-pesa" />
+                <input v-model="filterValues.payment" type="text" class="rb-input" placeholder="Cash / M-pesa" />
               </label>
               <label class="posr-field">
                 <span>{{ $t('posReports.waiterWiseSales') }}</span>
-                <input v-model="filterValues.waiter_wise_sales" type="text" class="rb-input" placeholder="e.g. John" />
+                <input v-model="filterValues.waiter_wise_sales" type="text" class="rb-input" :placeholder="$t('posReports.user')" />
               </label>
             </template>
-            <template v-if="activeReport === 'cashier-report'">
+            <template v-if="activeReport === 'cashier-report' || activeReport === 'settlement-detail' || activeReport === 'settlement-summary'">
               <label class="posr-field">
                 <span>{{ $t('posReports.payment') }}</span>
                 <select v-model="filterValues.payment" class="rb-input rb-select">
@@ -120,6 +128,18 @@
                 </select>
               </label>
               <label class="posr-field">
+                <span>{{ $t('posReports.provider') }}</span>
+                <SearchableSelect
+                  v-model="filterValues.provider"
+                  :options="providerOptions"
+                  :empty-label="$t('posReports.all')"
+                  :multiple="true"
+                  force-search
+                />
+              </label>
+            </template>
+            <template v-if="activeReport === 'cashier-report'">
+              <label class="posr-field">
                 <span>{{ $t('posReports.expenseVoucher') }}</span>
                 <select v-model="filterValues.voucher" class="rb-input rb-select">
                   <option value="">{{ $t('posReports.all') }}</option>
@@ -127,6 +147,20 @@
                 </select>
               </label>
             </template>
+            <label v-if="usesNoChargeAccount" class="posr-field">
+              <span>{{ $t('posReports.noChargeAccount') }}</span>
+              <SearchableSelect
+                v-model="filterValues.no_charge_account"
+                :options="noChargeAccountOptions"
+                :empty-label="$t('posReports.all')"
+                :multiple="true"
+                force-search
+              />
+            </label>
+            <label v-if="usesShiftSession" class="posr-field">
+              <span>{{ $t('posReports.shiftSession') }}</span>
+              <input v-model="filterValues.shift_session" type="text" class="rb-input" :placeholder="$t('posReports.shiftSession')" />
+            </label>
             <label v-if="usesSupplier" class="posr-field">
               <span>{{ $t('posReports.supplier') }}</span>
               <SearchableSelect
@@ -188,13 +222,13 @@
             </label>
             <label v-else class="posr-field">
               <span>{{ $t('posReports.category') }}</span>
-              <div class="rb-filter-block" :class="{ 'rb-off': !categoryFilterReady }" @click="alertFilterUnavailable('category')">
-                <select v-model="filterValues.category_id" class="rb-input rb-select" :disabled="!categoryFilterReady">
-                  <option value="">{{ $t('posReports.all') }}</option>
-                  <option v-for="c in categoryOptions" :key="c.category_id" :value="c.category_id">{{ c.category_name }}</option>
-                </select>
-                <i v-if="!categoryFilterReady" class="fas fa-circle-info" aria-hidden="true"></i>
-              </div>
+              <SearchableSelect
+                v-model="filterValues.category_id"
+                :options="searchableCategoryOptions"
+                :empty-label="$t('posReports.all')"
+                :multiple="true"
+                force-search
+              />
             </label>
             <label v-if="usesDepartmentFilter" class="posr-field">
               <span>{{ $t('posReports.department') }}</span>
@@ -206,15 +240,15 @@
             <template v-if="!isInventoryScope || !usesDepartments">
               <label class="posr-field">
                 <span>{{ $t('posReports.subCategory') }}</span>
-                <div class="rb-filter-block" :class="{ 'rb-off': !subCategoryFilterReady }" @click="alertFilterUnavailable('sub_category')">
-                  <select v-model="filterValues.sub_category" class="rb-input rb-select" :disabled="!subCategoryFilterReady">
-                    <option value="">{{ $t('posReports.all') }}</option>
-                    <option v-for="c in subCategoryOptions" :key="c" :value="c">{{ c }}</option>
-                  </select>
-                  <i v-if="!subCategoryFilterReady" class="fas fa-circle-info" aria-hidden="true"></i>
-                </div>
+                <SearchableSelect
+                  v-model="filterValues.sub_category"
+                  :options="subCategoryOptions.map(c => ({ value: c, label: c }))"
+                  :empty-label="$t('posReports.all')"
+                  :multiple="true"
+                  force-search
+                />
               </label>
-              <label class="posr-field posr-check">
+              <label v-if="showIncludeNoCharge" class="posr-field posr-check">
                 <span>{{ $t('posReports.includeNoCharge') }}</span>
                 <input v-model="filterValues.include_no_charge" type="checkbox" class="rb-check" />
               </label>
@@ -270,16 +304,43 @@
       <div class="rb-report-card">
         <div class="rb-report-head">
           <h2>{{ activeLabel }}</h2>
-          <button
-            v-if="engine?.wired !== false && engine?.columns?.length"
-            type="button"
-            class="rb-chart-toggle"
-            :aria-pressed="showCharts"
-            @click="showCharts = !showCharts"
-          >
-            <i class="fas fa-chart-bar" aria-hidden="true"></i>
-            {{ showCharts ? $t('reportBrowser.chartsHide') : $t('reportBrowser.chartsShow') }}
-          </button>
+          <div class="rb-report-head-actions">
+            <button
+              v-if="engine?.wired !== false && engine?.columns?.length"
+              type="button"
+              class="rb-chart-toggle"
+              :aria-pressed="editTemplateOpen"
+              @click="editTemplateOpen = !editTemplateOpen"
+            >
+              <i class="fas fa-table-columns" aria-hidden="true"></i>
+              {{ $t('posReports.editTemplate') }}
+            </button>
+            <button
+              v-if="engine?.wired !== false && engine?.columns?.length"
+              type="button"
+              class="rb-chart-toggle"
+              :aria-pressed="showCharts"
+              @click="showCharts = !showCharts"
+            >
+              <i class="fas fa-chart-bar" aria-hidden="true"></i>
+              {{ showCharts ? $t('reportBrowser.chartsHide') : $t('reportBrowser.chartsShow') }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="editTemplateOpen && engine?.columns?.length" class="posr-template">
+          <div class="posr-template-head">
+            <span>{{ $t('posReports.editTemplateHint') }}</span>
+            <button type="button" class="rb-btn rb-btn-reset posr-template-reset" @click="resetColumnTemplate">
+              {{ $t('posReports.reset') }}
+            </button>
+          </div>
+          <div class="posr-cols">
+            <label v-for="col in engine.columns" :key="col.key" class="posr-col">
+              <input type="checkbox" :checked="visibleColumnKeys.includes(col.key)" @change="toggleTemplateColumn(col.key)" />
+              {{ columnLabel(col.key, col.label) }}
+            </label>
+          </div>
         </div>
 
         <!-- The report's `legend` is an internal note about how the query was
@@ -381,25 +442,25 @@
             :format-money="money"
           />
 
-          <div v-if="engine?.columns?.length" class="table-scroll">
+          <div v-if="displayColumns.length" class="table-scroll">
             <table class="rb-table rb-table-wide">
               <thead>
                 <tr>
-                  <th v-for="col in engine.columns" :key="col.key">{{ columnLabel(col.key, col.label) }}</th>
+                  <th v-for="col in displayColumns" :key="col.key">{{ columnLabel(col.key, col.label) }}</th>
                 </tr>
               </thead>
               <tbody>
                 <template v-if="groupedModel.length">
                   <template v-for="(group, gi) in groupedModel" :key="gi">
                     <tr class="rb-group-head">
-                      <td :colspan="engine.columns.length">
+                      <td :colspan="displayColumns.length">
                         <i class="fas fa-utensils" aria-hidden="true"></i>
                         {{ departmentLabel(group.name) }}
                       </td>
                     </tr>
                     <tr v-for="(row, i) in group.items" :key="gi + '-' + i">
                       <td
-                        v-for="col in engine.columns"
+                        v-for="col in displayColumns"
                         :key="col.key"
                         :class="{ num: col.format === 'money' || col.format === 'pct' }"
                       >
@@ -408,7 +469,7 @@
                     </tr>
                     <tr class="rb-group-foot">
                       <td class="rb-subtotal-label">{{ $t('posReports.subTotal') }}</td>
-                      <td v-for="col in groupCols" :key="col.key" class="rb-subtotal-value">
+                      <td v-for="col in groupCols.filter((c) => visibleColumnKeys.includes(c.key) || !visibleColumnKeys.length)" :key="col.key" class="rb-subtotal-value">
                         {{ groupCellTotal(group, col) }}
                       </td>
                     </tr>
@@ -417,18 +478,21 @@
                 <template v-else>
                   <tr v-for="(row, i) in engine.rows" :key="i" :class="rowBandClass(row)">
                     <td
-                      v-if="row.band === 'category' || row.band === 'subcategory'"
-                      :colspan="engine.columns.length"
+                      v-if="row.band === 'category' || row.band === 'subcategory' || row.band === 'date'"
+                      :colspan="displayColumns.length"
                       class="rb-band-cell"
                     >
                       <template v-if="row.band === 'category'">
                         <i class="fas fa-tag" aria-hidden="true"></i>
                       </template>
-                      {{ formatCell(row.item) }}
+                      <template v-else-if="row.band === 'date'">
+                        <i class="fas fa-calendar-day" aria-hidden="true"></i>
+                      </template>
+                      {{ formatCell(row.item || row.ordered_date || row.date) }}
                     </td>
                     <template v-else>
                       <td
-                        v-for="col in engine.columns"
+                        v-for="col in displayColumns"
                         :key="col.key"
                         :class="{ num: col.format === 'money' || col.format === 'pct' }"
                       >
@@ -437,13 +501,13 @@
                     </template>
                   </tr>
                   <tr v-if="!engine.rows.length">
-                    <td :colspan="engine.columns.length" class="rb-empty">{{ $t('reportBrowser.noRows') }}</td>
+                    <td :colspan="displayColumns.length" class="rb-empty">{{ $t('reportBrowser.noRows') }}</td>
                   </tr>
                 </template>
               </tbody>
               <tfoot v-if="engine.totals?.length">
                 <tr>
-                  <td v-for="col in engine.columns" :key="col.key">
+                  <td v-for="col in displayColumns" :key="col.key">
                     <template v-if="totalFor(col.key, col.format)">
                       <span v-if="totalFor(col.key, col.format).label" class="rb-total-label">
                         {{ totalFor(col.key, col.format).label }}:
@@ -533,6 +597,7 @@ const REPORTS = [
   { key: 'no-charge-sales-detail', label: 'posReports.noChargeSalesDetail' },
   { key: 'payment-summary', label: 'posReports.paymentSummary' },
   { key: 'payment-detail', label: 'posReports.paymentDetail' },
+  { key: 'settlement-detail', label: 'posReports.settlementDetail' },
   { key: 'settlement-summary', label: 'posReports.settlementSummary' },
   { key: 'tax-collection', label: 'posReports.taxCollection' },
   { key: 'tax-analysis', label: 'posReports.taxAnalysis' },
@@ -639,6 +704,7 @@ const categories = [
     reports: [
       { key: 'payment-summary', label: 'posReports.paymentSummary', icon: 'fas fa-money-bill-transfer' },
       { key: 'payment-detail', label: 'posReports.paymentDetail', icon: 'fas fa-list-ul' },
+      { key: 'settlement-detail', label: 'posReports.settlementDetail', icon: 'fas fa-file-invoice-dollar' },
       { key: 'settlement-summary', label: 'posReports.settlementSummary', icon: 'fas fa-money-bill-1-wave' },
       { key: 'tax-collection', label: 'posReports.taxCollection', icon: 'fas fa-percent' },
       { key: 'tax-analysis', label: 'posReports.taxAnalysis', icon: 'fas fa-magnifying-glass-chart' },
@@ -786,6 +852,55 @@ const engine = ref(null)
 const loading = ref(false)
 // Charts sit above the table and can be dismissed; they are screen-only.
 const showCharts = ref(true)
+const editTemplateOpen = ref(false)
+const visibleColumnKeys = ref([])
+const templateStorageKey = (key) => `mrk-report-cols:${key}`
+
+function loadColumnTemplate(reportKey) {
+  try {
+    const raw = localStorage.getItem(templateStorageKey(reportKey))
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter((k) => typeof k === 'string') : null
+  } catch {
+    return null
+  }
+}
+
+function saveColumnTemplate(reportKey, keys) {
+  try {
+    localStorage.setItem(templateStorageKey(reportKey), JSON.stringify(keys))
+  } catch { /* ignore */ }
+}
+
+function applyColumnTemplate(reportKey, columns) {
+  const cols = Array.isArray(columns) ? columns : []
+  const allKeys = cols.map((c) => c.key)
+  const saved = loadColumnTemplate(reportKey)
+  if (saved && saved.length) {
+    const valid = saved.filter((k) => allKeys.includes(k))
+    visibleColumnKeys.value = valid.length ? valid : allKeys
+  } else {
+    visibleColumnKeys.value = allKeys
+  }
+}
+
+function toggleTemplateColumn(key) {
+  const allKeys = (engine.value?.columns || []).map((c) => c.key)
+  if (visibleColumnKeys.value.includes(key)) {
+    if (visibleColumnKeys.value.length <= 1) return
+    visibleColumnKeys.value = visibleColumnKeys.value.filter((k) => k !== key)
+  } else {
+    visibleColumnKeys.value = allKeys.filter((k) => visibleColumnKeys.value.includes(k) || k === key)
+  }
+  saveColumnTemplate(activeReport.value, visibleColumnKeys.value)
+}
+
+function resetColumnTemplate() {
+  const allKeys = (engine.value?.columns || []).map((c) => c.key)
+  visibleColumnKeys.value = allKeys
+  try { localStorage.removeItem(templateStorageKey(activeReport.value)) } catch { /* ignore */ }
+}
 const exporting = ref(false)
 const error = ref('')
 
@@ -817,20 +932,23 @@ const venuesLoading = computed(() => outletsLoading.value || departmentsLoading.
 const filterValues = reactive({
   from: todayIso(),
   to: todayIso(),
-  outlet_id: '',
-  terminal_id: '',
-  user_id: '',
-  business_source: '',
-  category_id: '',
-  sub_category: '',
+  outlet_id: [],
+  terminal_id: [],
+  user_id: [],
+  business_source: [],
+  category_id: [],
+  sub_category: [],
   department: '',
   include_no_charge: false,
   payment: '',
+  provider: [],
   voucher: '',
-  menu_item: '',
+  menu_item: [],
   tax: '',
   discount: '',
   waiter_wise_sales: '',
+  no_charge_account: [],
+  shift_session: '',
   item_id: '',
   ignore_zero: false,
   void_user: '',
@@ -852,6 +970,13 @@ const windowLabel = computed(() => {
   const from = prettyDate(filterValues.from)
   const to = prettyDate(filterValues.to)
   return `${activeLabel.value} · ${from} → ${to}`
+})
+const displayColumns = computed(() => {
+  const cols = engine.value?.columns || []
+  if (!visibleColumnKeys.value.length) return cols
+  const set = new Set(visibleColumnKeys.value)
+  const filtered = cols.filter((c) => set.has(c.key))
+  return filtered.length ? filtered : cols
 })
 
 /** Staff members offered by the wired engine's filter options. */
@@ -891,8 +1016,14 @@ const INVENTORY_REPORTS = new Set([
 const usesDepartments = computed(() => INVENTORY_REPORTS.has(activeReport.value))
 const usesStoreOutletPicker = computed(() => isInventoryScope.value && usesDepartments.value)
 const usesSellingOutletPicker = computed(() => isInventoryScope.value && !usesDepartments.value)
-const PRODUCT_SALES_REPORTS = new Set(['menu-item-cost-detail', 'menu-item-cost-summary'])
-const usesProductFilter = computed(() => isInventoryScope.value && PRODUCT_SALES_REPORTS.has(activeReport.value))
+const PRODUCT_SALES_REPORTS = new Set(['menu-item-sales', 'menu-items-sales-detail', 'menu-item-cost-detail', 'menu-item-cost-summary', 'no-charge-menu-item-sales-summary', 'no-charge-menu-item-sales-detail'])
+const usesProductFilter = computed(() => PRODUCT_SALES_REPORTS.has(activeReport.value) || isInventoryScope.value && PRODUCT_SALES_REPORTS.has(activeReport.value))
+const usesNoChargeAccount = computed(() => ['no-charge', 'no-charge-menu-item-sales-summary', 'no-charge-menu-item-sales-detail', 'no-charge-sales-detail'].includes(activeReport.value))
+const usesShiftSession = computed(() => ['no-charge-menu-item-sales-summary', 'settlement-detail', 'settlement-summary'].includes(activeReport.value))
+const showIncludeNoCharge = computed(() => !NO_CHARGE_REPORTS.has(activeReport.value) && !isInventoryScope.value)
+const providerOptions = computed(() => (engine.value?.filters?.payment_providers || paymentOptions.value || []).map((p) => typeof p === 'string' ? ({ value: p, label: p }) : p))
+const noChargeAccountOptions = computed(() => (engine.value?.filters?.no_charge_accounts || []).map((a) => ({ value: a, label: a })))
+const menuItemOptions = computed(() => (engine.value?.filters?.menu_items || []).map((m) => ({ value: String(m.menu_item_id || m.value || m.item_name), label: m.item_name || m.label || String(m) })))
 const usesIgnoreZero = computed(() => isInventoryScope.value && [
   'supplier-detail', 'supplier-summary', 'purchase-order-register', 'purchase-order-detail',
   'goods-received-detail', 'goods-received-register', 'stock-ledger', 'stock-ledger-summary',
@@ -961,7 +1092,7 @@ const scopedVenueId = computed(() => {
 })
 
 function applySelectedVenue() {
-  filterValues.outlet_id = scopedVenueId.value
+  filterValues.outlet_id = scopedVenueId.value ? [scopedVenueId.value] : []
   filterValues.terminal_id = ''
 }
 
@@ -1080,27 +1211,17 @@ function departmentLabel(name) {
   return name || '—'
 }
 
-/** The menu-item reports render one table block per department, with a SUB
- *  TOTAL footer under each block and the engine GRAND TOTAL under all of them.
- *  Backend rows arrive alphabetically within each department; departments are
- *  rowed up in the order they first appear. */
 const groupedModel = computed(() => {
-  if (!MENU_ITEM_REPORTS.has(activeReport.value)) return []
-  const rows = engine.value?.rows || []
-  const groups = new Map()
-  for (const row of rows) {
-    const name = row.department || '—'
-    if (!groups.has(name)) groups.set(name, [])
-    groups.get(name).push(row)
-  }
-  return [...groups.entries()].map(([name, items]) => ({ name, items }))
+  // Legacy grouped rendering disabled for redesigned product reports.
+  return []
 })
 
 /** Columns that carry numbers on a grouped SUB TOTAL row: everything except
  *  the identifying/grouping labels. */
 const groupCols = computed(() => {
   const skip = new Set(['order_no', 'receipt_no', 'ordered_time', 'item', 'department', 'category'])
-  return (engine.value?.columns || []).filter((c) => !skip.has(c.key))
+  const visible = new Set(displayColumns.value.map((c) => c.key))
+  return (engine.value?.columns || []).filter((c) => !skip.has(c.key) && visible.has(c.key))
 })
 
 function cellNumber(value) {
@@ -1139,12 +1260,10 @@ function columnLabel(key, fallback) {
   return fallback || String(key).replace(/_/g, ' ')
 }
 
-/** Rows carrying a `band` marker (menu-item-cost-summary) render as Ezee-style
- *  stacked band rows: category header, subcategory header, then the Sub Total /
- *  Category Sub Total / Grand Total footer bands. */
+/** Rows carrying a `band` marker render as stacked band/header/footer rows. */
 function rowBandClass(row) {
   if (!row || !row.band) return ''
-  if (row.band === 'category') return 'rb-group-head'
+  if (row.band === 'category' || row.band === 'date') return 'rb-group-head'
   if (row.band === 'subcategory') return 'rb-group-sub'
   if (row.band === 'grandtotal') return 'rb-group-grand'
   return 'rb-group-foot'
@@ -1187,6 +1306,7 @@ function selectReport(key) {
   activeReport.value = key
   engine.value = null
   error.value = ''
+  editTemplateOpen.value = false
   if (key === 'custom') {
     customSource.value = 'menu-item-sales'
     customCols.value = []
@@ -1197,21 +1317,36 @@ function selectReport(key) {
   run()
 }
 
+function syncDateRange(changed) {
+  if (filterValues.from && filterValues.to && filterValues.to < filterValues.from) {
+    if (changed === 'to') filterValues.from = filterValues.to
+    else filterValues.to = filterValues.from
+  }
+  // PDF parity: B (to) moving to previous date should pull A (from) to same date if A is after B.
+  if (changed === 'to' && filterValues.from && filterValues.to && filterValues.from > filterValues.to) {
+    filterValues.from = filterValues.to
+  }
+}
+
 function resetFilters() {
   filterValues.from = todayIso()
   filterValues.to = todayIso()
   applySelectedVenue()
-  filterValues.user_id = ''
-  filterValues.business_source = ''
-  filterValues.category_id = ''
-  filterValues.sub_category = ''
+  filterValues.terminal_id = []
+  filterValues.user_id = []
+  filterValues.business_source = []
+  filterValues.category_id = []
+  filterValues.sub_category = []
   filterValues.department = ''
   filterValues.payment = ''
+  filterValues.provider = []
   filterValues.voucher = ''
-  filterValues.menu_item = ''
+  filterValues.menu_item = []
   filterValues.tax = ''
   filterValues.discount = ''
   filterValues.waiter_wise_sales = ''
+  filterValues.no_charge_account = []
+  filterValues.shift_session = ''
   filterValues.include_no_charge = false
   filterValues.item_id = ''
   filterValues.ignore_zero = false
@@ -1231,35 +1366,35 @@ async function run() {
   error.value = ''
   engine.value = null
   try {
+    const csv = (v) => Array.isArray(v) ? (v.length ? v.join(',') : undefined) : (v || undefined)
     const params = {
       from: filterValues.from || undefined,
       to: filterValues.to || undefined,
-      // Terminal maps onto the outlet/venue that the ticket was recorded at —
-      // orders do not carry a separate device id, so a POS terminal selection
-      // narrows to that terminal's outlet. The Terminal filter wins.
-      outlet_id: filterValues.terminal_id || filterValues.outlet_id || undefined,
-      business_source: filterValues.business_source || undefined,
-      order_type: filterValues.business_source || undefined,
-      user_id: filterValues.user_id || (usesVoidUser.value ? filterValues.void_user : '') || undefined,
-      created_by: filterValues.user_id || (usesVoidUser.value ? filterValues.void_user : '') || undefined,
-      category_id: filterValues.category_id || undefined,
-      sub_category: filterValues.sub_category || undefined,
-      department: filterValues.department || undefined,
+      outlet_id: csv(filterValues.outlet_id),
+      terminal_id: csv(filterValues.terminal_id),
+      business_source: csv(filterValues.business_source),
+      order_type: csv(filterValues.business_source),
+      user_id: csv(filterValues.user_id || (usesVoidUser.value ? filterValues.void_user : '')),
+      created_by: csv(filterValues.user_id || (usesVoidUser.value ? filterValues.void_user : '')),
+      category_id: csv(filterValues.category_id),
+      sub_category: csv(filterValues.sub_category),
+      department: csv(filterValues.department),
       payment: filterValues.payment || undefined,
+      provider: csv(filterValues.provider),
       voucher: filterValues.voucher || undefined,
       menu_item: filterValues.menu_item || undefined,
       tax: filterValues.tax || undefined,
       discount: filterValues.discount || undefined,
       waiter_wise_sales: filterValues.waiter_wise_sales || undefined,
-      department_id: isInventoryScope.value && usesDepartments.value ? (filterValues.outlet_id || undefined) : undefined,
+      no_charge_account: csv(filterValues.no_charge_account),
+      shift_session: filterValues.shift_session || undefined,
+      department_id: isInventoryScope.value && usesDepartments.value ? csv(filterValues.outlet_id) : undefined,
       item_id: isInventoryScope.value ? (filterValues.item_id || undefined) : undefined,
       ignore_zero: isInventoryScope.value && filterValues.ignore_zero ? '1' : undefined,
-      void_user: isInventoryScope.value ? (filterValues.void_user || undefined) : undefined,
+      void_user: isInventoryScope.value ? csv(filterValues.void_user) : undefined,
       supplier_id: isInventoryScope.value ? (filterValues.supplier_id || undefined) : undefined,
       outlet_to: isInventoryScope.value ? (filterValues.outlet_to || undefined) : undefined,
       adjustment_type: isInventoryScope.value ? (filterValues.adjustment_type || undefined) : undefined,
-      // A no-charge report must always include the no-charge tickets; force the
-      // flag on for the whole NO CHARGE group regardless of the filter toggle.
       include_no_charge: NO_CHARGE_REPORTS.has(activeReport.value) || filterValues.include_no_charge ? '1' : '0',
     }
     const isCustom = activeReport.value === 'custom'
@@ -1290,6 +1425,7 @@ async function run() {
     }
     res = await reportApi.wired(isCustom ? 'custom' : activeReport.value, params)
     engine.value = res.data.data
+    applyColumnTemplate(activeReport.value, res.data.data?.columns || [])
     if (isCustom && res.data.data?.columns?.length) {
       customCols.value = res.data.data.columns.map((c) => c.key)
     }
@@ -1614,29 +1750,34 @@ function printMetaPairs() {
   const venueId = String(filterValues.terminal_id || filterValues.outlet_id || '')
   const venue = venueId ? venueOptions.value.find((v) => v.id === venueId)?.label || '' : ''
   add('posReports.outlet', venue)
-  const user = userOptions.value.find((u) => String(u.user_id) === String(filterValues.user_id))
-  if (user) add('posReports.user', user.full_name)
-  add('posReports.orderType', filterValues.business_source ? (businessSources.value[filterValues.business_source] || filterValues.business_source) : '')
-  const cat = categoryOptions.value.find((c) => String(c.category_id) === String(filterValues.category_id))
-  if (cat) add('posReports.category', cat.category_name)
+  const csv = (v) => Array.isArray(v) ? v.join(', ') : v
+  const userNames = (Array.isArray(filterValues.user_id)?filterValues.user_id:[filterValues.user_id]).filter(Boolean).map(id => userOptions.value.find(u=>String(u.user_id)===String(id))?.full_name || id)
+  if (userNames.length) add('posReports.user', userNames.join(', '))
+  const src = (Array.isArray(filterValues.business_source)?filterValues.business_source:[filterValues.business_source]).filter(Boolean).map(v=>businessSources.value[v]||v)
+  add('posReports.orderType', src.join(', '))
+  const catNames = (Array.isArray(filterValues.category_id)?filterValues.category_id:[filterValues.category_id]).filter(Boolean).map(id => categoryOptions.value.find(c=>String(c.category_id)===String(id))?.category_name || id)
+  if (catNames.length) add('posReports.category', catNames.join(', '))
   if (isStockLedger.value) {
     add('posReports.costMethod', stockLedgerCostMethod.value)
     add('posReports.ignoreZeroStock', t('posReports.no'))
   }
-  add('posReports.subCategory', filterValues.sub_category)
+  add('posReports.subCategory', csv(filterValues.sub_category))
   add('posReports.department', filterValues.department ? (departmentOptions.value.find((d) => d === filterValues.department) || filterValues.department) : '')
   add('posReports.includeNoCharge', filterValues.include_no_charge === true ? t('posReports.yes') : '')
-  add('posReports.menuItem', filterValues.menu_item)
+  add('posReports.menuItem', Array.isArray(filterValues.menu_item) ? filterValues.menu_item.map(id => menuItemOptions.value.find(m=>String(m.value)===String(id))?.label || id).join(', ') : filterValues.menu_item)
   add('posReports.tax', filterValues.tax)
   add('posReports.discount', filterValues.discount)
   add('posReports.payment', filterValues.payment)
+  add('posReports.provider', csv(filterValues.provider))
   add('posReports.waiterWiseSales', filterValues.waiter_wise_sales)
+  add('posReports.noChargeAccount', csv(filterValues.no_charge_account))
+  add('posReports.shiftSession', filterValues.shift_session)
   add('posReports.expenseVoucher', filterValues.voucher)
   return pairs
 }
 
 async function exportTable() {
-  if (!engine.value?.columns?.length) {
+  if (!displayColumns.value.length) {
     error.value = t('reportBrowser.openWindowEmpty')
     return
   }
@@ -1644,7 +1785,7 @@ async function exportTable() {
   error.value = ''
   try {
     await new Promise((r) => setTimeout(r, 250))
-    exportCSV(activeReport.value, engine.value.rows || [], engine.value.columns || [])
+    exportCSV(activeReport.value, engine.value.rows || [], displayColumns.value)
   } catch (err) {
     error.value = err?.message || t('common.loadError')
   } finally {
@@ -1903,9 +2044,8 @@ const money = (v) => {
   font-size: 18px;
   color: var(--mrk-dark, #062a52);
 }
-/* Chart toggle lives in the report head, opposite the report title. */
+.rb-report-head-actions { margin-left: auto; display: inline-flex; gap: 8px; flex-wrap: wrap; }
 .rb-chart-toggle {
-  margin-left: auto;
   border: 1px solid #d7e0ec;
   background: #fff;
   color: #475569;
@@ -1919,7 +2059,10 @@ const money = (v) => {
   gap: 7px;
 }
 .rb-chart-toggle:hover { border-color: #9db4d0; color: var(--mrk-dark, #062a52); }
-@media print { .rb-chart-toggle { display: none !important; } }
+.posr-template { border: 1px solid #e6ebf2; background: #f8fafc; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+.posr-template-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 13px; color: #475569; }
+.posr-template-reset { padding: 4px 10px; font-size: 12px; }
+@media print { .rb-chart-toggle, .posr-template { display: none !important; } }
 .rb-kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
