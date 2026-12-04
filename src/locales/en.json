@@ -5485,7 +5485,6 @@
     "menuItemsSalesDetail": "Product Sales Detail",
     "menuItemCostDetail": "Product Cost Detail",
     "menuItemCostSummary": "Product Cost Summary",
-    "salesByVariable": "Sales By Variable",
     "topSellingItem": "Top Selling Product",
     "leastSellingItem": "Least Selling Product",
     "hourlySales": "Hourly Sales",
@@ -5611,7 +5610,19 @@
     "shiftSession": "Shift Session",
     "provider": "Provider",
     "orderedBy": "Ordered By",
-    "settledBy": "Settled By"
+    "settledBy": "Settled By",
+    "cashierSalesReportSheet": "Cashier Sales Report Sheet",
+    "posPrint": "POS Print",
+    "sheetSections": "Sheet Sections",
+    "sheetOrderType": "Order Type",
+    "sheetCategory": "Category",
+    "sheetSubCategory": "Sub Category",
+    "sheetProductItem": "Product Item",
+    "sheetTax": "Tax",
+    "sheetPayment": "Payment",
+    "sheetUserWiseSales": "User Wise Sales",
+    "sheetIncludeNoCharge": "Include No Charge",
+    "selectAtLeastOneSection": "Select at least one report section."
   },
   "cashier": {
     "profile": {

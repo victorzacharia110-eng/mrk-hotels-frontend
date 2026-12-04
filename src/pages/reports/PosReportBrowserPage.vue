@@ -17,7 +17,7 @@
     :title="isInventoryScope ? $t('storeManager.nav.reports') : $t('posReports.title')"
     :subtitle="isInventoryScope ? $t('storeManager.reports.subtitle') : windowLabel"
     :exporting="exporting"
-    :pos-print="['sales', 'sales-detail', 'cashier-sales-summary', 'cashier-sales-detail'].includes(activeReport)"
+    :pos-print="['sales', 'sales-detail', 'cashier-sales-summary', 'cashier-sales-detail', 'cashier-sales-report-sheet'].includes(activeReport)"
     @select="selectReport"
     @print="printReport"
     @pos-print="printPosReceipt"
@@ -89,7 +89,7 @@
                 />
               </label>
             </template>
-            <template v-if="usesProductFilter || activeReport === 'cashier-sales-summary' || activeReport === 'cashier-sales-detail'">
+            <template v-if="usesProductFilter || ['cashier-sales-summary','cashier-sales-detail','cashier-sales-report-sheet'].includes(activeReport)">
               <label class="posr-field">
                 <span>{{ $t('posReports.menuItem') }}</span>
                 <SearchableSelect
@@ -101,7 +101,7 @@
                 />
               </label>
             </template>
-            <template v-if="activeReport === 'cashier-sales-summary' || activeReport === 'cashier-sales-detail'">
+            <template v-if="['cashier-sales-summary','cashier-sales-detail','cashier-sales-report-sheet'].includes(activeReport)">
               <label class="posr-field">
                 <span>{{ $t('posReports.tax') }}</span>
                 <input v-model="filterValues.tax" type="text" class="rb-input" placeholder="VAT" />
@@ -118,6 +118,17 @@
                 <span>{{ $t('posReports.waiterWiseSales') }}</span>
                 <input v-model="filterValues.waiter_wise_sales" type="text" class="rb-input" :placeholder="$t('posReports.user')" />
               </label>
+            </template>
+            <template v-if="activeReport === 'cashier-sales-report-sheet'">
+              <div class="posr-field posr-field-full">
+                <span>{{ $t('posReports.sheetSections') }}</span>
+                <div class="posr-sheet-checks">
+                  <label v-for="opt in cashierSheetSectionOptions" :key="opt.key" class="posr-check posr-check-inline">
+                    <input type="checkbox" class="rb-check" :checked="filterValues[opt.key]" @change="filterValues[opt.key] = $event.target.checked" />
+                    <span>{{ $t(opt.label) }}</span>
+                  </label>
+                </div>
+              </div>
             </template>
             <template v-if="activeReport === 'cashier-report' || activeReport === 'settlement-detail' || activeReport === 'settlement-summary'">
               <label class="posr-field">
@@ -604,10 +615,10 @@ const REPORTS = [
   { key: 'menu-item-cost-summary', label: 'posReports.menuItemCostSummary' },
   { key: 'sales', label: 'posReports.salesSummary' },
   { key: 'sales-detail', label: 'posReports.salesDetail' },
-  { key: 'sales-by-variable', label: 'posReports.salesByVariable' },
   { key: 'top-selling-item', label: 'posReports.topSellingItem' },
   { key: 'least-selling-item', label: 'posReports.leastSellingItem' },
   { key: 'hourly-sales', label: 'posReports.hourlySales' },
+  { key: 'cashier-sales-report-sheet', label: 'posReports.cashierSalesReportSheet' },
   { key: 'cashier-sales-summary', label: 'posReports.cashierSalesSummary' },
   { key: 'cashier-sales-detail', label: 'posReports.cashierSalesDetail' },
   { key: 'shift-manager-timing', label: 'posReports.shiftManagerTiming' },
@@ -696,11 +707,11 @@ const categories = [
     reports: [
       { key: 'sales', label: 'posReports.salesSummary', icon: 'fas fa-chart-simple' },
       { key: 'sales-detail', label: 'posReports.salesDetail', icon: 'fas fa-list-ul' },
-      { key: 'sales-by-variable', label: 'posReports.salesByVariable', icon: 'fas fa-sliders' },
       { key: 'top-selling-item', label: 'posReports.topSellingItem', icon: 'fas fa-arrow-trend-up' },
       { key: 'least-selling-item', label: 'posReports.leastSellingItem', icon: 'fas fa-arrow-trend-down' },
       { key: 'hourly-sales', label: 'posReports.hourlySales', icon: 'fas fa-clock' },
       { key: 'discount-detail', label: 'posReports.discountDetail', icon: 'fas fa-tag' },
+      { key: 'cashier-sales-report-sheet', label: 'posReports.cashierSalesReportSheet', icon: 'fas fa-receipt' },
       { key: 'cashier-sales-summary', label: 'posReports.cashierSalesSummary', icon: 'fas fa-user-tie' },
       { key: 'cashier-sales-detail', label: 'posReports.cashierSalesDetail', icon: 'fas fa-user-tie' },
       { key: 'shift-manager-timing', label: 'posReports.shiftManagerTiming', icon: 'fas fa-stopwatch' },
@@ -1377,6 +1388,14 @@ function resetFilters() {
   filterValues.ordered_by = []
   filterValues.settled_by = []
   filterValues.include_no_charge = false
+  filterValues.sheet_order_type = true
+  filterValues.sheet_category = false
+  filterValues.sheet_sub_category = false
+  filterValues.sheet_product_item = false
+  filterValues.sheet_tax = false
+  filterValues.sheet_payment = false
+  filterValues.sheet_user_wise_sales = false
+  filterValues.sheet_include_no_charge = false
   filterValues.item_id = ''
   filterValues.ignore_zero = false
   filterValues.void_user = ''
@@ -1426,7 +1445,15 @@ async function run() {
       supplier_id: isInventoryScope.value ? (filterValues.supplier_id || undefined) : undefined,
       outlet_to: isInventoryScope.value ? (filterValues.outlet_to || undefined) : undefined,
       adjustment_type: isInventoryScope.value ? (filterValues.adjustment_type || undefined) : undefined,
-      include_no_charge: NO_CHARGE_REPORTS.has(activeReport.value) || filterValues.include_no_charge ? '1' : '0',
+      include_no_charge: NO_CHARGE_REPORTS.has(activeReport.value) || filterValues.include_no_charge || filterValues.sheet_include_no_charge ? '1' : '0',
+      sheet_order_type: filterValues.sheet_order_type ? '1' : '0',
+      sheet_category: filterValues.sheet_category ? '1' : '0',
+      sheet_sub_category: filterValues.sheet_sub_category ? '1' : '0',
+      sheet_product_item: filterValues.sheet_product_item ? '1' : '0',
+      sheet_tax: filterValues.sheet_tax ? '1' : '0',
+      sheet_payment: filterValues.sheet_payment ? '1' : '0',
+      sheet_user_wise_sales: filterValues.sheet_user_wise_sales ? '1' : '0',
+      sheet_include_no_charge: filterValues.sheet_include_no_charge ? '1' : '0',
     }
     const isCustom = activeReport.value === 'custom'
     let res
@@ -1495,6 +1522,28 @@ function printReportViaWindow() {
 /**
  * POS-thermal receipt for cashier sales reports — receipt/POS sheet style.
  */
+const cashierSheetSectionOptions = [
+  { key: 'sheet_order_type', label: 'posReports.sheetOrderType' },
+  { key: 'sheet_category', label: 'posReports.sheetCategory' },
+  { key: 'sheet_sub_category', label: 'posReports.sheetSubCategory' },
+  { key: 'sheet_product_item', label: 'posReports.sheetProductItem' },
+  { key: 'sheet_tax', label: 'posReports.sheetTax' },
+  { key: 'sheet_payment', label: 'posReports.sheetPayment' },
+  { key: 'sheet_user_wise_sales', label: 'posReports.sheetUserWiseSales' },
+  { key: 'sheet_include_no_charge', label: 'posReports.sheetIncludeNoCharge' },
+]
+
+const activeFilterSummary = () => {
+  const parts = []
+  const push = (label, value) => { if (value && value !== '—' && value !== '' && !(Array.isArray(value) && !value.length)) parts.push({ label, value: Array.isArray(value) ? value.join(', ') : value }) }
+  push(t('posReports.fromDate'), filterValues.from)
+  push(t('posReports.toDate'), filterValues.to)
+  if (filterValues.outlet_id?.length) push(t('posReports.outlet'), filterValues.outlet_id.map(id => venueOptions.value.find(v=>v.id===id)?.label || id).join(', '))
+  if (filterValues.user_id?.length) push(t('posReports.user'), filterValues.user_id.map(id => (engine.value?.filters?.users||[]).find(u=>String(u.user_id)===String(id))?.full_name || id).join(', '))
+  if (filterValues.terminal_id?.length) push(t('posReports.terminal'), filterValues.terminal_id.join(', '))
+  return parts
+}
+
 function printPosReceipt() {
   if (isStockLedger.value) return
   const data = engine.value
@@ -1502,6 +1551,7 @@ function printPosReceipt() {
     error.value = t('reportBrowser.openWindowEmpty')
     return
   }
+  if (activeReport.value === 'cashier-sales-report-sheet') return printCashierSalesReportSheet(data)
   const cols = displayColumns.value.length ? displayColumns.value : (data.columns || [])
   const hotel = (hotelName.value || 'MRK HOTELS').toUpperCase()
   const lines = []
@@ -1540,6 +1590,44 @@ function printPosReceipt() {
   printStore.print(rawLines).then((sent) => {
     if (!sent) writePosReceiptWindow(body)
   })
+}
+
+function printCashierSalesReportSheet(data) {
+  const hotel = (hotelName.value || 'MRK HOTELS').toUpperCase()
+  const lines = []
+  lines.push(hotel)
+  lines.push('CASHIER SALES REPORT SHEET')
+  lines.push(`Period: ${prettyDate(filterValues.from)} - ${prettyDate(filterValues.to)}`)
+  for (const f of activeFilterSummary()) lines.push(`${f.label}: ${f.value}`)
+  const selected = cashierSheetSectionOptions.filter(o => filterValues[o.key]).map(o => t(o.label))
+  if (selected.length) lines.push(`Sections: ${selected.join(', ')}`)
+  lines.push('================================')
+  for (const row of data.rows || []) {
+    if (row.band === 'category') {
+      lines.push('')
+      lines.push(String(row.label || row.section || '').toUpperCase())
+      lines.push('--------------------------------')
+      continue
+    }
+    if (row.band === 'subtotal' || row.band === 'grandtotal') {
+      lines.push('--------------------------------')
+    }
+    const label = String(row.label ?? '')
+    const sales = row.sales !== '' && row.sales != null ? formatCell(row.sales, 'money', 'sales') : ''
+    if (row.band === 'grandtotal' || row.band === 'subtotal') {
+      lines.push(`${label}: ${sales}`)
+    } else {
+      const qty = row.qty !== '' && row.qty != null ? ` x${row.qty}` : ''
+      lines.push(`${label}${qty}`)
+      if (sales) lines.push(`  Sales: ${sales}`)
+      if (row.collected !== '' && row.collected != null) lines.push(`  Collected: ${formatCell(row.collected,'money','collected')}`)
+      if (row.outstanding !== '' && row.outstanding != null) lines.push(`  Outstanding: ${formatCell(row.outstanding,'money','outstanding')}`)
+    }
+  }
+  lines.push('================================')
+  lines.push(`Generated: ${new Date().toLocaleString()}`)
+  const body = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()
+  printStore.print(body.split('\n').map(l => [l])).then((sent) => { if (!sent) writePosReceiptWindow(body) })
 }
 
 /** Opens the 80mm receipt in a window for the browser print dialog (fallback). */

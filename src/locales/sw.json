@@ -5485,7 +5485,6 @@
     "menuItemsSalesDetail": "Maelezo ya Mauzo ya Bidhaa",
     "menuItemCostDetail": "Maelezo ya Gharama ya Bidhaa",
     "menuItemCostSummary": "Muhtasari wa Gharama ya Bidhaa",
-    "salesByVariable": "Mauzo kwa Thamani Mbalimbali",
     "topSellingItem": "Bidhaa Inayouza Zaidi",
     "leastSellingItem": "Bidhaa Inayouza Kidogo",
     "hourlySales": "Mauzo ya Kila Saa",
@@ -5611,7 +5610,19 @@
     "shiftSession": "Kipindi cha Shift",
     "provider": "Mtoa Huduma",
     "orderedBy": "Aliyeagiza",
-    "settledBy": "Aliyelipisha"
+    "settledBy": "Aliyelipisha",
+    "cashierSalesReportSheet": "Karatasi ya Ripoti ya Mauzo ya Kashia",
+    "posPrint": "Chapisha POS",
+    "sheetSections": "Sehemu za Ripoti",
+    "sheetOrderType": "Aina ya Agizo",
+    "sheetCategory": "Kategoria",
+    "sheetSubCategory": "Kategoria Ndogo",
+    "sheetProductItem": "Bidhaa",
+    "sheetTax": "Kodi",
+    "sheetPayment": "Malipo",
+    "sheetUserWiseSales": "Mauzo kwa Mtumiaji",
+    "sheetIncludeNoCharge": "Jumuisha No Charge",
+    "selectAtLeastOneSection": "Chagua angalau sehemu moja ya ripoti."
   },
   "cashier": {
     "panelTitle": "KARO",
