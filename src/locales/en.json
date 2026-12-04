@@ -5609,7 +5609,9 @@
     "settlementDetail": "Settlement Detail",
     "noChargeAccount": "No Charge Account",
     "shiftSession": "Shift Session",
-    "provider": "Provider"
+    "provider": "Provider",
+    "orderedBy": "Ordered By",
+    "settledBy": "Settled By"
   },
   "cashier": {
     "profile": {

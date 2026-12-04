@@ -5609,7 +5609,9 @@
     "settlementDetail": "Maelezo ya Malipo",
     "noChargeAccount": "Akaunti ya No Charge",
     "shiftSession": "Kipindi cha Shift",
-    "provider": "Mtoa Huduma"
+    "provider": "Mtoa Huduma",
+    "orderedBy": "Aliyeagiza",
+    "settledBy": "Aliyelipisha"
   },
   "cashier": {
     "panelTitle": "KARO",

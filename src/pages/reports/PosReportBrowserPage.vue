@@ -72,7 +72,7 @@
                 <span>{{ $t('posReports.terminal') }}</span>
                 <SearchableSelect
                   v-model="filterValues.terminal_id"
-                  :options="searchableVenueOptions"
+                  :options="terminalOptions"
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
@@ -132,6 +132,26 @@
                 <SearchableSelect
                   v-model="filterValues.provider"
                   :options="providerOptions"
+                  :empty-label="$t('posReports.all')"
+                  :multiple="true"
+                  force-search
+                />
+              </label>
+              <label v-if="activeReport !== 'cashier-report'" class="posr-field">
+                <span>{{ $t('posReports.orderedBy') }}</span>
+                <SearchableSelect
+                  v-model="filterValues.ordered_by"
+                  :options="userOptions.map(u => ({ value: u.user_id, label: u.full_name }))"
+                  :empty-label="$t('posReports.all')"
+                  :multiple="true"
+                  force-search
+                />
+              </label>
+              <label v-if="activeReport !== 'cashier-report'" class="posr-field">
+                <span>{{ $t('posReports.settledBy') }}</span>
+                <SearchableSelect
+                  v-model="filterValues.settled_by"
+                  :options="userOptions.map(u => ({ value: u.user_id, label: u.full_name }))"
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
@@ -949,6 +969,8 @@ const filterValues = reactive({
   waiter_wise_sales: '',
   no_charge_account: [],
   shift_session: '',
+  ordered_by: [],
+  settled_by: [],
   item_id: '',
   ignore_zero: false,
   void_user: '',
@@ -1024,6 +1046,11 @@ const showIncludeNoCharge = computed(() => !NO_CHARGE_REPORTS.has(activeReport.v
 const providerOptions = computed(() => (engine.value?.filters?.payment_providers || paymentOptions.value || []).map((p) => typeof p === 'string' ? ({ value: p, label: p }) : p))
 const noChargeAccountOptions = computed(() => (engine.value?.filters?.no_charge_accounts || []).map((a) => ({ value: a, label: a })))
 const menuItemOptions = computed(() => (engine.value?.filters?.menu_items || []).map((m) => ({ value: String(m.menu_item_id || m.value || m.item_name), label: m.item_name || m.label || String(m) })))
+const terminalOptions = computed(() => {
+  const terminals = engine.value?.filters?.terminals || []
+  if (terminals.length) return terminals.map((t) => ({ value: String(t.id || t.value), label: t.name || t.label || String(t.id) }))
+  return searchableVenueOptions.value
+})
 const usesIgnoreZero = computed(() => isInventoryScope.value && [
   'supplier-detail', 'supplier-summary', 'purchase-order-register', 'purchase-order-detail',
   'goods-received-detail', 'goods-received-register', 'stock-ledger', 'stock-ledger-summary',
@@ -1347,6 +1374,8 @@ function resetFilters() {
   filterValues.waiter_wise_sales = ''
   filterValues.no_charge_account = []
   filterValues.shift_session = ''
+  filterValues.ordered_by = []
+  filterValues.settled_by = []
   filterValues.include_no_charge = false
   filterValues.item_id = ''
   filterValues.ignore_zero = false
@@ -1388,6 +1417,8 @@ async function run() {
       waiter_wise_sales: filterValues.waiter_wise_sales || undefined,
       no_charge_account: csv(filterValues.no_charge_account),
       shift_session: filterValues.shift_session || undefined,
+      ordered_by: csv(filterValues.ordered_by),
+      settled_by: csv(filterValues.settled_by),
       department_id: isInventoryScope.value && usesDepartments.value ? csv(filterValues.outlet_id) : undefined,
       item_id: isInventoryScope.value ? (filterValues.item_id || undefined) : undefined,
       ignore_zero: isInventoryScope.value && filterValues.ignore_zero ? '1' : undefined,
@@ -1462,59 +1493,51 @@ function printReportViaWindow() {
 }
 
 /**
- * POS-thermal receipt for the cashier sales reports — the reference's small-
- * POS-printer path (NOT A4). Opens a narrow 80mm till-roll window with the
- * report columns and totals, then hands off to the browser print dialog so
- * the small POS printer can be selected.
+ * POS-thermal receipt for cashier sales reports — receipt/POS sheet style.
  */
 function printPosReceipt() {
-  // Stock-ledger prints as a full-page Ezee document; the 80mm receipt isn't applicable.
   if (isStockLedger.value) return
   const data = engine.value
   if (!data || data.wired === false || !data.rows?.length) {
     error.value = t('reportBrowser.openWindowEmpty')
     return
   }
-  const win = window.open('', '_blank')
-  if (!win) {
-    error.value = t('reportBrowser.openWindowBlocked')
-    return
+  const cols = displayColumns.value.length ? displayColumns.value : (data.columns || [])
+  const hotel = (hotelName.value || 'MRK HOTELS').toUpperCase()
+  const lines = []
+  lines.push(hotel)
+  lines.push(activeLabel.value)
+  lines.push(`Period: ${prettyDate(filterValues.from)} - ${prettyDate(filterValues.to)}`)
+  for (const f of activeFilterSummary()) lines.push(`${f.label}: ${f.value}`)
+  lines.push('--------------------------------')
+  for (const row of data.rows) {
+    if (row.band === 'date' || row.band === 'category' || row.band === 'subcategory') {
+      lines.push('')
+      lines.push(String(row.item || row.ordered_date || row.date || '').toUpperCase())
+      lines.push('--------------------------------')
+      continue
+    }
+    if (row.band === 'subtotal' || row.band === 'grandtotal') {
+      lines.push('--------------------------------')
+    }
+    for (const col of cols) {
+      const val = formatCell(row[col.key], col.format, col.key)
+      if (val === '' || val == null) continue
+      lines.push(`${columnLabel(col.key, col.label)}: ${val}`)
+    }
+    lines.push('')
   }
-  win.opener = null
-
-  const pad = (text, width) => {
-    const s = String(text ?? '')
-    return s.length >= width ? s : s + ' '.repeat(width - s.length)
+  const totals = (data.totals || []).map((tt) => `${tt.label}: ${formatCell(tt.value, tt.format || 'money', tt.key)}`)
+  if (totals.length) {
+    lines.push('--------------------------------')
+    totals.forEach((l) => lines.push(l))
   }
+  lines.push('--------------------------------')
+  lines.push(`Generated: ${new Date().toLocaleString()}`)
+  const body = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()
 
-  // Sales Summary / Sales Detail print as a receipt too: every column becomes a
-  // space-padded line so the 80mm till printer keeps the columns readable.
-  const cols = data.columns || []
-  const colWidths = cols.map((c) => Math.max(esc(columnLabel(c.key, c.label)).length, 8)).map((w) => Math.min(w, 16))
-  const head = cols.map((c, i) => esc(columnLabel(c.key, c.label)).padEnd(colWidths[i])).join(' ').slice(0, 46)
-  const lineRows = data.rows.map(
-    (r) => cols.map((c, i) => esc(formatCell(r[c.key], c.format, c.key)).padEnd(colWidths[i])).join(' ').trimEnd().slice(0, 46),
-  )
-  const totalLines = (data.totals || [])
-    .map((tt) => `${pad(esc(tt.label), 24)} ${esc(formatCell(tt.value, 'money'))}`)
-    .join('\n')
-  const totalsBlock = totalLines ? `\n------------------------------\n${totalLines}` : ''
-  const body = `===============================
- MRK HOTELS POS
- ${activeLabel.value}
- ${windowLabel.value}
- ===============================
-${head}
-------------------------------
-${lineRows.join('\n')}${totalsBlock}
-------------------------------
-Generated ${new Date().toLocaleString()}
- ===============================`.trim()
-
-  // Print the narrow 80mm receipt silently to the till thermal printer when one
-  // is configured (no browser dialog); otherwise open the receipt window.
-  const lines = body.split('\n').map((line) => [line])
-  printStore.print(lines).then((sent) => {
+  const rawLines = body.split('\n').map((line) => [line])
+  printStore.print(rawLines).then((sent) => {
     if (!sent) writePosReceiptWindow(body)
   })
 }
@@ -1527,28 +1550,25 @@ function writePosReceiptWindow(body) {
     return
   }
   win.opener = null
-
   win.document.open()
   win.document.write(
-    `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>${esc(activeLabel.value)}</title>
+    `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(activeLabel.value)}</title>
 <style>
   @page { size: 80mm auto; margin: 2mm; }
-  html, body { margin: 0; padding: 0; background: #fff; }
-  body { font-family: 'Courier New', Courier, monospace; font-size: 12px; color: #000; }
-  .bar { position: sticky; top: 0; display: flex; justify-content: flex-end; gap: 6px; padding: 6px 10px; background: #eef1f6; z-index: 5; }
-  .bar button { border: 1px solid #062a52; background: #062a52; color: #fff; border-radius: 5px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
-  @media print { .bar { display: none !important; } }
-  pre { margin: 0; padding: 6px; white-space: pre; }
-</style>
-</head><body>
+  html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+  body { font-family: 'Courier New', Courier, monospace; font-size: 11px; width: 76mm; }
+  .bar { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: 6px; background: #eef1f6; }
+  .bar button { border: 1px solid #062a52; background: #062a52; color: #fff; border-radius: 4px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  @media print { .bar { display: none !important; } body { width: auto; } }
+  pre { margin: 0; padding: 4px 2px; white-space: pre-wrap; word-break: break-word; line-height: 1.35; }
+</style></head><body>
   <div class="bar"><button type="button" onclick="window.print()">${esc(t('reportBrowser.print'))}</button></div>
-  <pre>${body}</pre>
+  <pre>${esc(body)}</pre>
 </body></html>`,
   )
   win.document.close()
   win.focus()
-  setTimeout(() => win.print(), 400)
+  setTimeout(() => win.print(), 350)
 }
 
 /** Escapes API text so it can't break the standalone report window's markup. */
@@ -1772,6 +1792,8 @@ function printMetaPairs() {
   add('posReports.waiterWiseSales', filterValues.waiter_wise_sales)
   add('posReports.noChargeAccount', csv(filterValues.no_charge_account))
   add('posReports.shiftSession', filterValues.shift_session)
+  add('posReports.orderedBy', csv((Array.isArray(filterValues.ordered_by)?filterValues.ordered_by:[filterValues.ordered_by]).filter(Boolean).map(id=>userOptions.value.find(u=>String(u.user_id)===String(id))?.full_name||id)))
+  add('posReports.settledBy', csv((Array.isArray(filterValues.settled_by)?filterValues.settled_by:[filterValues.settled_by]).filter(Boolean).map(id=>userOptions.value.find(u=>String(u.user_id)===String(id))?.full_name||id)))
   add('posReports.expenseVoucher', filterValues.voucher)
   return pairs
 }
