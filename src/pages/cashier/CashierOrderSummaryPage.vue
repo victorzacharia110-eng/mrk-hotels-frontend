@@ -667,13 +667,14 @@ const orderTypeOptions = computed(() => {
   return [...new Set([...ORDER_TYPE_FILTERS, ...present])]
 })
 
+const visibleOrders = computed(() => orders.value.filter((order) => order.order_type !== 'at_bar'))
+
 const filteredOrders = computed(() => {
   const term = search.value.trim().toLowerCase()
-  return orders.value.filter((order) => {
+  return visibleOrders.value.filter((order) => {
     if (activeTab.value === 'running' && !isRunning(order)) return false
     if (activeTab.value === 'settled' && !isSettled(order)) return false
     if (activeTab.value === 'voided' && order.status !== 'cancelled') return false
-    if (order.order_type === 'at_bar') return false
     if (typeFilter.value && order.order_type !== typeFilter.value) return false
     if (term && !(order.waiter_name || '').toLowerCase().includes(term)) return false
     return true
@@ -693,13 +694,13 @@ watch([search, typeFilter, activeTab], () => {
 })
 
 const filterTabs = computed(() => [
-  { key: 'running', label: t('cashier.summary.tabRunning') || 'RUNNING', count: orders.value.filter(isRunning).length },
+  { key: 'running', label: t('cashier.summary.tabRunning') || 'RUNNING', count: visibleOrders.value.filter(isRunning).length },
   {
     key: 'settled',
     label: t('cashier.summary.tabSettled') || 'SETTLED',
-    count: orders.value.filter(isSettled).length,
+    count: visibleOrders.value.filter(isSettled).length,
   },
-  { key: 'voided', label: t('cashier.summary.tabVoided') || 'VOID', count: orders.value.filter((o) => o.status === 'cancelled').length },
+  { key: 'voided', label: t('cashier.summary.tabVoided') || 'VOID', count: visibleOrders.value.filter((o) => o.status === 'cancelled').length },
 ])
 
 function chipFor(order) {

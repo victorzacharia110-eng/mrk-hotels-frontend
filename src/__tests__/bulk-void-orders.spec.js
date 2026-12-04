@@ -219,7 +219,7 @@ describe('cashier summary: review follow-ups', () => {
   })
 
   it('excludes At Bar orders from summary filters/options', () => {
-    expect(cashier).toMatch(/order\.order_type === 'at_bar'\) return false/)
+    expect(cashier).toMatch(/visibleOrders = computed\(\(\) => orders\.value\.filter\(\(order\) => order\.order_type !== 'at_bar'\)\)/)
     expect(cashier).toMatch(/type && type !== 'at_bar'/)
   })
 
