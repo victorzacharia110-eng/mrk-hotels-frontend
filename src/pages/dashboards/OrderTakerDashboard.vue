@@ -1001,7 +1001,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useWorkingDateStore } from '@/stores/workingDate'
 import { useOrderRealtime } from '@/composables/useOrderRealtime'
 import { useStockRealtime } from '@/composables/useStockRealtime'
-import { orderApi, menuItemApi, tableApi, tableLocationApi, reportApi, creditAccountApi } from '@/api'
+import { orderApi, menuItemApi, tableApi, reportApi, creditAccountApi } from '@/api'
 import CalendarInput from '@/components/CalendarInput.vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import PaginationBar from '@/components/store/PaginationBar.vue'
@@ -1014,7 +1014,7 @@ import { hasPrintableLines } from '@/utils/receipts'
 import { formatOrderDateTime, formatDateDMY, formatTime } from '@/utils/dates'
 import { isGrillMenuItem, canManageAccompaniments } from '@/utils/menuAccompaniment'
 import { useAccompaniments } from '@/composables/useAccompaniments'
-import { outlets, selectedOutlet } from '@/composables/useOutletContext'
+import { selectedOutlet } from '@/composables/useOutletContext'
 import AccompanimentManager from '@/components/AccompanimentManager.vue'
 import AlertModal from '@/components/AlertModal.vue'
 import { toast } from '@/utils/toast'
@@ -1372,7 +1372,7 @@ watch([summarySearch, summaryStatus, summarySort], () => {
 // is refreshed rather than leaving the previous counter's figures on screen.
 watch(() => selectedOutlet.value?.outlet_id, () => {
   loadMenu()
-  loadTables({ includeUnassigned: tableManagerOpen.value })
+  loadTables()
   loadOpenOrders()
   loadDeptOrders()
   if (activeTab.value === 'dashboard') loadDashboard()
@@ -1958,11 +1958,6 @@ const servingTables = computed(() => {
   return [...matched, ...placeholders]
 })
 
-// Registrable table locations backing the "second dropdown" in the table
-// manager. Defaults (restaurant/bar/lounge/terrace) are seeded server-side.
-const tableLocations = ref([])
-const DEFAULT_LOCATIONS = ['restaurant', 'bar', 'lounge', 'terrace']
-
 // Department-wide live tickets (EVERY staff member's open, unpaid orders) used
 // to flag taken tables. The board above is scoped to the signed-in waiter, so
 // occupancy must come from its own query or another waiter's table would stay
@@ -2210,32 +2205,20 @@ function onTableDropdownChange(option) {
 /** Active tables as searchable options (name + section for context). Occupied
  *  tables are listed (with the occupant's name) but disabled for other waiters. */
 const tableOptions = computed(() =>
-  activeTables.value
-    .filter((t) => t.is_active && (!fixedDept.value || t.section === fixedDept.value))
-    .filter((t) => isTableInCurrentOutlet(t, selectedOutlet.value?.outlet_id))
-    .map((t) => ({ value: t.table_name, label: tableLabel(t), section: t.section }))
+  servingTables.value.map((tbl) => {
+    const name = String(tbl.table_name)
+    const occupant = occupiedTables.value.get(name)
+    const isSelf = occupant && String(occupant).trim().toLowerCase() === String(waiterName.value).trim().toLowerCase()
+    const disabled = Boolean(occupant) && !isSelf
+    const label = tbl.section ? `${tbl.table_name} · ${tbl.section}` : tbl.table_name
+    return {
+      value: tbl.table_name,
+      label: occupant && disabled ? `${label} — ${t('orderTaker.occupiedBy', { waiter: occupant })}` : label,
+      disabled,
+      _occupant: occupant,
+    }
+  }),
 )
-
-/** Tables shown in the manager popup: bartenders only ever see their bar rows,
- *  and the outlet filter narrows the list to one selling point (or to the
- *  tables still waiting for an outlet) so a manager can spot gaps quickly. */
-const managerTables = computed(() => {
-  const outletId = selectedOutlet.value?.outlet_id || null
-
-  return tables.value.filter((t) => {
-    if (fixedDept.value && String(t.section || '').trim().toLowerCase() !== fixedDept.value) return false
-    if (tableOutletFilter.value === 'unassigned') return !t.outlet_id
-    if (tableOutletFilter.value === 'scoped') return Boolean(outletId) && String(t.outlet_id) === String(outletId)
-    return true
-  })
-})
-
-/** True when the signed-in role is allowed to edit/delete the given table:
- *  bartenders and cashiers are confined to their own section. */
-function canTouchTable(tbl) {
-  if (!fixedDept.value) return true
-  return String(tbl.section || '').trim().toLowerCase() === fixedDept.value
-}
 
 /** Transfer targets: the ticket may move onto a free table or a table the
  *  waiter already holds — another staff member's table is listed disabled. */
@@ -2266,118 +2249,6 @@ async function loadTables({ includeUnassigned = false } = {}) {
     tables.value = Array.isArray(d) ? d : d?.data || []
   } catch {
     tables.value = []
-  }
-}
-
-/** Writes the bar's placeholder slots (Bar 1–8) as real, editable table
- *  records the first time a bartender opens the table manager, so they can
- *  rename, renumber, delete or add to them like any other table. Missing
- *  slots are created only; existing bar tables are left untouched. */
-async function ensureBarTables() {
-  if (barSeeded.value) return
-  const existing = tables.value.filter((t) => String(t.section || '').trim().toLowerCase() === 'bar')
-  const taken = new Set(existing.map((t) => String(t.table_name).trim().toLowerCase()))
-  const missing = BAR_FALLBACK_TABLES
-    .map((f) => f.table_name)
-    .filter((name) => !taken.has(String(name).trim().toLowerCase()))
-  tableError.value = ''
-  try {
-    for (const table_name of missing) {
-      await tableApi.store({
-        table_name,
-        section: 'bar',
-        outlet_id: selectedOutlet.value?.outlet_id || null,
-        capacity: 4,
-      })
-    }
-    barSeeded.value = true
-    await loadTables({ includeUnassigned: true })
-  } catch (err) {
-    tableError.value = err.response?.data?.message || t('orderTaker.tableSaveError')
-  }
-}
-
-/* ---------------- Manager: table CRUD ---------------- */
-
-// Which rows the manager list shows: everything loaded, only the picked
-// outlet's tables, or only the tables nobody has assigned an outlet yet.
-
-/** Opens the table manager and refreshes the list. */
-
-/** Loads the registrable locations for the section dropdown (all staff can read). */
-async function loadTableLocations() {
-  try {
-    const res = await tableLocationApi.index()
-    const d = res.data
-    tableLocations.value = Array.isArray(d) ? d : d?.data || []
-  } catch {
-    tableLocations.value = []
-  }
-}
-
-/** Order-preserving fallback so a bare select never renders empty: registered
- *  locations first, then the built-in defaults for anything missing. Bartenders
- *  and cashiers only ever see — and are pinned to — their own department. */
-const sectionOptions = computed(() => {
-  if (fixedDept.value) return [fixedDept.value]
-  const names = tableLocations.value.map((l) => String(l.name))
-  const extras = DEFAULT_LOCATIONS.filter((n) => !names.includes(n))
-  return [...tableLocations.value.map((l) => l.name), ...extras]
-})
-
-/** Selling outlets a table can belong to (warehouses/stores cannot own tables). */
-const tableOutletOptions = computed(() =>
-  outlets.value.filter((outlet) => {
-    if (outlet.is_active === false) return false
-    const type = String(outlet.type || '').toLowerCase()
-    return type !== 'store' && !['laundry', 'housekeeping', 'maintenance', 'other'].includes(type)
-  }),
-)
-
-/** Clears the table form back to "add" mode. Floor roles default (and stay)
- *  on their own department so a bartender's new tables are always bar tables. */
-
-/** Loads an existing table into the form for editing. Cross-department tables
- *  are off-limits to bartenders and cashiers. */
-
-/** Creates or updates a table, then refreshes the picker list. */
-
-/** Deletes a table and refreshes the picker list. */
-
-/* ---------------- Manager: table locations (registrable dropdown) ---------------- */
-
-const locationInput = ref('')
-const locationSaving = ref(false)
-const locationError = ref('')
-
-/** Adds a new location so it becomes available in the section dropdown. */
-async function addLocation() {
-  const name = locationInput.value.trim()
-  if (!name) return
-  locationSaving.value = true
-  locationError.value = ''
-  try {
-    await tableLocationApi.store({ name })
-    locationInput.value = ''
-    await loadTableLocations()
-  } catch (err) {
-    locationError.value = err.response?.data?.message || t('orderTaker.locationSaveError')
-  } finally {
-    locationSaving.value = false
-  }
-}
-
-/** Removes a location from the dropdown (tables already using it keep their section). */
-async function removeLocation(loc) {
-  locationError.value = ''
-  try {
-    await tableLocationApi.destroy(loc.location_id)
-    if (tableForm.value.section === loc.name) {
-      tableForm.value.section = sectionOptions.value.find((s) => s !== loc.name) || 'restaurant'
-    }
-    await loadTableLocations()
-  } catch (err) {
-    locationError.value = err.response?.data?.message || t('orderTaker.locationSaveError')
   }
 }
 
@@ -2915,7 +2786,6 @@ function onKey(e) {
   if (e.key === 'Escape') {
     if (activeCategory.value || searchQuery.value) closeCategory()
     else if (payOrder.value) payOrder.value = null
-    else if (tableManagerOpen.value) tableManagerOpen.value = false
   }
 }
 </script>
