@@ -190,7 +190,8 @@
                 @change="onTableDropdownChange" />
             </div>
             <label class="oh-check">
-              <input v-model="form.is_vip" type="checkbox" :disabled="vipSaving || selectingTable" @change="saveVipStatus" />
+              <input v-model="form.is_vip" type="checkbox" :disabled="vipSaving || selectingTable"
+                @change="saveVipStatus" />
               <span>{{ $t('orderTaker.vip') }}</span>
             </label>
           </header>
@@ -212,7 +213,8 @@
                   <tr v-for="line in orderLines" :key="line.key || line.menu_item_id">
                     <td class="col-qty">
                       <div class="qty-step">
-                        <button type="button" :disabled="line.quantity <= lineFloor(line)" @click="stepQty(line, -1)">-</button>
+                        <button type="button" :disabled="line.quantity <= lineFloor(line)"
+                          @click="stepQty(line, -1)">-</button>
                         <span>{{ line.quantity }}</span>
                         <button type="button" :disabled="lineIsMaxed(line)" @click="stepQty(line, 1)">+</button>
                       </div>
@@ -237,10 +239,10 @@
             </div>
           </div>
 
-        <!-- PDF order pad: the amount block sits on the left and the action on
+          <!-- PDF order pad: the amount block sits on the left and the action on
              the right. Per the order-pad review, the two labels are swapped:
              the amount block reads Send Order and the action button reads Total. -->
-        <div class="order-send-row">
+          <div class="order-send-row">
             <div class="total-bar">
               <span>{{ $t('orderTaker.send') }}</span>
               <strong>{{ curCode() }} {{ money(grandTotal) }}</strong>
@@ -288,8 +290,8 @@
               <span class="sk-label">
                 {{ $t('staffDashboard.lowStock') }}
                 <button v-if="canViewLowStock" type="button" class="kpi-arrow"
-                  :title="$t('staffDashboard.viewLowStock')"
-                  :aria-label="$t('staffDashboard.viewLowStock')" @click="openLowStock">
+                  :title="$t('staffDashboard.viewLowStock')" :aria-label="$t('staffDashboard.viewLowStock')"
+                  @click="openLowStock">
                   <i class="fas fa-arrow-right" aria-hidden="true"></i>
                 </button>
               </span>
@@ -316,8 +318,8 @@
                 <strong><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{
                   $t('staffDashboard.lowStockTitle') }}</strong>
                 <button v-if="canViewLowStock" type="button" class="dash-card-link"
-                  :title="$t('staffDashboard.viewLowStock')"
-                  :aria-label="$t('staffDashboard.viewLowStock')" @click="openLowStock">
+                  :title="$t('staffDashboard.viewLowStock')" :aria-label="$t('staffDashboard.viewLowStock')"
+                  @click="openLowStock">
                   <i class="fas fa-arrow-right" aria-hidden="true"></i>
                 </button>
               </header>
@@ -348,10 +350,10 @@
             <section class="dash-card">
               <header class="dash-card-head">
                 <strong><i class="fas fa-arrow-trend-up" aria-hidden="true"></i> {{ $t('staffDashboard.fastMovingTitle')
-                  }}</strong>
+                }}</strong>
               </header>
               <p v-if="!(dashboard.fast_moving || []).length" class="cat-empty">{{ $t('staffDashboard.fastMovingEmpty')
-                }}</p>
+              }}</p>
               <div v-else class="table-scroll">
                 <table class="lines-table dash-table">
                   <thead>
@@ -377,7 +379,7 @@
           <section v-if="role !== 'waiter'" class="dash-card">
             <header class="dash-card-head">
               <strong><i class="fas fa-file-signature" aria-hidden="true"></i> {{ $t('staffDashboard.requisitionsTitle')
-                }}</strong>
+              }}</strong>
               <router-link to="/cashier/requisitions" class="summary-link req-link">
                 <i class="fas fa-arrow-right" aria-hidden="true"></i> {{ $t('staffDashboard.viewRequisitions') }}
               </router-link>
@@ -545,15 +547,15 @@
               :class="{ 'item-done': item.status === 'served' }">
               <span class="item-line-text">
                 {{ item.quantity }}× {{ dishName(item) }}<template v-if="item.accompaniment"> · {{ item.accompaniment
-                  }}</template>
+                }}</template>
               </span>
               <span class="item-line-price">{{ curCode() }} {{ money(item.unit_price) }}</span>
               <span class="item-line-amount">{{ curCode() }} {{ money(item.subtotal ?? item.unit_price * item.quantity)
-                }}</span>
+              }}</span>
             </li>
           </ul>
           <p class="open-total">{{ $t('orderTaker.orderTotal') }}: <strong>{{ curCode() }} {{ money(order.total_amount)
-              }}</strong>
+          }}</strong>
             · <span :class="order.payment_status === 'unpaid' ? 'pay-unpaid' : 'pay-ok'">{{
               paymentLabel(order.payment_status) }}</span>
             <span v-if="order.settlement_mode" class="settle-tag" :title="$t('waiterPanel.settlementMode')">
@@ -580,7 +582,7 @@
     <div v-else class="summary-panel">
       <div class="open-head">
         <h2><i class="fas fa-chart-simple" aria-hidden="true"></i> {{ $t('orderTaker.summaryTitle') }} · {{ summaryDate
-          }}
+        }}
         </h2>
         <div class="sb-date-row">
           <CalendarInput v-model="summaryDate" :clearable="false" :placeholder="$t('orderTaker.summaryTitle')"
@@ -799,7 +801,7 @@
             </header>
             <p v-if="billError" class="send-error">{{ billError }}</p>
             <p class="accomp-hint">{{ billMode === 'split' ? $t('orderTaker.splitHint') : $t('orderTaker.transferHint')
-              }}
+            }}
             </p>
 
             <!-- Folio-split style: current bill on the left, destination on
@@ -809,7 +811,7 @@
                 <div class="bill-side-head">
                   <strong>{{ $t('orderTaker.billFrom') }} · {{ billModeOrder?.table_number ||
                     billModeOrder?.order_number
-                    }}</strong>
+                  }}</strong>
                   <label class="bill-all">
                     <input type="checkbox" :checked="billAllSelected"
                       :disabled="billSaving || !(billModeOrder?.items || []).length" @change="toggleAllBillLines" />
@@ -824,7 +826,7 @@
                       <span class="split-desc">{{ line.quantity }}× {{ line.item_name }}<template
                           v-if="line.accompaniment"> · {{ line.accompaniment }}</template></span>
                       <span class="split-amt">{{ curCode() }} {{ money(line.subtotal ?? line.unit_price * line.quantity)
-                        }}</span>
+                      }}</span>
                     </label>
                   </li>
                 </ul>
@@ -844,7 +846,8 @@
                   <strong>{{ $t('orderTaker.billTo') }}</strong>
                   <span class="bill-dest-count">{{ $t('orderTaker.splitSummary', {
                     currency: curCode(), count:
-                      splitSelected.length, total: money(splitTotal) }) }}</span>
+                      splitSelected.length, total: money(splitTotal)
+                  }) }}</span>
                 </div>
                 <div class="bill-dests">
                   <label v-if="billMode === 'split'" class="bill-dest"
@@ -854,7 +857,8 @@
                     <span class="bill-dest-text">{{ $t('orderTaker.newBillSameTable', {
                       table:
                         billModeOrder?.table_number
-                      || '—' }) }}</span>
+                        || '—'
+                    }) }}</span>
                   </label>
                   <label v-for="option in transferTableOptions" :key="option.value" class="bill-dest"
                     :class="{ checked: transferTable === option.value, 'is-taken': option.disabled }">
@@ -864,7 +868,8 @@
                     <em v-if="option.mine" class="bill-dest-tag mine">{{ $t('orderTaker.yourTable') }}</em>
                     <em v-else-if="option.disabled" class="bill-dest-tag taken">{{ $t('orderTaker.occupiedBy', {
                       waiter:
-                      option.occupant }) }}</em>
+                        option.occupant
+                    }) }}</em>
                   </label>
                   <p v-if="billMode === 'transfer' && !transferTableOptions.length" class="cat-empty">{{
                     $t('orderTaker.noTables') }}</p>
@@ -977,15 +982,10 @@
     <AccompanimentManager v-if="showAccompanimentManager" :department="department" :lock-department="!!fixedDept"
       @close="showAccompanimentManager = false" @changed="loadAccompaniments(true)" />
 
-    
 
-    <AlertModal
-      :show="!!sendError"
-      type="error"
-      :title="$t('orderTaker.sendErrorTitle')"
-      :body="sendError"
-      @dismiss="sendError = ''"
-    />
+
+    <AlertModal :show="!!sendError" type="error" :title="$t('orderTaker.sendErrorTitle')" :body="sendError"
+      @dismiss="sendError = ''" />
 
     <!-- Success toast -->
     <Transition name="fade">
@@ -2897,7 +2897,7 @@ function onKey(e) {
  * looked truncated. `flex-shrink: 0` lets the rail grow past its box instead,
  * which is what turns its `overflow-y: auto` into a real scroll area.
  */
-.taker-page.taker-fixed .ts-right > * {
+.taker-page.taker-fixed .ts-right>* {
   flex-shrink: 0;
 }
 

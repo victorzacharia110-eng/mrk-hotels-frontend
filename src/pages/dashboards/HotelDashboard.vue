@@ -7484,7 +7484,13 @@ const roomBaseStatusOptions = computed(() => [
   { key: 'occupied', label: t('stayview.occupied') },
   { key: 'vacant', label: t('stayview.vacant') },
   { key: 'due_out', label: t('stayview.dueOut') },
+  { key: 'reserved', label: t('stayview.reserved') },   
+  { key: 'occupied', label: t('stayview.occupied') },
+  { key: 'vacant', label: t('stayview.vacant') },
+  { key: 'due_out', label: t('stayview.dueOut') },
   { key: 'reserved', label: t('stayview.reserved') },
+  { key: 'blocked', label: t('stayview.blocked') },
+
   { key: 'blocked', label: t('stayview.blocked') },
 ])
 
