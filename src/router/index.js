@@ -520,11 +520,11 @@ const routes = [
       },
     ],
   },
-  // Store manager panel: inventory, suppliers and procurement (role-guarded).
+  // Store / procurement panel: inventory, suppliers and procurement (role-guarded).
   {
     path: '/store-manager',
     component: () => import('@/layouts/StoreManagerLayout.vue'),
-    meta: { requiresAuth: true, role: 'store_manager' },
+    meta: { requiresAuth: true, role: ['store_manager', 'procurement_officer'] },
     children: [
       // Stock KPIs, low-stock alerts and pending approvals.
       {
@@ -824,7 +824,7 @@ export const dashboardMap = {
   accountant: '/app/overview',
   receptionist: '/app',
   store_manager: '/store-manager',
-  procurement_officer: '/app',
+  procurement_officer: '/store-manager',
   housekeeping: '/app',
   kitchen: '/app/kitchen',
   waiter: '/app/take-order',
