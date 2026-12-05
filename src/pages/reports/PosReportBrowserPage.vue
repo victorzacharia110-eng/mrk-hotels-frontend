@@ -283,6 +283,13 @@
                 <span>{{ $t('posReports.includeNoCharge') }}</span>
                 <input v-model="filterValues.include_no_charge" type="checkbox" class="rb-check" />
               </label>
+              <label v-if="usesMetric" class="posr-field">
+                <span>{{ $t('posReports.metric') }}</span>
+                <select v-model="filterValues.metric" class="rb-input rb-select">
+                  <option value="qty">{{ $t('posReports.byQuantity') }}</option>
+                  <option value="amount">{{ $t('posReports.byValue') }}</option>
+                </select>
+              </label>
             </template>
           </div>
         </div>
@@ -988,6 +995,7 @@ const filterValues = reactive({
   supplier_id: '',
   outlet_to: '',
   adjustment_type: '',
+  metric: 'qty',
 })
 
 const activeLabel = computed(() => {
@@ -1047,6 +1055,7 @@ const INVENTORY_REPORTS = new Set([
 ])
 
 const usesDepartments = computed(() => INVENTORY_REPORTS.has(activeReport.value))
+const usesMetric = computed(() => ['top-selling-item', 'least-selling-item'].includes(activeReport.value))
 const usesStoreOutletPicker = computed(() => isInventoryScope.value && usesDepartments.value)
 const usesSellingOutletPicker = computed(() => isInventoryScope.value && !usesDepartments.value)
 const PRODUCT_SALES_REPORTS = new Set(['menu-item-sales', 'menu-items-sales-detail', 'menu-item-cost-detail', 'menu-item-cost-summary', 'no-charge-menu-item-sales-summary', 'no-charge-menu-item-sales-detail'])
@@ -1187,7 +1196,7 @@ const filterListsLoaded = computed(
  *  dropdown looks alive but the selection changes nothing (aggregate position,
  *  ranking and stock reports, not staff-split sales). */
 const USER_FILTER_IGNORED = new Set([
-  'menu-item-cost-summary', 'top-selling-item', 'least-selling-item',
+  'menu-item-cost-summary',
   'shift-manager-timing', 'closing-stock', 'low-stock',
   'physical-stock-taking', 'stock', 'inventory',
 ])
@@ -1445,6 +1454,7 @@ async function run() {
       supplier_id: isInventoryScope.value ? (filterValues.supplier_id || undefined) : undefined,
       outlet_to: isInventoryScope.value ? (filterValues.outlet_to || undefined) : undefined,
       adjustment_type: isInventoryScope.value ? (filterValues.adjustment_type || undefined) : undefined,
+      metric: usesMetric.value ? (filterValues.metric || 'qty') : undefined,
       include_no_charge: NO_CHARGE_REPORTS.has(activeReport.value) || filterValues.include_no_charge || filterValues.sheet_include_no_charge ? '1' : '0',
       sheet_order_type: filterValues.sheet_order_type ? '1' : '0',
       sheet_category: filterValues.sheet_category ? '1' : '0',

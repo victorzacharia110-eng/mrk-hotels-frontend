@@ -5622,7 +5622,10 @@
     "sheetPayment": "Malipo",
     "sheetUserWiseSales": "Mauzo kwa Mtumiaji",
     "sheetIncludeNoCharge": "Jumuisha No Charge",
-    "selectAtLeastOneSection": "Chagua angalau sehemu moja ya ripoti."
+    "selectAtLeastOneSection": "Chagua angalau sehemu moja ya ripoti.",
+    "metric": "Panga kwa",
+    "byQuantity": "Kiasi",
+    "byValue": "Thamani ya pesa"
   },
   "cashier": {
     "panelTitle": "KARO",

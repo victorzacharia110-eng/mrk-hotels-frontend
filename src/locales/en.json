@@ -5622,7 +5622,10 @@
     "sheetPayment": "Payment",
     "sheetUserWiseSales": "User Wise Sales",
     "sheetIncludeNoCharge": "Include No Charge",
-    "selectAtLeastOneSection": "Select at least one report section."
+    "selectAtLeastOneSection": "Select at least one report section.",
+    "metric": "Rank by",
+    "byQuantity": "Quantity",
+    "byValue": "Monetary value"
   },
   "cashier": {
     "profile": {
