@@ -373,10 +373,22 @@ function isMainStore(store) {
   return !!store?.outlet_id && store.outlet_id === mainStore.value?.outlet_id
 }
 
+function outletModalEnabled() {
+  return authStore.user?.tenant?.pos_login_outlet_modal_enabled !== false
+}
+
 /** Opens only the store picker after sign-in; the header supplies the department. */
 async function openOutletGateIfNeeded() {
   await loadOutletList()
   if (!roleCanSelectOutlet(authStore.user?.user_role)) return
+
+  if (!outletModalEnabled()) {
+    const fallback = selectedStore.value || inventoryOutlets.value[0] || null
+    if (fallback) {
+      await chooseOutlet(fallback)
+    }
+    return
+  }
 
   if (!selectedStore.value) {
     outletGateOpen.value = true

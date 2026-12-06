@@ -993,11 +993,28 @@ function needsStoreStep(outlet) {
   return String(outlet?.type || '').toLowerCase() !== 'store' && storeOutlets.value.length > 0
 }
 
+function outletModalEnabled() {
+  return authStore.user?.tenant?.pos_login_outlet_modal_enabled !== false
+}
+
+function sellingPointModalEnabled() {
+  return authStore.user?.tenant?.pos_login_selling_point_modal_enabled === true
+}
+
 /** Opens the picker when the role may choose and there is a real choice. */
 async function openOutletGateIfNeeded() {
   await loadOutletList({ autoSelectSingle: true })
   if (!authStore.isAuthenticated || !roleNeedsOutletGate(authStore.user?.user_role)) {
     outletGateOpen.value = false
+    return
+  }
+  if (!outletModalEnabled()) {
+    if (selectedOutlet.value) {
+      chooseOutlet(selectedOutlet.value)
+    } else if (outlets.value.length) {
+      chooseOutlet(outlets.value[0])
+    }
+    if (gateStep.value === 'store') outletGateOpen.value = true
     return
   }
   if (selectedOutlet.value && (!needsStoreStep(selectedOutlet.value) || selectedStore.value)) {
@@ -1021,6 +1038,13 @@ async function openOutletGateIfNeeded() {
 
 function chooseType(group) {
   gateType.value = group.type
+  if (!sellingPointModalEnabled()) {
+    const first = group?.outlets?.[0]
+    if (first) {
+      chooseOutlet(first)
+      return
+    }
+  }
   gateStep.value = 'point'
 }
 
@@ -1052,6 +1076,14 @@ function rememberOutlet(outlet) {
 function chooseOutlet(outlet) {
   selectOutlet(outlet)
   if (needsStoreStep(outlet)) {
+    if (!sellingPointModalEnabled()) {
+      const fallbackStore = selectedStore.value || mainStore.value || storeOutlets.value[0] || null
+      if (fallbackStore) {
+        selectStore(fallbackStore)
+        outletGateOpen.value = false
+        return
+      }
+    }
     gateStep.value = 'store'
     return
   }

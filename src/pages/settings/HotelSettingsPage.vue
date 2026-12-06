@@ -107,7 +107,23 @@
               <input type="checkbox" v-model="form.counter_access_pin_enabled" :disabled="!canEdit" />
               <span>{{ $t('hotelSettings.counterPinEnabled', 'Require counter/selling point PIN after login') }}</span>
             </label>
-            <small class="muted">{{ $t('hotelSettings.counterPinEnabledHint', 'When off, staff can open an assigned counter without entering a second PIN.') }}</small>
+            <small class="muted">{{ $t('hotelSettings.counterPinEnabledHint', 'Off by default. A hotel manager, admin, or owner can turn this on in Hotel Settings. When on, staff must enter the selling-point PIN after sign-in.') }}</small>
+          </div>
+
+          <div class="form-group form-wide">
+            <label class="method-check compact">
+              <input type="checkbox" v-model="form.pos_login_outlet_modal_enabled" :disabled="!canEdit" />
+              <span>{{ $t('hotelSettings.posOutletModalEnabled', 'Show outlet selection modal at login') }}</span>
+            </label>
+            <small class="muted">{{ $t('hotelSettings.posOutletModalEnabledHint', 'On by default. A hotel manager, admin, or owner can change this in Hotel Settings. When off, the system uses the last-used outlet (or the first available outlet).') }}</small>
+          </div>
+
+          <div class="form-group form-wide">
+            <label class="method-check compact">
+              <input type="checkbox" v-model="form.pos_login_selling_point_modal_enabled" :disabled="!canEdit" />
+              <span>{{ $t('hotelSettings.posSellingPointModalEnabled', 'Show selling-point selection modal at login (bar, restaurant, store, swimming pool)') }}</span>
+            </label>
+            <small class="muted">{{ $t('hotelSettings.posSellingPointModalEnabledHint', 'Off by default. A hotel manager, admin, or owner can turn this on in Hotel Settings. When off, the system auto-selects the first matching selling point for the chosen outlet; staff can change it later.') }}</small>
           </div>
         </div>
       </div>
@@ -422,6 +438,9 @@ const blankForm = () => ({
   tin: '',
   vrn: '',
   timezone: 'Africa/Dar_es_Salaam',
+  counter_access_pin_enabled: false,
+  pos_login_outlet_modal_enabled: true,
+  pos_login_selling_point_modal_enabled: false,
   payment_methods: DEFAULT_METHODS.map((m) => ({ _id: uid('m'), enabled: true, ...m })),
   payment_accounts_list: [],
 })
@@ -463,6 +482,9 @@ function hydrate(hotel) {
   form.tin = merged.tin || ''
   form.vrn = merged.vrn || ''
   form.timezone = merged.timezone || 'Africa/Dar_es_Salaam'
+  form.counter_access_pin_enabled = !!merged.counter_access_pin_enabled
+  form.pos_login_outlet_modal_enabled = merged.pos_login_outlet_modal_enabled !== false
+  form.pos_login_selling_point_modal_enabled = !!merged.pos_login_selling_point_modal_enabled
   form.payment_methods = normalizeMethods(merged.payment_method_definitions || merged.payment_methods)
   form.payment_accounts_list = normalizeAccountsList(merged.payment_accounts_list || merged.payment_accounts)
   logoUrl.value = merged.logo_url || ''
@@ -584,6 +606,9 @@ async function save() {
       payload.append('tin', form.tin)
       payload.append('vrn', form.vrn)
       payload.append('timezone', form.timezone)
+      payload.append('counter_access_pin_enabled', form.counter_access_pin_enabled ? '1' : '0')
+      payload.append('pos_login_outlet_modal_enabled', form.pos_login_outlet_modal_enabled ? '1' : '0')
+      payload.append('pos_login_selling_point_modal_enabled', form.pos_login_selling_point_modal_enabled ? '1' : '0')
     }
     if (paymentMethodsEnabled.value) {
       payload.append('payment_methods', JSON.stringify(serializeMethods()))

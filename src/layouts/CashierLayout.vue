@@ -728,13 +728,31 @@ function markOutletUnlocked(outlet) {
 }
 
 function counterPinEnabled() {
-  return authStore.user?.tenant?.counter_access_pin_enabled !== false
+  return authStore.user?.tenant?.counter_access_pin_enabled === true
+}
+
+function outletModalEnabled() {
+  return authStore.user?.tenant?.pos_login_outlet_modal_enabled !== false
+}
+
+function sellingPointModalEnabled() {
+  return authStore.user?.tenant?.pos_login_selling_point_modal_enabled === true
 }
 
 /** Loads outlets and opens the gate only when the restored counter is still locked. */
 async function loadOutlets() {
   await loadOutletList({ sellingOnly: true })
   resetGate()
+  if (!outletModalEnabled()) {
+    const target = selectedOutlet.value || outlets.value[0] || null
+    if (target) {
+      beginUnlock(target)
+      if (gateStep.value === 'unlock') gateOpen.value = true
+      return
+    }
+    gateOpen.value = false
+    return
+  }
   if (!counterPinEnabled()) {
     if (selectedOutlet.value) {
       applyOutlet(selectedOutlet.value)
@@ -753,6 +771,8 @@ async function loadOutlets() {
       return
     }
     beginUnlock(selectedOutlet.value)
+    gateOpen.value = true
+    return
   }
   gateOpen.value = true
 }
@@ -789,6 +809,13 @@ function applyOutlet(outlet) {
 
 function chooseType(group) {
   gateType.value = group.type
+  if (!sellingPointModalEnabled()) {
+    const first = group?.outlets?.[0]
+    if (first) {
+      beginUnlock(first)
+      return
+    }
+  }
   // Always show the exact counter, even when the type currently has one, so
   // the cashier sees which bar/restaurant they are unlocking.
   gateStep.value = 'point'
