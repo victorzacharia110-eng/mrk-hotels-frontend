@@ -16,7 +16,7 @@
         <template v-for="item in visibleNavItems" :key="item.to">
           <div v-if="item.children" class="sm-nav-group">
             <button class="sm-nav-link sm-group" :class="{ active: groupActive(item), open: isOpen(item.labelKey) }"
-              @click="toggleGroup(item.labelKey)">
+              @click="onGroupClick(item.labelKey)">
               <i :class="item.icon" aria-hidden="true"></i>
               <span v-show="!sidebarCollapsed || mobileOpen">{{ $t(item.labelKey) }}</span>
               <i v-show="!sidebarCollapsed || mobileOpen" class="fas fa-chevron-down sm-chevron" aria-hidden="true"></i>
@@ -425,8 +425,16 @@ const showNotifDropdown = ref(false)
 const profileOpen = ref(false)
 
 function toggleSidebar() {
-  if (window.matchMedia('(max-width: 900px)').matches) mobileOpen.value = !mobileOpen.value
-  else sidebarCollapsed.value = !sidebarCollapsed.value
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    mobileOpen.value = !mobileOpen.value
+    return
+  }
+  const willExpand = sidebarCollapsed.value
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  if (willExpand) {
+    const active = navItems.find((item) => item.children && item.children.some((child) => isActive(child.to)))
+    if (active) openGroup.value = active.labelKey
+  }
 }
 
 watch(() => route.fullPath, () => {
@@ -475,6 +483,15 @@ function isOpen(labelKey) {
 
 function toggleGroup(labelKey) {
   openGroup.value = openGroup.value === labelKey ? '' : labelKey
+}
+
+function onGroupClick(labelKey) {
+  if (sidebarCollapsed.value && !mobileOpen.value) {
+    sidebarCollapsed.value = false
+    openGroup.value = labelKey
+    return
+  }
+  toggleGroup(labelKey)
 }
 
 function groupActive(item) {
@@ -813,7 +830,10 @@ html[data-theme='dark'] .sm-profile-link:hover { background: #334155; color: #7c
 html[data-theme='dark'] .sm-profile-lang { border-top-color: #334155; }
 html[data-theme='dark'] .sm-profile-lang .lang-option { background: #0f172a; border-color: #334155; color: #cbd5e1; }
 html[data-theme='dark'] .sm-profile-lang .lang-option.active { border-color: #7cc0ff; color: #7cc0ff; background: #1e3a5f; }
-.sm-content { flex: 1; padding: 24px; overflow-y: auto; min-height: 0; }
+.sm-content { flex: 1; padding: 28px 28px 32px; overflow-y: auto; min-height: 0; }
+@media (min-width: 1400px) {
+  .sm-content { padding: 32px 40px 40px; }
+}
 .sm-backdrop { display: none; }
 @media (max-width: 900px) {
   .sm-sidebar {

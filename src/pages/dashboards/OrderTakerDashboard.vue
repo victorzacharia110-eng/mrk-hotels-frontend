@@ -454,6 +454,18 @@
           <i class="fas fa-ban" aria-hidden="true"></i> {{ $t('orderTaker.void') }}
           <span v-if="selectedVoidable.length">({{ selectedVoidable.length }})</span>
         </button>
+        <button type="button" class="open-btn ghost" :disabled="!selectedBillActionOrder"
+          :aria-label="$t('orderTaker.split')" @click="openSplit(selectedBillActionOrder)">
+          <i class="fas fa-scissors" aria-hidden="true"></i> {{ $t('orderTaker.split') }}
+        </button>
+        <button type="button" class="open-btn ghost" :disabled="!selectedBillActionOrder"
+          :aria-label="$t('orderTaker.transfer')" @click="openTransfer(selectedBillActionOrder)">
+          <i class="fas fa-right-left" aria-hidden="true"></i> {{ $t('orderTaker.transfer') }}
+        </button>
+        <button type="button" class="open-btn ghost" :disabled="!selectedBillActionOrder"
+          :aria-label="$t('orderTaker.mergeBill')" @click="openMerge(selectedBillActionOrder)">
+          <i class="fas fa-code-merge" aria-hidden="true"></i> {{ $t('orderTaker.mergeBill') }}
+        </button>
       </div>
       <div class="open-tools">
         <div class="ot-search">
@@ -726,9 +738,18 @@
             <p class="accomp-hint">{{ curCode() }} {{ money(payOrder.total_amount) }}</p>
             <div class="accomp-grid">
               <button v-for="method in paymentMethodOptions" :key="method.value" type="button" class="accomp-option"
-                :disabled="paying" @click="pay(method.value)">
+                :disabled="paying" @click="choosePayMethod(method.value)">
                 {{ method.label }}
               </button>
+            </div>
+            <div v-if="payMethod && payNeedsProvider" class="pay-provider-picker">
+              <p class="accomp-hint">{{ $t('paymentFields.provider') || 'Provider' }}</p>
+              <div class="accomp-grid">
+                <button v-for="provider in payProviderOptions" :key="provider" type="button" class="accomp-option"
+                  :disabled="paying" @click="confirmPayWithProvider(provider)">
+                  {{ providerLabel(provider) }}
+                </button>
+              </div>
             </div>
             <template v-if="creditorAccounts.length || noChargeAccounts.length">
               <p v-if="creditorAccounts.length" class="accomp-hint">{{ $t('cashier.summary.settleModeCreditor') }}</p>
@@ -1005,7 +1026,7 @@ import { orderApi, menuItemApi, tableApi, reportApi, creditAccountApi } from '@/
 import CalendarInput from '@/components/CalendarInput.vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import PaginationBar from '@/components/store/PaginationBar.vue'
-import { normalizeCreditAccounts, PAYMENT_METHODS, effectivePaymentMethods } from '@/utils/payments'
+import { normalizeCreditAccounts, PAYMENT_METHODS, effectivePaymentMethods, providerLabel as paymentProviderLabel, providersFor, requiresProvider } from '@/utils/payments'
 import { restorePrinter } from '@/utils/printer'
 import { usePrintSettingsStore } from '@/stores/printSettings'
 import { useNotificationSettingsStore } from '@/stores/notificationSettings'
@@ -1238,6 +1259,14 @@ const selectedPayable = computed(() =>
   ),
 )
 
+const selectedBillActionOrder = computed(() => {
+  if (selectedOrders.value.length !== 1) return null
+  const order = selectedOrders.value[0]
+  if (['completed', 'cancelled', 'merged'].includes(order.status)) return null
+  if ((order.items || []).length < 2) return null
+  return order
+})
+
 // Floor staff (waiters/bartenders) only see and work their own tickets; the
 // Open Orders board is scoped to them so they never touch another waiter's.
 const isFloorStaff = computed(() => ['waiter', 'bartender'].includes(role.value))
@@ -1274,6 +1303,12 @@ const paymentMethodOptions = computed(() =>
     label: method.label || translatedMethodLabel(method.value),
   })),
 )
+
+const payMethod = ref('')
+const payProvider = ref('')
+const payAccounts = computed(() => authStore.user?.tenant?.payment_accounts || {})
+const payProviderOptions = computed(() => providersFor(payMethod.value, payAccounts.value))
+const payNeedsProvider = computed(() => requiresProvider(payMethod.value))
 
 /** Switches to the open-orders tab and refreshes it. */
 function switchToOpen() {
@@ -1759,6 +1794,8 @@ const paying = ref(false)
 /** Opens the payment popup for an unpaid order. */
 function openPay(order) {
   payOrder.value = order
+  payMethod.value = ''
+  payProvider.value = ''
   if (!creditAccounts.value.length) loadCreditAccounts()
 }
 
@@ -1780,13 +1817,33 @@ function settleNextQueued() {
   else settleNextQueued()
 }
 
+function providerLabel(provider) {
+  return paymentProviderLabel(provider)
+}
+
+function choosePayMethod(method) {
+  payMethod.value = method
+  payProvider.value = ''
+  if (!requiresProvider(method)) {
+    void pay(method)
+  }
+}
+
+function confirmPayWithProvider(provider) {
+  if (!payMethod.value) return
+  payProvider.value = provider
+  void pay(payMethod.value, provider)
+}
+
 /** Records the payment with the tapped method and closes the popup. */
-async function pay(method) {
+async function pay(method, provider = null) {
   if (!payOrder.value || paying.value) return
   paying.value = true
   openError.value = ''
   try {
-    const res = await orderApi.pay(payOrder.value.order_id, { method })
+    const payload = { method }
+    if (provider) payload.provider = provider
+    const res = await orderApi.pay(payOrder.value.order_id, payload)
     const payment = res.data?.payment || {}
     const order = { ...payOrder.value, _payment: payment }
     if (!order.items?.length) {
@@ -1816,6 +1873,8 @@ async function pay(method) {
     sentToast.value = t('orders.paymentCollected')
     setTimeout(() => (sentToast.value = ''), 3000)
     payOrder.value = null
+    payMethod.value = ''
+    payProvider.value = ''
     await loadOpenOrders()
     settleNextQueued()
   } catch (err) {

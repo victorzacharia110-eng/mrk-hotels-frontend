@@ -310,21 +310,23 @@
 
         <p v-if="payError" class="alert alert-error">{{ payError }}</p>
 
-        <p v-if="payingOrders.length === 1" class="pay-order-line">
-          <strong>{{ payingOrder.order_number }}</strong>
-          <span> — {{ payingOrder.table_number || payingOrder.room_number || '—' }}</span>
-        </p>
-        <template v-else-if="payingOrders.length > 1">
-          <p class="pay-order-line">
-            {{ $t('cashier.summary.settleSelectedSummary', { count: payingOrders.length }) }}
+        <div class="pay-summary-card">
+          <p v-if="payingOrders.length === 1" class="pay-order-line">
+            <strong>{{ payingOrder.order_number }}</strong>
+            <span> — {{ payingOrder.table_number || payingOrder.room_number || '—' }}</span>
           </p>
-          <p class="void-order-list">
-            <span v-for="order in payingOrders" :key="order.order_id" class="void-order-chip">{{ order.order_number
-              }}</span>
-          </p>
-        </template>
-        <p class="pay-amount-label">{{ $t('cashier.summary.settleAmount') }}</p>
-        <p class="pay-amount">{{ money(payTotal) }}</p>
+          <template v-else-if="payingOrders.length > 1">
+            <p class="pay-order-line">
+              {{ $t('cashier.summary.settleSelectedSummary', { count: payingOrders.length }) }}
+            </p>
+            <p class="void-order-list">
+              <span v-for="order in payingOrders" :key="order.order_id" class="void-order-chip">{{ order.order_number
+                }}</span>
+            </p>
+          </template>
+          <p class="pay-amount-label">{{ $t('cashier.summary.settleAmount') }}</p>
+          <p class="pay-amount">{{ money(payTotal) }}</p>
+        </div>
 
         <form @submit.prevent="confirmPay">
           <!-- Collect cash/mobile/bank, or post the ticket to an in-house room. -->
@@ -1851,23 +1853,37 @@ onUnmounted(() => {
   padding: 4px;
 }
 
+.pay-summary-card {
+  margin: 12px 0 16px;
+  padding: 16px 18px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
 .pay-order-line {
-  margin: 8px 0 4px;
-  color: #424242;
+  margin: 0 0 10px;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-word;
 }
 
 .pay-amount-label {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 12px;
-  color: #757575;
+  color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.4px;
+  font-weight: 700;
 }
 
 .pay-amount {
-  margin: 0 0 12px;
+  margin: 6px 0 0;
   font-size: 32px;
   font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
 }
 
 .pay-modal-foot {

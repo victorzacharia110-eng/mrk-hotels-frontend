@@ -13,6 +13,7 @@ export const METHOD_BANK = 'bank'
 export const METHOD_SELCOM = 'selcom'
 export const METHOD_CARD = 'card'
 export const METHOD_CLICKPESA = 'clickpesa'
+export const METHOD_CRYPTO_WALLET = 'crypto_wallet'
 
 /** Methods a receptionist can pick, in the order they appear in the form. */
 export const PAYMENT_METHODS = [
@@ -21,6 +22,7 @@ export const PAYMENT_METHODS = [
   METHOD_BANK,
   METHOD_SELCOM,
   METHOD_CARD,
+  METHOD_CRYPTO_WALLET,
 ]
 
 /** Mobile money wallets the hotel accepts. */
@@ -29,8 +31,11 @@ export const MOBILE_MONEY_PROVIDERS = ['airtel_money', 'mixx_by_yas', 'halopesa'
 /** Banks the hotel holds accounts with. */
 export const BANK_PROVIDERS = ['crdb', 'nmb', 'nbc', 'other']
 
+/** Crypto wallet providers. */
+export const CRYPTO_WALLET_PROVIDERS = ['binance', 'coinbase', 'okx', 'bybit', 'other_crypto']
+
 /** All providers a hotel can receive money into, for which an account exists. */
-export const ALL_PROVIDERS = [...MOBILE_MONEY_PROVIDERS, ...BANK_PROVIDERS]
+export const ALL_PROVIDERS = [...MOBILE_MONEY_PROVIDERS, ...BANK_PROVIDERS, ...CRYPTO_WALLET_PROVIDERS]
 
 /**
  * Normalises a single per-provider payment account into the extended shape.
@@ -135,6 +140,7 @@ export function providersFor(method, accounts) {
   if (registered.length) return registered
   if (method === METHOD_MOBILE_MONEY) return MOBILE_MONEY_PROVIDERS
   if (method === METHOD_BANK) return BANK_PROVIDERS
+  if (method === METHOD_CRYPTO_WALLET) return CRYPTO_WALLET_PROVIDERS
   return []
 }
 
@@ -145,7 +151,9 @@ export function registeredProviders(accounts, method = null) {
       ? MOBILE_MONEY_PROVIDERS
       : method === METHOD_BANK
         ? BANK_PROVIDERS
-        : []
+        : method === METHOD_CRYPTO_WALLET
+          ? CRYPTO_WALLET_PROVIDERS
+          : []
   const providers = []
 
   for (const [provider, value] of Object.entries(accounts)) {
@@ -182,6 +190,11 @@ export function providerLabel(provider) {
       nmb: 'NMB Bank',
       nbc: 'NBC Bank',
       other: 'Other Bank',
+      binance: 'Binance',
+      coinbase: 'Coinbase',
+      okx: 'OKX',
+      bybit: 'Bybit',
+      other_crypto: 'Other Crypto Wallet',
     }[provider] || String(provider || '')
       .replace(/_/g, ' ')
       .replace(/\b\w/g, (letter) => letter.toUpperCase())
@@ -219,7 +232,7 @@ export function methodLabel(method) {
 
 /** True when the method needs a provider chosen before it can be saved. */
 export function requiresProvider(method) {
-  return method === METHOD_MOBILE_MONEY || method === METHOD_BANK
+  return method === METHOD_MOBILE_MONEY || method === METHOD_BANK || method === METHOD_CRYPTO_WALLET
 }
 
 /**

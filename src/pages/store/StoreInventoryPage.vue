@@ -27,6 +27,10 @@
         <option value="low">{{ $t('storeManager.dashboard.lowStock') }}</option>
       </select>
       <span class="spacer"></span>
+      <router-link class="sm-btn ghost" :to="{ name: 'store-low-stock' }"><i class="fas fa-triangle-exclamation"></i> {{ $t('storeManager.nav.lowStock') }}</router-link>
+      <router-link class="sm-btn ghost" :to="{ name: 'store-stock-adjust' }"><i class="fas fa-sliders"></i> {{ $t('storeManager.nav.stockAdjust') }}</router-link>
+      <router-link class="sm-btn ghost" :to="{ name: 'store-stock-counts' }"><i class="fas fa-clipboard-check"></i> {{ $t('storeManager.nav.stockCounts') }}</router-link>
+      <router-link class="sm-btn ghost" :to="{ name: 'store-transfers' }"><i class="fas fa-right-left"></i> {{ $t('storeManager.nav.transfers') }}</router-link>
       <button v-if="bulk.selectedCount > 0 && auth.can(80)" class="sm-btn danger" @click="showBulkDelete = true"><i class="fas fa-trash"></i> {{ $t('common.deleteSelected') }} ({{ bulk.selectedCount }})</button>
       <button class="sm-btn" @click="openCreate"><i class="fas fa-plus"></i> {{ $t('storeManager.dashboard.newItem') }}</button>
     </div>

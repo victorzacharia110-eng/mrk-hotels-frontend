@@ -57,9 +57,11 @@ import { useI18n } from 'vue-i18n'
 import {
   PAYMENT_METHODS,
   METHOD_BANK,
+  METHOD_CRYPTO_WALLET,
   accountLabel,
   effectivePaymentMethods,
   isAutoPaid,
+  providerLabel as paymentProviderLabel,
   providersFor,
   requiresConfirmation,
 } from '@/utils/payments'
@@ -112,13 +114,15 @@ const methodOptions = computed(() => {
 const providerOptions = computed(() =>
   providers.value.map((provider) => ({
     value: provider,
-    label: accountLabel(provider, accounts.value) || t(`paymentFields.providers.${provider}`),
+    label: accountLabel(provider, accounts.value) || (te(`paymentFields.providers.${provider}`) ? t(`paymentFields.providers.${provider}`) : paymentProviderLabel(provider)),
   })),
 )
 
-const providerLabel = computed(() =>
-  props.method === METHOD_BANK ? t('paymentFields.bank') : t('paymentFields.wallet'),
-)
+const providerLabel = computed(() => {
+  if (props.method === METHOD_BANK) return t('paymentFields.bank')
+  if (props.method === METHOD_CRYPTO_WALLET) return te('paymentFields.cryptoWallet') ? t('paymentFields.cryptoWallet') : 'Crypto Wallet'
+  return t('paymentFields.wallet')
+})
 
 /**
  * Explains the consequence of the chosen method: Selcom is settled instantly,

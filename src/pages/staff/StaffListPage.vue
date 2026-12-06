@@ -504,7 +504,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
-import { userApi, outletApi } from '@/api'
+import { userApi, outletApi, departmentApi } from '@/api'
 import PhoneInput from '@/components/PhoneInput.vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import TableExportButton from '@/components/TableExportButton.vue'
@@ -533,7 +533,7 @@ const ROLES = [
 ]
 
 // Department and position vocabularies used by the form dropdowns.
-const DEPARTMENTS = ['administration', 'cooking', 'laundry', 'restaurant', 'bar']
+const FALLBACK_DEPARTMENTS = ['administration', 'cooking', 'laundry', 'restaurant', 'bar']
 const POSITIONS = [
   'manager',
   'supervisor',
@@ -550,13 +550,24 @@ const POSITIONS = [
   'general_staff',
 ]
 
-// Translated option lists for the department, position, status and flag dropdowns.
-const departmentOptions = computed(() =>
-  DEPARTMENTS.map((department) => ({
-    value: department,
-    label: t(`common.departments.${department}`),
-  })),
-)
+const departments = ref([])
+const departmentOptions = computed(() => {
+  const options = []
+  const seen = new Set()
+  for (const department of departments.value) {
+    const raw = typeof department === 'string' ? department : (department?.name || department?.code || department?.slug || '')
+    const value = String(raw || '').trim().toLowerCase().replace(/\s+/g, '_')
+    if (!value || seen.has(value)) continue
+    seen.add(value)
+    options.push({ value, label: typeof department === 'string' ? t(`common.departments.${department}`, department.replace(/_/g, ' ')) : (department?.name || value.replace(/_/g, ' ')) })
+  }
+  for (const department of FALLBACK_DEPARTMENTS) {
+    if (seen.has(department)) continue
+    seen.add(department)
+    options.push({ value: department, label: t(`common.departments.${department}`, department.replace(/_/g, ' ')) })
+  }
+  return options
+})
 
 // The venues a staff member can be assigned to. Loaded once with the page:
 // a person cannot be sent to an outlet that does not exist, and the list is
@@ -750,6 +761,16 @@ function canEdit(user) {
   if (authStore.isSuperadmin) return true
   if (authStore.isHotelAdmin) return user.user_role === 'manager'
   return !['superadmin', 'hotel_admin', 'manager'].includes(user.user_role)
+}
+
+async function loadDepartments() {
+  try {
+    const res = await departmentApi.index()
+    const payload = res.data?.data ?? res.data?.departments ?? res.data
+    departments.value = Array.isArray(payload) ? payload : []
+  } catch {
+    departments.value = []
+  }
 }
 
 /** Fetches the current page of staff, honouring the active filters. */
@@ -1129,7 +1150,9 @@ function flattenError(err) {
     : err.response?.data?.message || t('common.actionFailed')
 }
 
-onMounted(load)
+onMounted(async () => {
+  await Promise.all([load(), loadDepartments()])
+})
 </script>
 
 <style scoped>
