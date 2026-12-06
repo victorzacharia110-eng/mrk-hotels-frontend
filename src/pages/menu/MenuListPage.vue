@@ -846,8 +846,8 @@ watch(() => form.inventory_item_id, syncCostFromInventory)
 
 // Static dropdown options for department and availability filters.
 const departmentOptions = [
-  { value: 'restaurant', label: t('common.departments.restaurant') },
-  { value: 'bar', label: t('common.departments.bar') },
+  { value: 'restaurant', label: t('common.departments.restaurant', 'Restaurant') },
+  { value: 'bar', label: t('common.departments.bar', 'Bar') },
 ]
 
 const availabilityOptions = [

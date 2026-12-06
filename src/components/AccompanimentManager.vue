@@ -113,8 +113,8 @@ const emit = defineEmits(['close', 'changed'])
 const { t } = useI18n()
 
 const departments = [
-  { value: 'restaurant', label: t('common.departments.restaurant') },
-  { value: 'bar', label: t('common.departments.bar') },
+  { value: 'restaurant', label: t('common.departments.restaurant', 'Restaurant') },
+  { value: 'bar', label: t('common.departments.bar', 'Bar') },
 ]
 
 const dept = ref(normalizeDepartment(props.department))

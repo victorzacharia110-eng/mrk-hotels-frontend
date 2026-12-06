@@ -701,8 +701,8 @@ const form = reactive({
 
 // Static dropdown options for filters and the create form.
 const departmentOptions = [
-  { value: 'restaurant', label: t('common.departments.restaurant') },
-  { value: 'bar', label: t('common.departments.bar') },
+  { value: 'restaurant', label: t('common.departments.restaurant', 'Restaurant') },
+  { value: 'bar', label: t('common.departments.bar', 'Bar') },
 ]
 
 const statusOptions = [

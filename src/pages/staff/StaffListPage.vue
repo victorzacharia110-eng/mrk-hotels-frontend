@@ -139,7 +139,9 @@
                 roleLabel(u.user_role)
               }}</span>
             </td>
-            <td class="capitalize">{{ $t(`common.departments.${u.department}`) }}</td>
+            <td class="capitalize">
+              {{ u.department ? $t(`common.departments.${u.department}`, u.department.replace(/_/g, ' ')) : '-' }}
+            </td>
             <td class="capitalize">{{ u.position || '-' }}</td>
             <td>{{ formatDate(u.last_login) }}</td>
             <td>
