@@ -11,15 +11,15 @@
         <div v-for="n in 3" :key="'kpi-' + n" class="sk sk-kpi" style="height: 62px"></div>
       </template>
       <template v-else>
-        <router-link :to="{ name: 'store-items' }" class="kpi-card kpi-link">
+        <router-link :to="{ name: routeNames.items }" class="kpi-card kpi-link">
           <span class="kpi-icon blue"><i class="fas fa-boxes-stacked"></i></span>
           <div><strong>{{ stats.totalItems }}</strong><small>{{ $t('storeManager.dashboard.totalItems') }}</small></div>
         </router-link>
-        <router-link :to="{ name: 'store-low-stock' }" class="kpi-card kpi-link">
+        <router-link :to="{ name: routeNames.lowStock }" class="kpi-card kpi-link">
           <span class="kpi-icon red"><i class="fas fa-triangle-exclamation"></i></span>
           <div><strong>{{ stats.lowStock }}</strong><small>{{ $t('storeManager.dashboard.lowStock') }}</small></div>
         </router-link>
-        <router-link :to="{ name: 'store-requisitions', query: { status: 'pending' } }" class="kpi-card kpi-link">
+        <router-link :to="{ name: routeNames.requisitions, query: { status: 'pending' } }" class="kpi-card kpi-link">
           <span class="kpi-icon amber"><i class="fas fa-file-signature"></i></span>
           <div><strong>{{ stats.pendingRequisitions }}</strong><small>{{ $t('storeManager.dashboard.pendingRequisitions') }}</small></div>
         </router-link>
@@ -28,10 +28,10 @@
 
     <!-- Quick actions -->
     <section class="quick-actions">
-      <router-link :to="{ name: 'store-items', query: { create: '1' } }" class="qa-btn"><i class="fas fa-plus"></i> {{ $t('storeManager.dashboard.newItem') }}</router-link>
-      <router-link :to="{ name: 'store-purchase-orders', query: { create: '1' } }" class="qa-btn"><i class="fas fa-file-invoice"></i> {{ $t('storeManager.dashboard.newPurchaseOrder') }}</router-link>
-      <router-link :to="{ name: 'store-goods-received', query: { create: '1' } }" class="qa-btn"><i class="fas fa-clipboard-check"></i> {{ $t('storeManager.dashboard.recordGrn') }}</router-link>
-      <router-link :to="{ name: 'store-suppliers', query: { create: '1' } }" class="qa-btn"><i class="fas fa-truck"></i> {{ $t('storeManager.dashboard.newSupplier') }}</router-link>
+      <router-link :to="{ name: routeNames.items, query: { create: '1' } }" class="qa-btn"><i class="fas fa-plus"></i> {{ $t('storeManager.dashboard.newItem') }}</router-link>
+      <router-link :to="{ name: routeNames.purchaseOrders, query: { create: '1' } }" class="qa-btn"><i class="fas fa-file-invoice"></i> {{ $t('storeManager.dashboard.newPurchaseOrder') }}</router-link>
+      <router-link :to="{ name: routeNames.goodsReceived, query: { create: '1' } }" class="qa-btn"><i class="fas fa-clipboard-check"></i> {{ $t('storeManager.dashboard.recordGrn') }}</router-link>
+      <router-link :to="{ name: routeNames.suppliers, query: { create: '1' } }" class="qa-btn"><i class="fas fa-truck"></i> {{ $t('storeManager.dashboard.newSupplier') }}</router-link>
     </section>
 
     <div class="panel-grid">
@@ -39,7 +39,7 @@
       <section class="panel">
         <header class="panel-head">
           <h2><i class="fas fa-triangle-exclamation"></i> {{ $t('storeManager.dashboard.lowStockAlerts') }}</h2>
-          <router-link :to="{ name: 'store-inventory', query: { filter: 'low' } }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
+          <router-link :to="{ name: routeNames.items, query: { filter: 'low' } }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
         </header>
         <div class="table-scroll">
         <SkeletonLoader v-if="loading" variant="table" :count="4" :cols="4" />
@@ -63,7 +63,7 @@
       <section class="panel">
         <header class="panel-head">
           <h2><i class="fas fa-file-signature"></i> {{ $t('storeManager.dashboard.pendingRequisitions') }}</h2>
-          <router-link :to="{ name: 'store-requisitions', query: { status: 'pending' } }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
+          <router-link :to="{ name: routeNames.requisitions, query: { status: 'pending' } }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
         </header>
         <div class="table-scroll">
         <SkeletonLoader v-if="loading" variant="table" :count="4" :cols="4" />
@@ -87,7 +87,7 @@
     <section class="panel">
       <header class="panel-head">
         <h2><i class="fas fa-clipboard-check"></i> {{ $t('storeManager.dashboard.recentReceipts') }}</h2>
-        <router-link :to="{ name: 'store-goods-received' }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
+        <router-link :to="{ name: routeNames.goodsReceived }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
       </header>
       <div class="table-scroll">
         <SkeletonLoader v-if="loading" variant="table" :count="4" :cols="5" />
@@ -110,11 +110,32 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { inventoryApi, purchaseRequisitionApi, goodsReceivedNoteApi } from '@/api'
 import { shelfId, shelfName, outletId } from '@/composables/useOutletContext'
 import { useStockRealtime } from '@/composables/useStockRealtime'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import '@/pages/store/store-shared.css'
+
+const route = useRoute()
+const inAppLayout = computed(() => route.path.startsWith('/app'))
+const routeNames = computed(() => inAppLayout.value
+  ? {
+      items: 'hotel-inventory',
+      lowStock: 'hotel-store-low-stock',
+      requisitions: 'hotel-requisitions',
+      purchaseOrders: 'hotel-purchase-orders',
+      goodsReceived: 'hotel-goods-received',
+      suppliers: 'hotel-suppliers',
+    }
+  : {
+      items: 'store-items',
+      lowStock: 'store-low-stock',
+      requisitions: 'store-requisitions',
+      purchaseOrders: 'store-purchase-orders',
+      goodsReceived: 'store-goods-received',
+      suppliers: 'store-suppliers',
+    })
 
 const loading = ref(true)
 const items = ref([])

@@ -441,6 +441,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { inventoryApi, inventoryOpsApi, unitsApi } from '@/api'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -455,6 +456,7 @@ import { useTenantCurrency } from '@/utils/currency'
 const { curCode } = useTenantCurrency()
 
 const { t } = useI18n()
+const route = useRoute()
 const authStore = useAuthStore()
 
 // Permission gate: whether the current user can operate on inventory records.
@@ -843,6 +845,8 @@ watch(shelfId, () => {
 })
 
 onMounted(() => {
+  if (route.query.create === '1') openCreate()
+  if (route.query.filter === 'low') filters.low_stock = '1'
   load()
   inventoryOpsApi.departments().then((res) => { departments.value = res.data.departments || res.data.data || [] }).catch(() => { departments.value = [] })
   refreshUnits()

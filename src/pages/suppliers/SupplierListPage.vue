@@ -266,6 +266,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { supplierApi } from '@/api'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -283,6 +284,7 @@ import { useTenantCurrency } from '@/utils/currency'
 const { curCode } = useTenantCurrency()
 
 const { t } = useI18n()
+const route = useRoute()
 const authStore = useAuthStore()
 const canOperate = computed(() => authStore.canOperate)
 
@@ -547,7 +549,10 @@ function flattenError(err) {
     : err.response?.data?.message || t('common.actionFailed')
 }
 
-onMounted(load)
+onMounted(() => {
+  if (route.query.create === '1') openCreate()
+  load()
+})
 </script>
 
 <style scoped>
