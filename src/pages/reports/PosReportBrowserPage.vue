@@ -1473,11 +1473,12 @@ async function run() {
     if (isStockLedger.value) {
       // The browser's stock-ledger entry prints the same Ezee ledger as the
       // classic Reports → Stock Ledger: the detailed per-movement payload.
+      const departmentId = Array.isArray(filterValues.outlet_id) ? filterValues.outlet_id[0] : filterValues.outlet_id
       res = await reportApi.stockLedger({
         from: params.from,
         to: params.to,
         category: INVENTORY_CATEGORIES.has(filterValues.category_id) ? filterValues.category_id : undefined,
-        department_id: isInventoryScope.value ? (filterValues.outlet_id || undefined) : undefined,
+        department_id: isInventoryScope.value ? (departmentId || undefined) : undefined,
         ignore_zero: isInventoryScope.value && filterValues.ignore_zero ? 1 : 0,
       })
       stockLedger.value = res.data
