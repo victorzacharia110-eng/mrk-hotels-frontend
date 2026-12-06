@@ -5189,7 +5189,8 @@
       "voidReason": "Reason",
       "voidReasonPlaceholder": "Why is this expense being voided?",
       "voidAction": "Void",
-      "voidSuccess": "{count} expense(s) voided."
+      "voidSuccess": "{count} expense(s) voided.",
+      "title": "Expenses"
     },
     "register": {
       "status": "Register status",
@@ -5217,7 +5218,8 @@
       "addFloat": "Add float",
       "floatAmount": "Float amount",
       "optional": "optional",
-      "autoReference": "Auto-generated if left blank"
+      "autoReference": "Auto-generated if left blank",
+      "title": "Cash Register"
     },
     "discounts": {
       "add": "Add discount",
@@ -5292,7 +5294,9 @@
       "nothingToSave": "No changes to save",
       "currentDayOnly": "Counts can only be started on the current business day.",
       "saved": "Saved",
-      "submitted": "Submitted"
+      "submitted": "Submitted",
+      "sheetDescription": "Sheet description",
+      "descriptionPlaceholder": "e.g. End of day count"
     },
     "lowStock": {
       "outOfStock": "Out of stock",

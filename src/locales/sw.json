@@ -5189,7 +5189,8 @@
       "voidReason": "Sababu",
       "voidReasonPlaceholder": "Kwa nini matumizi haya yanabatilishwa?",
       "voidAction": "Batilisha",
-      "voidSuccess": "Matumizi {count} yamebatilishwa."
+      "voidSuccess": "Matumizi {count} yamebatilishwa.",
+      "title": "Matumizi"
     },
     "register": {
       "status": "Hali ya kasha",
@@ -5217,7 +5218,8 @@
       "addFloat": "Ongeza fedha",
       "floatAmount": "Kiasi cha fedha",
       "optional": "hiari",
-      "autoReference": "Itatengenezwa ikiwa haitajazwa"
+      "autoReference": "Itatengenezwa ikiwa haitajazwa",
+      "title": "Keshia Rejista"
     },
     "discounts": {
       "add": "Ongeza punguzo",
@@ -5292,7 +5294,9 @@
       "nothingToSave": "Hakuna mabadiliko ya kuhifadhi",
       "currentDayOnly": "Uhesabuji unaweza kuanza tu katika siku ya biashara ya sasa.",
       "saved": "Zilizohifadhiwa",
-      "submitted": "Zilizowasilishwa"
+      "submitted": "Zilizowasilishwa",
+      "sheetDescription": "Maelezo ya karatasi",
+      "descriptionPlaceholder": "mf. Hesabu ya mwisho wa siku"
     },
     "lowStock": {
       "outOfStock": "Zimeisha",
