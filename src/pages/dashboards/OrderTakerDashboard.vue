@@ -454,7 +454,7 @@
           <i class="fas fa-ban" aria-hidden="true"></i> {{ $t('orderTaker.void') }}
           <span v-if="selectedVoidable.length">({{ selectedVoidable.length }})</span>
         </button>
-        <button type="button" class="open-btn ghost" :disabled="!selectedBillActionOrder"
+        <button type="button" class="open-btn ghost" :disabled="!selectedBillCanSplit"
           :aria-label="$t('orderTaker.split')" @click="openSplit(selectedBillActionOrder)">
           <i class="fas fa-scissors" aria-hidden="true"></i> {{ $t('orderTaker.split') }}
         </button>
@@ -574,18 +574,6 @@
               <i class="fas fa-wallet" aria-hidden="true"></i> {{ order.settlement_mode }}
             </span>
           </p>
-          <div v-if="!['completed', 'cancelled'].includes(order.status) && (order.items || []).length > 1"
-            class="open-actions open-bill-actions" @dblclick.stop>
-            <button type="button" class="open-btn ghost" @click="openSplit(order)">
-              <i class="fas fa-scissors" aria-hidden="true"></i> {{ $t('orderTaker.split') }}
-            </button>
-            <button type="button" class="open-btn ghost" @click="openTransfer(order)">
-              <i class="fas fa-right-left" aria-hidden="true"></i> {{ $t('orderTaker.transfer') }}
-            </button>
-            <button type="button" class="open-btn ok" @click="openMerge(order)">
-              <i class="fas fa-merge" aria-hidden="true"></i> {{ $t('orderTaker.mergeBill') }}
-            </button>
-          </div>
         </article>
       </div>
     </div>
@@ -1153,14 +1141,16 @@ function elapsedLabel(order) {
 
 const voidReason = ref('')
 const selectedOrderIds = ref([])
-const selectedOrders = computed(() => openFiltered.value.filter((o) => selectedOrderIds.value.includes(o.order_id)))
+const selectedIdSet = computed(() => new Set(selectedOrderIds.value.map((id) => String(id))))
+const selectedOrders = computed(() => openFiltered.value.filter((o) => selectedIdSet.value.has(String(o.order_id))))
 const printingSelected = ref(false)
 const voidSelectedOpen = ref(false)
 const voidingSelected = ref(false)
 
 /** Double-tapping a card is the touch alternative to ticking its checkbox. */
 function toggleSelectOrder(order) {
-  const index = selectedOrderIds.value.indexOf(order.order_id)
+  const id = String(order.order_id)
+  const index = selectedOrderIds.value.findIndex((v) => String(v) === id)
   if (index >= 0) selectedOrderIds.value.splice(index, 1)
   else selectedOrderIds.value.push(order.order_id)
 }
@@ -1168,7 +1158,7 @@ function toggleSelectOrder(order) {
 /** The ticked orders the void endpoint will accept right now. */
 const selectedVoidable = computed(() =>
   openFiltered.value.filter(
-    (o) => selectedOrderIds.value.includes(o.order_id) && ['pending', 'preparing', 'in_progress', 'processing'].includes(o.status) && o.payment_status === 'unpaid',
+    (o) => selectedIdSet.value.has(String(o.order_id)) && ['pending', 'preparing', 'in_progress', 'processing'].includes(o.status) && o.payment_status === 'unpaid',
   ),
 )
 function openVoidSelected() {
@@ -1263,9 +1253,10 @@ const selectedBillActionOrder = computed(() => {
   if (selectedOrders.value.length !== 1) return null
   const order = selectedOrders.value[0]
   if (['completed', 'cancelled', 'merged'].includes(order.status)) return null
-  if ((order.items || []).length < 2) return null
   return order
 })
+
+const selectedBillCanSplit = computed(() => (selectedBillActionOrder.value?.items || []).length > 1)
 
 // Floor staff (waiters/bartenders) only see and work their own tickets; the
 // Open Orders board is scoped to them so they never touch another waiter's.
@@ -1571,9 +1562,12 @@ async function loadOpenOrders() {
       .filter((order) => (isFloorStaff.value ? isMine(order) : true))
     detectReadyTransitions(filtered)
     openOrders.value = filtered
+    const visible = new Set(filtered.map((o) => String(o.order_id)))
+    selectedOrderIds.value = selectedOrderIds.value.filter((id) => visible.has(String(id)))
   } catch (err) {
     openError.value = err.response?.data?.message || t('orderTaker.loadOrdersError')
     openOrders.value = []
+    selectedOrderIds.value = []
   } finally {
     openLoading.value = false
   }
