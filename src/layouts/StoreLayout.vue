@@ -780,7 +780,7 @@ const departmentModuleKeys = {
   'guest-services': ['guest-services', 'housekeeping', 'laundry', 'fun-games'],
   'inventory-procurement': [
     'inventory-procurement', 'group-stock', 'store-dashboard', 'store-reports',
-    'store-expenses', 'store-cash-register', 'stock-counts', 'stock-adjust',
+    'store-expenses', 'store-cash-register', 'stock-counts', 'stock-adjust', 'store-low-stock',
     'inventory', 'departments', 'categories', 'suppliers', 'requisitions',
     'purchase-requisitions', 'purchase-orders', 'goods-received', 'accounting',
   ],
@@ -1499,7 +1499,7 @@ const visibleModules = computed(() => {
     // the old "Back Office" (store settings) page is removed from this group;
     // SUPPLIER stays. ACCOUNTING is accountant-only.
     const inventoryProcurement = [
-      ...pick(['store-dashboard', 'purchase-orders', 'goods-received', 'store-expenses', 'store-cash-register', 'store-reports', 'requisitions', 'inventory', 'suppliers']),
+      ...pick(['store-dashboard', 'purchase-orders', 'goods-received', 'store-expenses', 'store-cash-register', 'store-reports', 'requisitions', 'inventory', 'store-low-stock', 'stock-counts', 'stock-adjust', 'suppliers']),
     ]
     if (authStore.user?.user_role === 'accountant') {
       inventoryProcurement.push(...pick(['accounting']))

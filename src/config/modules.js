@@ -145,6 +145,7 @@ export const MODULES = [
   { key: 'store-cash-register', to: '/app/store/cash-register', icon: 'fas fa-vault', labelKey: 'nav.cashRegister', roles: ['hotel_admin', 'manager', 'accountant'] },
   { key: 'stock-counts', to: '/app/store/stock-counts', icon: 'fas fa-clipboard-list', labelKey: 'nav.physicalStock', roles: ['hotel_admin', 'manager'] },
   { key: 'stock-adjust', to: '/app/store/stock-adjust', icon: 'fas fa-sliders', labelKey: 'nav.stockAdjust', roles: ['hotel_admin', 'manager'] },
+  { key: 'store-low-stock', to: '/app/store/low-stock', icon: 'fas fa-triangle-exclamation', labelKey: 'storeManager.nav.lowStock', roles: ['hotel_admin', 'manager', 'accountant'] },
   { key: 'store-settings', to: '/app/store/settings', icon: 'fas fa-briefcase', labelKey: 'nav.backOffice', roles: ['hotel_admin', 'manager'] },
 ]
 

@@ -139,6 +139,7 @@ const hotelChildren = [
   { path: 'store/cash-register', name: 'hotel-store-cash-register', component: () => import('@/pages/store/StoreCashRegisterPage.vue'), meta: { module: 'store-cash-register' } },
   { path: 'store/stock-counts', name: 'hotel-store-stock-counts', component: () => import('@/pages/store/StoreStockCountsPage.vue'), meta: { module: 'stock-counts' } },
   { path: 'store/stock-adjust', name: 'hotel-store-stock-adjust', component: () => import('@/pages/store/StoreStockAdjustPage.vue'), meta: { module: 'stock-adjust' } },
+  { path: 'store/low-stock', name: 'hotel-store-low-stock', component: () => import('@/pages/store/StoreLowStockPage.vue'), meta: { module: 'store-low-stock' } },
   { path: 'store/settings', name: 'hotel-store-settings', component: () => import('@/pages/store/StoreSettingsPage.vue'), meta: { module: 'store-settings' } },
   // Current user's own profile.
   { path: 'profile', name: 'hotel-profile', component: () => import('@/pages/profile/ProfilePage.vue'), meta: { module: 'profile' } },
