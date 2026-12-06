@@ -1858,6 +1858,20 @@ function formatNotifTime(iso) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  padding: 28px 32px 36px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+  .store-layout.app-shell #main-content {
+    padding: 16px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .store-layout.app-shell #main-content {
+    padding: 32px 44px 44px;
+  }
 }
 
 /* Shimmer placeholder while a public route swaps in (out-in fade gap). */
