@@ -914,12 +914,13 @@ function saveColumnTemplate(reportKey, keys) {
 function applyColumnTemplate(reportKey, columns) {
   const cols = Array.isArray(columns) ? columns : []
   const allKeys = cols.map((c) => c.key)
+  const defaultKeys = cols.filter((c) => !c.optional).map((c) => c.key)
   const saved = loadColumnTemplate(reportKey)
   if (saved && saved.length) {
     const valid = saved.filter((k) => allKeys.includes(k))
-    visibleColumnKeys.value = valid.length ? valid : allKeys
+    visibleColumnKeys.value = valid.length ? valid : defaultKeys
   } else {
-    visibleColumnKeys.value = allKeys
+    visibleColumnKeys.value = defaultKeys.length ? defaultKeys : allKeys
   }
 }
 
@@ -935,8 +936,10 @@ function toggleTemplateColumn(key) {
 }
 
 function resetColumnTemplate() {
-  const allKeys = (engine.value?.columns || []).map((c) => c.key)
-  visibleColumnKeys.value = allKeys
+  const cols = engine.value?.columns || []
+  const defaultKeys = cols.filter((c) => !c.optional).map((c) => c.key)
+  const allKeys = cols.map((c) => c.key)
+  visibleColumnKeys.value = defaultKeys.length ? defaultKeys : allKeys
   try { localStorage.removeItem(templateStorageKey(activeReport.value)) } catch { /* ignore */ }
 }
 const exporting = ref(false)
