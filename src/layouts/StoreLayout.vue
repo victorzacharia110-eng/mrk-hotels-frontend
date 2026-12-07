@@ -804,7 +804,7 @@ function openDepartmentPages() {
 }
 
 function selectDepartment(department) {
-  const key = (department.key === 'dashboard' && !isManagement.value) ? 'front-desk' : department.key
+  const key = (department.key === 'dashboard' && authStore.user?.user_role === 'receptionist') ? 'front-desk' : department.key
   activeDepartment.value = key
   homeOptionSelected.value = true
   openAcc.value = key
