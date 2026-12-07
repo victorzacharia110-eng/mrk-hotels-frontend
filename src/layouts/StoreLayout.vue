@@ -804,9 +804,10 @@ function openDepartmentPages() {
 }
 
 function selectDepartment(department) {
-  activeDepartment.value = department.key
+  const key = (department.key === 'dashboard' && !isManagement.value) ? 'front-desk' : department.key
+  activeDepartment.value = key
   homeOptionSelected.value = true
-  openAcc.value = department.key
+  openAcc.value = key
   openSubAcc.value = ''
   drawerMode.value = 'pages'
   sideOpen.value = false
@@ -816,6 +817,11 @@ function selectDepartment(department) {
 /** Infers the active department from a route so the hamburger stays scoped. */
 function inferDepartment(path) {
   if (path === '/app/overview') return 'dashboard'
+  if (path === '/app' || path === '/app/') {
+    return (activeDepartment.value === 'dashboard' || activeDepartment.value === 'front-desk')
+      ? activeDepartment.value
+      : 'front-desk'
+  }
   if (path.startsWith('/app/back-office') || path.startsWith('/app/settings')
     || path.startsWith('/app/staff') || path.startsWith('/app/import')
     || path.startsWith('/app/night-audit') || path.startsWith('/app/activity-log-report')
@@ -843,6 +849,7 @@ watch(
     profileOpen.value = false
     if (route.path.startsWith('/app')) activeDepartment.value = inferDepartment(route.path)
   },
+  { immediate: true },
 )
 // Return cue for the Back Office browser: its editors are separate routes, so
 // after clicking Open there was no obvious way back. The chip shows once the
