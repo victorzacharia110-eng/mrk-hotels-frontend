@@ -1959,6 +1959,8 @@ function formatNotifTime(iso) {
 
 .store-layout.app-shell #main-content {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   min-height: 0;
   overflow-y: auto;
   padding: 28px 32px 36px;
@@ -1975,6 +1977,12 @@ function formatNotifTime(iso) {
   .store-layout.app-shell #main-content {
     padding: 32px 44px 44px;
   }
+}
+
+.store-layout.app-shell #main-content > * {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* Shimmer placeholder while a public route swaps in (out-in fade gap). */

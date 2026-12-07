@@ -7901,6 +7901,8 @@ onUnmounted(() => {
   padding: 16px 20px 0;
   width: 100%;
   max-width: none;
+  margin: 0;
+  align-self: stretch;
   height: 100%;
   min-height: 0;
   display: flex;
