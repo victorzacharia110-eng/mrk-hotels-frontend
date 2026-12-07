@@ -36,10 +36,10 @@
       <div class="main-header">
         <div class="container main-header-inner">
           <div v-if="isAppMode" class="app-nav-triggers">
-            <button type="button" class="home-drawer-btn" :aria-label="$t('nav.home')" @click="openDepartments">
+            <button v-if="isManagement" type="button" class="home-drawer-btn" :aria-label="$t('nav.home')" @click="openDepartments">
               <i class="fas fa-home" aria-hidden="true"></i>
             </button>
-            <button v-if="homeOptionSelected" class="hamburger side-hamburger"
+            <button class="hamburger side-hamburger"
               :class="{ active: sideOpen && drawerMode === 'pages' }" @click="openDepartmentPages" :aria-expanded="sideOpen && drawerMode === 'pages'"
               :aria-label="$t('nav.menuToggle')" aria-controls="staff-drawer">
               <span></span><span></span><span></span>
@@ -823,11 +823,12 @@ function openDepartments() {
 }
 
 function openDepartmentPages() {
-  if (!activeDepartment.value) {
+  if (isManagement.value && !activeDepartment.value) {
     drawerMode.value = 'departments'
     sideOpen.value = true
     return
   }
+  if (!isManagement.value) activeDepartment.value = ''
   drawerMode.value = 'pages'
   sideOpen.value = !sideOpen.value
 }
@@ -1675,9 +1676,6 @@ const drawerModules = computed(() => {
   if (!activeDepartment.value) return visibleModules.value
 
   if (!isManagement.value) {
-    const selected = visibleModules.value.find((item) => item.key === activeDepartment.value)
-    if (selected?.children?.length) return [selected]
-    if (selected) return [selected]
     return visibleModules.value
   }
 

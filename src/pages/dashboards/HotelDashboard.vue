@@ -2287,13 +2287,13 @@
       <div v-if="entryMenu" class="sv-row-menu-layer" @click="closeEntryMenu">
         <ul class="sv-row-menu" role="menu" :style="{ top: entryMenu.y + 'px', left: entryMenu.x + 'px' }" @click.stop>
           <li>
-            <button type="button" role="menuitem" @click="closeEntryMenu(); viewEntry(entryMenu.entry)">
+            <button type="button" role="menuitem" @click="viewEntry(entryMenu.entry); closeEntryMenu()">
               <i class="fas fa-eye" aria-hidden="true"></i> {{ $t('folio.view') }}
             </button>
           </li>
           <li v-if="activeBar?.id && entryMenu.entry.entryId">
             <button type="button" role="menuitem" :disabled="entryPrintBusy === entryMenu.entry.entryId || printBusy"
-              @click="closeEntryMenu(); printEntryInvoice(entryMenu.entry)">
+              @click="printEntryInvoice(entryMenu.entry); closeEntryMenu()">
               <i class="fas fa-print" aria-hidden="true"></i> {{ $t('stayview.printEntryInvoice') }}
             </button>
           </li>
@@ -2304,7 +2304,7 @@
           </li>
           <li v-if="entryMenu.entry.editableByPayment && canSeeFrontDesk">
             <button type="button" role="menuitem" :disabled="actionBusy"
-              @click="closeEntryMenu(); openPaymentEdit(entryMenu.entry)">
+              @click="openPaymentEdit(entryMenu.entry)">
               <i class="fas fa-pen" aria-hidden="true"></i> {{ $t('stayview.paymentEdit') }}
             </button>
           </li>
@@ -2958,19 +2958,10 @@ const visibleReservations = computed(() => {
  *  stays disabled after the guest's e-mail arrives via amend-stay). */
 function toPanelBar(r, colorClass = '') {
   const { arrival, departure } = reservationDates(r)
-  // A group is one party at the front desk: net its rooms into a single
-  // outstanding figure. A deposit on the booker's room must clear what the
-  // companion rooms still owe instead of showing each room as a separate debt.
-  const partyRooms = Array.isArray(r.group?.rooms)
-    ? r.group.rooms.filter((room) => !room.released_at && room.status !== 'cancelled' && room.status !== 'no_show')
-    : []
-  const partyBalance = partyRooms.reduce(
-    (sum, room) => sum + Number(room.balance_due ?? room.outstanding_balance ?? 0),
-    0,
-  )
-  const balance = partyRooms.length > 1
-    ? Math.max(0, Number.isFinite(partyBalance) ? partyBalance : 0)
-    : Number(r.balance_due ?? r.balance ?? 0)
+  // Use this reservation's own outstanding balance. Group party totals are
+  // shown at group level elsewhere; mixing party net into a room bar makes
+  // settle/balance-due values disagree with the folio being acted on.
+  const balance = Number(r.balance_due ?? r.outstanding_balance ?? r.balance ?? 0)
   const paymentPending = balance > 0
   if (!colorClass && departure) {
     colorClass =
@@ -3769,10 +3760,11 @@ function folioRowBalance(r) {
       return b
     }
   }
-  // Nothing is ever 0 because of a stale backend header: keep the last real
-  // ledger figure once this folio has been opened.
+  // Prefer the last opened-ledger figure when available (avoids stale header
+  // formulas on split/cut targets), otherwise fall back to backend balance.
   const cached = relatedBalanceCache.value[id]
-  const b = cached ?? Number(r?.balance_due ?? r?.balance)
+  const raw = cached ?? r?.balance_due ?? r?.outstanding_balance ?? r?.balance
+  const b = Number(raw)
   return Number.isFinite(b) ? b : 0
 }
 
@@ -4719,6 +4711,7 @@ const payEditSubmitDisabled = computed(() => actionBusy.value || !(Number(paymen
 function openPaymentEdit(entry) {
   const p = entry?.payment || {}
   moreOpen.value = false
+  closeEntryMenu()
   paymentEditTarget.value = entry
   paymentEditForm.value = {
     amount: Number(p.amount ?? 0),
@@ -5604,9 +5597,16 @@ async function submitAmend() {
       amendErrors.value = { ...amendErrors.value, room_id: t('stayview.selectAtLeastOneRoom') }
       return
     }
+    if (ids.length === 1) {
+      const individualPayload = { ...payload }
+      amendModal.value = false
+      await runStayAction(() => reservationApi.amendIndividualStay(ids[0], individualPayload), ids[0])
+      if (actionError.value) amendModal.value = true
+      return
+    }
     const groupPayload = {
       ...payload,
-      room_ids: [ids[0]],
+      room_ids: ids,
       room_move: true,
       release_unselected: false,
     }
@@ -7484,7 +7484,7 @@ const roomBaseStatusOptions = computed(() => [
   { key: 'occupied', label: t('stayview.occupied') },
   { key: 'vacant', label: t('stayview.vacant') },
   { key: 'due_out', label: t('stayview.dueOut') },
-  { key: 'reserved', label: t('stayview.reserved') },   
+  { key: 'reserved', label: t('stayview.reserved') },
   { key: 'occupied', label: t('stayview.occupied') },
   { key: 'vacant', label: t('stayview.vacant') },
   { key: 'due_out', label: t('stayview.dueOut') },
@@ -7899,7 +7899,8 @@ onUnmounted(() => {
 
 .stayview-page {
   padding: 16px 20px 0;
-  max-width: 100%;
+  width: 100%;
+  max-width: none;
   height: 100%;
   min-height: 0;
   display: flex;

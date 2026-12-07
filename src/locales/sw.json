@@ -4503,6 +4503,7 @@
     "housekeepingStatus": "Hali ya usafi (ya muda)",
     "tasksAutoHint": "Kazi za usafi huzalishwa kiotomatiki wakati wa kuhama na ukaguzi wa usiku.",
     "amendIndividualHint": "Vyumba vilivyotiwa alama pekee hurekebishwa; wengine hubaki na safari yao. Tumia Ghairi uhifadhi kuondoa chumba.",
+    "roomMoveIndividualHint": "Kwa booking ya kikundi, chagua mgeni/chumba cha kuhamisha pekee. Kuhamisha mgeni mmoja aliyechaguliwa hutumia malazi ya mgeni huyo.",
     "amendThisGuest": "Rekebisha mgeni huyu",
     "blockRoom": "Zuia chumba",
     "unblockRoom": "Fungua chumba",
