@@ -36,11 +36,11 @@
       <div class="main-header">
         <div class="container main-header-inner">
           <div v-if="isAppMode" class="app-nav-triggers">
-            <button v-if="isManagement" type="button" class="home-drawer-btn" :aria-label="$t('nav.home')" @click="openDepartments">
+            <button type="button" class="home-drawer-btn" :aria-label="$t('nav.home')" @click="openDepartments">
               <i class="fas fa-home" aria-hidden="true"></i>
             </button>
-            <button v-if="!isManagement || homeOptionSelected" class="hamburger side-hamburger"
-              :class="{ active: sideOpen }" @click="openDepartmentPages" :aria-expanded="sideOpen"
+            <button v-if="homeOptionSelected" class="hamburger side-hamburger"
+              :class="{ active: sideOpen && drawerMode === 'pages' }" @click="openDepartmentPages" :aria-expanded="sideOpen && drawerMode === 'pages'"
               :aria-label="$t('nav.menuToggle')" aria-controls="staff-drawer">
               <span></span><span></span><span></span>
             </button>
@@ -751,40 +751,43 @@ const homeOptionSelected = ref(false)
 const showNotifDropdown = ref(false)
 
 function allowedDepartmentKeysForRole(role) {
-  if (['hotel_admin', 'manager', 'accountant', 'owner'].includes(role)) {
-    return ['dashboard', 'front-desk', 'restaurant-bar', 'guest-services', 'inventory-procurement', 'communication', 'back-office']
-  }
-  const map = {
-    receptionist: ['front-desk', 'communication'],
-    housekeeping: ['guest-services', 'communication'],
-    kitchen: ['restaurant-bar', 'communication'],
-    waiter: ['restaurant-bar', 'communication'],
-    bartender: ['restaurant-bar', 'communication'],
-    procurement_officer: ['inventory-procurement', 'communication'],
-    store_manager: ['inventory-procurement', 'communication'],
-    staff: ['front-desk', 'communication'],
-  }
-  return map[role] || ['front-desk']
+  return ['dashboard', 'front-desk', 'restaurant-bar', 'guest-services', 'inventory-procurement', 'communication', 'back-office']
 }
 
-/** Department picker shown by the home icon, with each department's landing page. */
+function firstNavigableTo(item) {
+  if (!item) return '/app'
+  if (item.to) return item.to
+  for (const child of (item.children || [])) {
+    if (child.to) return child.to
+    if (child.children) {
+      const nested = child.children.find((c) => c.to)
+      if (nested?.to) return nested.to
+    }
+  }
+  return '/app'
+}
+
+/** Home icon picker: management gets cross-panel departments; other roles get their own sidebar sections. */
 const departments = computed(() => {
-  const all = [
-    {
-      key: 'dashboard',
-      icon: 'fas fa-gauge-high',
-      label: t(isManagement.value ? 'overview.title' : 'nav.dashboard'),
-      to: isManagement.value ? '/app/overview' : '/app',
-    },
-    { key: 'front-desk', icon: 'fas fa-bed', label: t('accordion.frontDesk'), to: '/app' },
-    { key: 'restaurant-bar', icon: 'fas fa-utensils', label: t('accordion.foodBeverage'), to: '/app/pos/dine-in' },
-    { key: 'guest-services', icon: 'fas fa-broom', label: t('accordion.guestServices'), to: '/app/housekeeping' },
-    { key: 'inventory-procurement', icon: 'fas fa-boxes-stacked', label: t('accordion.inventoryProcurement'), to: '/app/store/dashboard' },
-    { key: 'communication', icon: 'fas fa-comments', label: t('accordion.communication'), to: '/app/messages' },
-    { key: 'back-office', icon: 'fas fa-briefcase', label: t('backOffice.title'), to: '/app/back-office' },
-  ]
-  const allowed = new Set(allowedDepartmentKeysForRole(authStore.user?.user_role))
-  return all.filter((d) => allowed.has(d.key))
+  if (isManagement.value) {
+    const all = [
+      { key: 'dashboard', icon: 'fas fa-gauge-high', label: t('overview.title'), to: '/app/overview' },
+      { key: 'front-desk', icon: 'fas fa-bed', label: t('accordion.frontDesk'), to: '/app' },
+      { key: 'restaurant-bar', icon: 'fas fa-utensils', label: t('accordion.foodBeverage'), to: '/app/pos/dine-in' },
+      { key: 'guest-services', icon: 'fas fa-broom', label: t('accordion.guestServices'), to: '/app/housekeeping' },
+      { key: 'inventory-procurement', icon: 'fas fa-boxes-stacked', label: t('accordion.inventoryProcurement'), to: '/app/store/dashboard' },
+      { key: 'communication', icon: 'fas fa-comments', label: t('accordion.communication'), to: '/app/messages' },
+      { key: 'back-office', icon: 'fas fa-briefcase', label: t('backOffice.title'), to: '/app/back-office' },
+    ]
+    return all.filter((d) => new Set(allowedDepartmentKeysForRole(authStore.user?.user_role)).has(d.key))
+  }
+  return visibleModules.value.map((item) => ({
+    key: item.key,
+    icon: item.icon,
+    label: item.label,
+    to: firstNavigableTo(item),
+    hasChildren: !!item.children?.length,
+  }))
 })
 
 const departmentModuleKeys = {
@@ -792,7 +795,7 @@ const departmentModuleKeys = {
   'front-desk': [
     'front-desk', 'reception-reservations', 'reception-payments', 'reception-comms', 'reception-admin',
     'rates', 'dashboard', 'reservations', 'rooms', 'guests', 'payments', 'booking-requisitions',
-    'distribution', 'group-front-desk',
+    'distribution', 'group-front-desk', 'night-audit', 'activity-log-report',
   ],
   'restaurant-bar': [
     'restaurant-bar', 'group-fnb', 'kitchen-board', 'take-order', 'orders', 'menu', 'outlets',
@@ -807,8 +810,8 @@ const departmentModuleKeys = {
   ],
   communication: ['communication', 'group-comms', 'messages', 'statuses', 'requisitions'],
   'back-office': [
-    'back-office', 'group-admin', 'staff', 'hotel-settings', 'hotel-marketing',
-    'trusted-devices', 'activity-log-report', 'overrides', 'imports', 'reports',
+    'back-office', 'group-admin', 'group-reports', 'staff', 'hotel-settings', 'hotel-marketing',
+    'trusted-devices', 'activity-log-report', 'overrides', 'imports', 'reports', 'staff-reports', 'pos-reports',
     'printer', 'accounting', 'night-audit', 'integrations/booking-com',
     'integrations/quickbooks', 'integrations/xero',
   ],
@@ -820,33 +823,41 @@ function openDepartments() {
 }
 
 function openDepartmentPages() {
-  if (!isManagement.value) {
-    const role = authStore.user?.user_role
-    const key = role === 'kitchen' ? 'restaurant-bar'
-      : role === 'waiter' || role === 'bartender' ? 'restaurant-bar'
-      : role === 'housekeeping' ? 'guest-services'
-      : role === 'procurement_officer' ? 'inventory-procurement'
-      : role === 'receptionist' ? 'front-desk'
-      : inferDepartment(route.path)
-    activeDepartment.value = key
-    homeOptionSelected.value = true
-  } else if (!activeDepartment.value) {
-    activeDepartment.value = inferDepartment(route.path)
-    homeOptionSelected.value = true
+  if (!activeDepartment.value) {
+    drawerMode.value = 'departments'
+    sideOpen.value = true
+    return
   }
   drawerMode.value = 'pages'
   sideOpen.value = !sideOpen.value
 }
 
 function selectDepartment(department) {
-  const key = (department.key === 'dashboard' && authStore.user?.user_role === 'receptionist') ? 'front-desk' : department.key
+  if (!isManagement.value) {
+    activeDepartment.value = department.key
+    homeOptionSelected.value = true
+    openSubAcc.value = ''
+    if (department.hasChildren) {
+      openAcc.value = department.key
+      drawerMode.value = 'pages'
+      sideOpen.value = true
+      return
+    }
+    openAcc.value = ''
+    drawerMode.value = 'pages'
+    sideOpen.value = false
+    router.push(department.to)
+    return
+  }
+
+  const key = department.key
   activeDepartment.value = key
   homeOptionSelected.value = true
   openAcc.value = key
   openSubAcc.value = ''
   drawerMode.value = 'pages'
-  sideOpen.value = false
-  router.push(department.to)
+  sideOpen.value = true
+  if (department.to && route.path !== department.to) router.push(department.to)
 }
 
 /** Infers the active department from a route so the hamburger stays scoped. */
@@ -878,11 +889,26 @@ const showNotifSound = ref(false)
 // Staff profile dropdown (top-right initials circle). It closes on route
 // change so navigating out of the panel never strands it open.
 const profileOpen = ref(false)
+function syncActiveDepartment() {
+  if (!route.path.startsWith('/app')) return
+  if (isManagement.value) {
+    activeDepartment.value = inferDepartment(route.path)
+    return
+  }
+  if (activeDepartment.value) return
+  const current = visibleModules.value.find((item) => {
+    if (item.to && route.path === item.to) return true
+    const kids = item.children || []
+    return kids.some((c) => c.to === route.path || (c.children || []).some((g) => g.to === route.path))
+  })
+  activeDepartment.value = current?.key || ''
+}
+
 watch(
   () => route.fullPath,
   () => {
     profileOpen.value = false
-    if (route.path.startsWith('/app')) activeDepartment.value = inferDepartment(route.path)
+    syncActiveDepartment()
   },
   { immediate: true },
 )
@@ -1643,12 +1669,21 @@ const visibleModules = computed(() => {
   return [...standalone, ...grouped]
 })
 
-/** Pages shown by the hamburger, scoped to the department the user is in. */
+/** Pages shown by the hamburger, scoped to the selected home section. */
 const drawerModules = computed(() => {
-  if (!isManagement.value) return visibleModules.value
-  if (drawerMode.value !== 'pages' || !activeDepartment.value) return visibleModules.value
+  if (drawerMode.value !== 'pages') return visibleModules.value
+  if (!activeDepartment.value) return visibleModules.value
+
+  if (!isManagement.value) {
+    const selected = visibleModules.value.find((item) => item.key === activeDepartment.value)
+    if (selected?.children?.length) return [selected]
+    if (selected) return [selected]
+    return visibleModules.value
+  }
+
   const keys = departmentModuleKeys[activeDepartment.value] || []
-  return visibleModules.value.filter((item) => keys.includes(item.key) || keys.includes(item.labelKey))
+  const filtered = visibleModules.value.filter((item) => keys.includes(item.key) || keys.includes(item.labelKey))
+  return filtered.length ? filtered : visibleModules.value
 })
 
 /** Flat list of every module (used by the mobile menu so nothing is hidden). */
