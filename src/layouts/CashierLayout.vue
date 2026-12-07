@@ -609,9 +609,25 @@ function outletTypeMeta(type) {
   return OUTLET_TYPE_META[String(type || 'other').toLowerCase()] || OUTLET_TYPE_META.other
 }
 
+function allowedOutletTypesForRole(role) {
+  const map = {
+    waiter: ['restaurant', 'bar'],
+    bartender: ['bar', 'restaurant'],
+    cashier: ['restaurant', 'bar'],
+  }
+  return map[role] || null
+}
+
+const roleOutlets = computed(() => {
+  const allowed = allowedOutletTypesForRole(authStore.user?.user_role)
+  const list = outlets.value || []
+  if (!allowed) return list
+  return list.filter((o) => allowed.includes(String(o.type || '').toLowerCase()))
+})
+
 const outletTypeGroups = computed(() => {
   const groups = new Map()
-  for (const outlet of outlets.value) {
+  for (const outlet of roleOutlets.value) {
     const type = String(outlet.type || 'other').toLowerCase()
     if (!groups.has(type)) groups.set(type, [])
     groups.get(type).push(outlet)
@@ -743,8 +759,10 @@ function sellingPointModalEnabled() {
 async function loadOutlets() {
   await loadOutletList({ sellingOnly: true })
   resetGate()
+  const allowed = roleOutlets.value
+  const currentAllowed = selectedOutlet.value && allowed.some((o) => o.outlet_id === selectedOutlet.value.outlet_id)
   if (!outletModalEnabled()) {
-    const target = selectedOutlet.value || outlets.value[0] || null
+    const target = currentAllowed ? selectedOutlet.value : (allowed[0] || null)
     if (target) {
       beginUnlock(target)
       if (gateStep.value === 'unlock') gateOpen.value = true
@@ -754,18 +772,18 @@ async function loadOutlets() {
     return
   }
   if (!counterPinEnabled()) {
-    if (selectedOutlet.value) {
+    if (currentAllowed) {
       applyOutlet(selectedOutlet.value)
       return
     }
-    if (outlets.value.length === 1) {
-      applyOutlet(outlets.value[0])
+    if (allowed.length === 1) {
+      applyOutlet(allowed[0])
       return
     }
     gateOpen.value = true
     return
   }
-  if (selectedOutlet.value) {
+  if (currentAllowed) {
     if (isOutletUnlocked(selectedOutlet.value)) {
       gateOpen.value = false
       return
@@ -774,7 +792,12 @@ async function loadOutlets() {
     gateOpen.value = true
     return
   }
-  gateOpen.value = true
+  if (allowed.length === 1) {
+    beginUnlock(allowed[0])
+    gateOpen.value = true
+    return
+  }
+  gateOpen.value = allowed.length > 0
 }
 
 function resetGate() {

@@ -36,10 +36,10 @@
       <div class="main-header">
         <div class="container main-header-inner">
           <div v-if="isAppMode" class="app-nav-triggers">
-            <button type="button" class="home-drawer-btn" :aria-label="$t('nav.home')" @click="openDepartments">
+            <button v-if="isManagement" type="button" class="home-drawer-btn" :aria-label="$t('nav.home')" @click="openDepartments">
               <i class="fas fa-home" aria-hidden="true"></i>
             </button>
-            <button v-if="isAppMode && homeOptionSelected" class="hamburger side-hamburger"
+            <button v-if="!isManagement || homeOptionSelected" class="hamburger side-hamburger"
               :class="{ active: sideOpen }" @click="openDepartmentPages" :aria-expanded="sideOpen"
               :aria-label="$t('nav.menuToggle')" aria-controls="staff-drawer">
               <span></span><span></span><span></span>
@@ -89,7 +89,7 @@
               <select id="active-outlet" class="outlet-picker-select" :value="selectedOutlet?.outlet_id || ''"
                 @change="onOutletChange($event.target.value)">
                 <option value="">{{ $t('outlet.choosePlaceholder') }}</option>
-                <option v-for="o in outlets" :key="o.outlet_id" :value="o.outlet_id">{{ o.name }}</option>
+                <option v-for="o in ((['hotel_admin','manager','accountant','owner'].includes(authStore.user?.user_role)) ? outlets : roleOutlets)" :key="o.outlet_id" :value="o.outlet_id">{{ o.name }}</option>
               </select>
             </div>
 
@@ -750,21 +750,42 @@ const activeDepartment = ref('')
 const homeOptionSelected = ref(false)
 const showNotifDropdown = ref(false)
 
+function allowedDepartmentKeysForRole(role) {
+  if (['hotel_admin', 'manager', 'accountant', 'owner'].includes(role)) {
+    return ['dashboard', 'front-desk', 'restaurant-bar', 'guest-services', 'inventory-procurement', 'communication', 'back-office']
+  }
+  const map = {
+    receptionist: ['front-desk', 'communication'],
+    housekeeping: ['guest-services', 'communication'],
+    kitchen: ['restaurant-bar', 'communication'],
+    waiter: ['restaurant-bar', 'communication'],
+    bartender: ['restaurant-bar', 'communication'],
+    procurement_officer: ['inventory-procurement', 'communication'],
+    store_manager: ['inventory-procurement', 'communication'],
+    staff: ['front-desk', 'communication'],
+  }
+  return map[role] || ['front-desk']
+}
+
 /** Department picker shown by the home icon, with each department's landing page. */
-const departments = computed(() => [
-  {
-    key: 'dashboard',
-    icon: 'fas fa-gauge-high',
-    label: t(isManagement.value ? 'overview.title' : 'nav.dashboard'),
-    to: isManagement.value ? '/app/overview' : '/app',
-  },
-  { key: 'front-desk', icon: 'fas fa-bed', label: t('accordion.frontDesk'), to: '/app' },
-  { key: 'restaurant-bar', icon: 'fas fa-utensils', label: t('accordion.foodBeverage'), to: '/app/pos/dine-in' },
-  { key: 'guest-services', icon: 'fas fa-broom', label: t('accordion.guestServices'), to: '/app/housekeeping' },
-  { key: 'inventory-procurement', icon: 'fas fa-boxes-stacked', label: t('accordion.inventoryProcurement'), to: '/app/store/dashboard' },
-  { key: 'communication', icon: 'fas fa-comments', label: t('accordion.communication'), to: '/app/messages' },
-  { key: 'back-office', icon: 'fas fa-briefcase', label: t('backOffice.title'), to: '/app/back-office' },
-])
+const departments = computed(() => {
+  const all = [
+    {
+      key: 'dashboard',
+      icon: 'fas fa-gauge-high',
+      label: t(isManagement.value ? 'overview.title' : 'nav.dashboard'),
+      to: isManagement.value ? '/app/overview' : '/app',
+    },
+    { key: 'front-desk', icon: 'fas fa-bed', label: t('accordion.frontDesk'), to: '/app' },
+    { key: 'restaurant-bar', icon: 'fas fa-utensils', label: t('accordion.foodBeverage'), to: '/app/pos/dine-in' },
+    { key: 'guest-services', icon: 'fas fa-broom', label: t('accordion.guestServices'), to: '/app/housekeeping' },
+    { key: 'inventory-procurement', icon: 'fas fa-boxes-stacked', label: t('accordion.inventoryProcurement'), to: '/app/store/dashboard' },
+    { key: 'communication', icon: 'fas fa-comments', label: t('accordion.communication'), to: '/app/messages' },
+    { key: 'back-office', icon: 'fas fa-briefcase', label: t('backOffice.title'), to: '/app/back-office' },
+  ]
+  const allowed = new Set(allowedDepartmentKeysForRole(authStore.user?.user_role))
+  return all.filter((d) => allowed.has(d.key))
+})
 
 const departmentModuleKeys = {
   dashboard: ['dashboard', 'overview'],
@@ -774,7 +795,7 @@ const departmentModuleKeys = {
     'distribution', 'group-front-desk',
   ],
   'restaurant-bar': [
-    'restaurant-bar', 'group-fnb', 'take-order', 'orders', 'menu', 'outlets',
+    'restaurant-bar', 'group-fnb', 'kitchen-board', 'take-order', 'orders', 'menu', 'outlets',
     'issue-reports', 'pos-reports', 'item-lookup', 'pos-sales', 'shift', 'dashboard',
   ],
   'guest-services': ['guest-services', 'housekeeping', 'laundry', 'fun-games'],
@@ -799,6 +820,20 @@ function openDepartments() {
 }
 
 function openDepartmentPages() {
+  if (!isManagement.value) {
+    const role = authStore.user?.user_role
+    const key = role === 'kitchen' ? 'restaurant-bar'
+      : role === 'waiter' || role === 'bartender' ? 'restaurant-bar'
+      : role === 'housekeeping' ? 'guest-services'
+      : role === 'procurement_officer' ? 'inventory-procurement'
+      : role === 'receptionist' ? 'front-desk'
+      : inferDepartment(route.path)
+    activeDepartment.value = key
+    homeOptionSelected.value = true
+  } else if (!activeDepartment.value) {
+    activeDepartment.value = inferDepartment(route.path)
+    homeOptionSelected.value = true
+  }
   drawerMode.value = 'pages'
   sideOpen.value = !sideOpen.value
 }
@@ -832,7 +867,7 @@ function inferDepartment(path) {
     || path.startsWith('/app/suppliers') || path.startsWith('/app/requisitions')) return 'inventory-procurement'
   if (path.startsWith('/app/pos') || path.startsWith('/app/take-order')
     || path.startsWith('/app/orders') || path.startsWith('/app/menu')
-    || path.startsWith('/app/outlets')) return 'restaurant-bar'
+    || path.startsWith('/app/outlets') || path.startsWith('/app/kitchen')) return 'restaurant-bar'
   if (path.startsWith('/app/housekeeping') || path.startsWith('/app/laundry')
     || path.startsWith('/app/fun-games')) return 'guest-services'
   if (path.startsWith('/app/messages') || path.startsWith('/app/statuses')) return 'communication'
@@ -918,9 +953,14 @@ const {
   roleNeedsOutletGate,
 } = useOutletContext()
 
-const showOutletPicker = computed(
-  () => isAppMode.value && authStore.isAuthenticated && hasChoice.value && roleCanSelectOutlet(authStore.user?.user_role),
-)
+const roleHasOutletChoice = computed(() => roleOutlets.value.length > 1)
+const showOutletPicker = computed(() => {
+  if (!isAppMode.value || !authStore.isAuthenticated) return false
+  const role = authStore.user?.user_role
+  if (!roleCanSelectOutlet(role)) return false
+  if (['hotel_admin', 'manager', 'accountant', 'owner'].includes(role)) return outlets.value.length > 1
+  return roleOutlets.value.length > 1
+})
 const showStorePicker = computed(
   () => showOutletPicker.value
     && storeOutlets.value.length > 0
@@ -952,9 +992,29 @@ function outletTypeMeta(type) {
   return OUTLET_TYPE_META[String(type || 'other').toLowerCase()] || OUTLET_TYPE_META.other
 }
 
+function allowedOutletTypesForRole(role) {
+  const map = {
+    kitchen: ['kitchen'],
+    waiter: ['restaurant', 'bar'],
+    bartender: ['bar', 'restaurant'],
+    cashier: ['restaurant', 'bar'],
+    housekeeping: ['housekeeping', 'laundry', 'spa', 'swimming'],
+    procurement_officer: ['store'],
+    store_manager: ['store'],
+  }
+  return map[role] || null
+}
+
+const roleOutlets = computed(() => {
+  const allowed = allowedOutletTypesForRole(authStore.user?.user_role)
+  const list = outlets.value || []
+  if (!allowed) return list
+  return list.filter((o) => allowed.includes(String(o.type || '').toLowerCase()))
+})
+
 const outletTypeGroups = computed(() => {
   const groups = new Map()
-  for (const outlet of outlets.value) {
+  for (const outlet of roleOutlets.value) {
     const type = String(outlet.type || 'other').toLowerCase()
     if (!groups.has(type)) groups.set(type, [])
     groups.get(type).push(outlet)
@@ -1015,25 +1075,27 @@ async function openOutletGateIfNeeded() {
     outletGateOpen.value = false
     return
   }
+  const allowed = roleOutlets.value
+  const currentAllowed = selectedOutlet.value && allowed.some((o) => o.outlet_id === selectedOutlet.value.outlet_id)
   if (!outletModalEnabled()) {
-    if (selectedOutlet.value) {
+    if (currentAllowed) {
       chooseOutlet(selectedOutlet.value)
-    } else if (outlets.value.length) {
-      chooseOutlet(outlets.value[0])
+    } else if (allowed.length) {
+      chooseOutlet(allowed[0])
     }
     if (gateStep.value === 'store') outletGateOpen.value = true
     return
   }
-  if (selectedOutlet.value && (!needsStoreStep(selectedOutlet.value) || selectedStore.value)) {
+  if (currentAllowed && (!needsStoreStep(selectedOutlet.value) || selectedStore.value)) {
     outletGateOpen.value = false
     return
   }
-  if (outlets.value.length === 1 && selectedOutlet.value) {
-    if (needsStoreStep(selectedOutlet.value)) {
-      gateStep.value = 'store'
-      outletGateOpen.value = true
-      return
-    }
+  if (allowed.length === 1) {
+    chooseOutlet(allowed[0])
+    if (gateStep.value !== 'store') outletGateOpen.value = false
+    return
+  }
+  if (!allowed.length) {
     outletGateOpen.value = false
     return
   }
@@ -1583,6 +1645,7 @@ const visibleModules = computed(() => {
 
 /** Pages shown by the hamburger, scoped to the department the user is in. */
 const drawerModules = computed(() => {
+  if (!isManagement.value) return visibleModules.value
   if (drawerMode.value !== 'pages' || !activeDepartment.value) return visibleModules.value
   const keys = departmentModuleKeys[activeDepartment.value] || []
   return visibleModules.value.filter((item) => keys.includes(item.key) || keys.includes(item.labelKey))
