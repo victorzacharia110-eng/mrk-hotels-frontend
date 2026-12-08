@@ -937,6 +937,14 @@
                     role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{
                       paymentErrors.payment_method || paymentErrors.payment_provider }}</span>
                 </div>
+                <label v-if="paymentForm.payment_method === 'bank'" class="sv-field">
+                  <span>{{ $t('paymentFields.transactionReference') }}</span>
+                  <input v-model="paymentForm.transaction_reference" type="text" class="input"
+                    data-field="transaction_reference" :class="{ 'sv-input-error': paymentErrors.transaction_reference }"
+                    :placeholder="$t('paymentFields.transactionReferencePlaceholder')" />
+                  <span v-if="paymentErrors.transaction_reference" class="sv-field-msg" role="alert"><i
+                      class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ paymentErrors.transaction_reference }}</span>
+                </label>
               </template>
               <p v-if="actionError" class="sv-action-error">{{ actionError }}</p>
             </div>
@@ -1199,12 +1207,12 @@
                   </div>
                 </div>
                 <div style="margin-top:4px;font-size:11px;color:#888;">
-                  <i class="fas fa-circle-info" aria-hidden="true"></i> {{ $t('stayview.amendIndividualHint') }}
+                  <i class="fas fa-circle-info" aria-hidden="true"></i> {{ amendIsRoomMove ? $t('stayview.roomMoveIndividualHint') : $t('stayview.amendIndividualHint') }}
                 </div>
                 <span v-if="amendErrors.room_id" class="sv-field-msg" role="alert"><i class="fas fa-circle-exclamation"
                     aria-hidden="true"></i> {{ amendErrors.room_id }}</span>
               </div>
-              <label v-else class="sv-field">
+              <label v-if="!amendIsGroup || amendIsRoomMove" class="sv-field">
                 <span>{{ $t('stayview.room') }}</span>
                 <SearchableSelect v-model="amendForm.room_id" :options="roomMoveOptions"
                   :search-placeholder="$t('stayview.searchRoom')" force-search />
@@ -4576,7 +4584,7 @@ function openPaymentModal(mode = 'collect') {
   // to the current folio behind their back, which is exactly what used to turn
   // the current balance negative when settling a related bill.
   payMode.value = mode
-  paymentForm.value = { amount: null, payment_method: 'cash', payment_provider: '', payment_account: '', company_id: '', note: '', request_id: genReqId() }
+  paymentForm.value = { amount: null, payment_method: 'cash', payment_provider: '', payment_account: '', transaction_reference: '', company_id: '', note: '', request_id: genReqId() }
   paymentErrors.value = {}
   paymentTouched.value = false
   paymentSnapshot.value = { ...paymentForm.value }
@@ -4623,6 +4631,10 @@ function paymentRules() {
       field: 'payment_provider',
       check: (v, f) => (requiresProvider(f.payment_method) && !v ? t('validations.fieldRequired') : ''),
     },
+    {
+      field: 'transaction_reference',
+      check: (v, f) => (f.payment_method === 'bank' && !String(v || '').trim() ? t('validations.fieldRequired') : ''),
+    },
   ]
 }
 async function submitPayment() {
@@ -4666,6 +4678,7 @@ async function submitPayment() {
       // Desk-taken payments are settled there and then; the old
       // "awaiting confirmation" step is removed for mobile money.
       payment_status: 'completed',
+      ...(f.transaction_reference?.trim() ? { transaction_reference: f.transaction_reference.trim() } : {}),
     }
     await runStayAction(() => paymentApi.store(payload))
   }
@@ -7898,7 +7911,7 @@ onUnmounted(() => {
 }
 
 .stayview-page {
-  padding: 16px 20px 0;
+  padding: 0;
   width: 100%;
   max-width: none;
   margin: 0;
@@ -10016,7 +10029,7 @@ onUnmounted(() => {
 
 @media (max-width: 768px) {
   .stayview-page {
-    padding: 12px;
+    padding: 0;
   }
 
   .sv-toolbar {

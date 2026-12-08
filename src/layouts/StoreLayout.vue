@@ -1967,6 +1967,11 @@ function formatNotifTime(iso) {
   box-sizing: border-box;
 }
 
+.store-layout.app-shell #main-content:has(.stayview-page) {
+  padding: 0;
+  overflow: hidden;
+}
+
 @media (max-width: 900px) {
   .store-layout.app-shell #main-content {
     padding: 16px;
