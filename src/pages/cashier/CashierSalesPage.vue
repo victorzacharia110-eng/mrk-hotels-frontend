@@ -119,6 +119,7 @@
 </template>
 
 <script setup>
+import '@/pages/cashier/cashier-shared.css'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { creditAccountApi, orderApi } from '@/api'

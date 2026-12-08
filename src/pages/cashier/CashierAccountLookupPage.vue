@@ -343,6 +343,7 @@
 
 <script setup>
 
+import '@/pages/cashier/cashier-shared.css'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'

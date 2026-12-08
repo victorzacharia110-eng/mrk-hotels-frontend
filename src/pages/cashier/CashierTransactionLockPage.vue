@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+import '@/pages/cashier/cashier-shared.css'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { cashierApi } from '@/api'

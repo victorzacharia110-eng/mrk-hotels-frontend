@@ -162,6 +162,7 @@
 
 <script setup>
 
+import '@/pages/cashier/cashier-shared.css'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { menuItemApi, cashierApi, menuItemIngredientApi } from '@/api/index.js'
