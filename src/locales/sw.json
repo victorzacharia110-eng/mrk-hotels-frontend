@@ -1114,6 +1114,7 @@
     "clearPin": "Futa PIN",
     "backspacePin": "Futa tarakimu ya mwisho",
     "savedProfiles": "Akaunti zilizotumika kwenye kifaa hiki",
+    "searchSavedAccounts": "Tafuta akaunti zilizohifadhiwa",
     "addAccount": "Ongeza akaunti",
     "validation": {
       "emailRequired": "Barua pepe inahitajika.",

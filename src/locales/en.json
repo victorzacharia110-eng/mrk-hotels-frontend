@@ -1114,6 +1114,7 @@
     "clearPin": "Clear PIN",
     "backspacePin": "Delete last digit",
     "savedProfiles": "Accounts used on this device",
+    "searchSavedAccounts": "Search saved accounts",
     "addAccount": "Add account",
     "validation": {
       "emailRequired": "Email is required.",

@@ -25,14 +25,23 @@
       <!-- Sign-in mode switcher: classic password form vs. iPOS-style PIN keypad.
            Hidden while an OTP challenge is pending so it can't wipe it. -->
       <div v-if="savedProfiles.length && mode === 'password' && !deviceVerify.required" class="saved-profiles">
-        <span class="saved-label">{{ $t('auth.savedProfiles') }}</span>
-        <button v-for="profile in savedProfiles" :key="profile.email" type="button" class="saved-profile"
-          :class="{ active: selectedProfile === profile.email }" :disabled="loading" @click="selectProfile(profile)">
-          {{ profile.email }}
-        </button>
-        <button type="button" class="saved-profile add-profile" :disabled="loading" @click="addAccount">
-          <i class="fas fa-plus"></i> {{ $t('auth.addAccount') }}
-        </button>
+        <div class="saved-profiles-head">
+          <span class="saved-label">{{ $t('auth.savedProfiles') }}</span>
+          <button type="button" class="saved-profile add-profile" :disabled="loading" @click="addAccount">
+            <i class="fas fa-plus"></i> {{ $t('auth.addAccount') }}
+          </button>
+        </div>
+        <div class="profile-picker">
+          <input v-model="profileQuery" type="search" class="profile-search" :placeholder="$t('auth.searchSavedAccounts')"
+            @focus="onEmailFocus" @input="showProfileList = true" @blur="hideProfileList" />
+          <div v-if="showProfileList && filteredProfiles.length" class="profile-list">
+            <button v-for="profile in filteredProfiles" :key="profile.email" type="button" class="profile-item"
+              :class="{ active: selectedProfile === profile.email }" :disabled="loading" @mousedown.prevent="selectProfile(profile)">
+              <span class="profile-email">{{ profile.email }}</span>
+              <span class="profile-code" v-if="profile.property_code">{{ profile.property_code }}</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div v-if="!deviceVerify.required" class="mode-switch">
@@ -47,8 +56,9 @@
         <!-- Email field; error appears only after the field is touched -->
         <div class="form-group" :class="{ 'has-error': errors.email }">
           <label>{{ $t('auth.email') }}</label>
-          <input v-model="form.email" type="email" :placeholder="$t('auth.emailPlaceholder')" autocomplete="email"
-            @blur="touch('email')" @input="validateField('email')" />
+          <input ref="emailInput" v-model="form.email" type="email" :placeholder="$t('auth.emailPlaceholder')" autocomplete="username"
+            @focus="onEmailFocus" @blur="touch('email'); hideProfileList()" @input="onEmailInput" />
+
           <span class="field-error" v-if="errors.email"><i class="fas fa-exclamation-triangle"></i> {{
             errors.email }}</span>
         </div>
@@ -57,7 +67,7 @@
         <div class="form-group" :class="{ 'has-error': errors.password }">
           <label>{{ $t('common.password') }}</label>
           <div class="password-input-wrap">
-            <input v-model="form.password" :type="showPw ? 'text' : 'password'"
+            <input ref="passwordInput" v-model="form.password" :type="showPw ? 'text' : 'password'"
               :placeholder="$t('auth.passwordPlaceholder')" autocomplete="current-password" @blur="touch('password')"
               @input="validateField('password')" />
             <button type="button" class="pw-toggle" @click="showPw = !showPw"><i
@@ -190,7 +200,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, nextTick, ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { resolveLanding } from '@/router'
@@ -257,6 +267,18 @@ const hasTrustedDevice = ref(authStore.isTrustedDevice())
 const canUsePin = computed(() => hasTrustedDevice.value && !forcePasswordLogin.value)
 let resendTimer = null
 
+const emailInput = ref(null)
+const passwordInput = ref(null)
+const profileQuery = ref('')
+const showProfileList = ref(false)
+
+const filteredProfiles = computed(() => {
+  const q = profileQuery.value.trim().toLowerCase()
+  const list = savedProfiles.value || []
+  if (!q) return list
+  return list.filter((p) => String(p.email || '').toLowerCase().includes(q))
+})
+
 onMounted(() => {
   hasTrustedDevice.value = authStore.isTrustedDevice()
   if (!hasTrustedDevice.value) {
@@ -271,6 +293,12 @@ function selectProfile(profile) {
   selectedProfile.value = profile.email
   form.value.email = profile.email
   form.value.property_code = profile.property_code || ''
+  form.value.password = ''
+  profileQuery.value = profile.email
+  showProfileList.value = false
+  serverErrors.value = []
+  delete errors.value.password
+  nextTick(() => passwordInput.value?.focus())
 }
 
 function addAccount() {
@@ -278,6 +306,25 @@ function addAccount() {
   form.value.email = ''
   form.value.password = ''
   form.value.property_code = ''
+  profileQuery.value = ''
+  showProfileList.value = false
+  nextTick(() => emailInput.value?.focus())
+}
+
+function onEmailInput() {
+  selectedProfile.value = ''
+  profileQuery.value = form.value.email
+  showProfileList.value = true
+  validateField('email')
+}
+
+function onEmailFocus() {
+  profileQuery.value = form.value.email
+  showProfileList.value = !!savedProfiles.value.length
+}
+
+function hideProfileList() {
+  setTimeout(() => { showProfileList.value = false }, 120)
 }
 
 function onPropertyCodeInput(event) {
@@ -759,42 +806,72 @@ function startResendCooldown() {
 }
 
 .saved-profiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
   margin-bottom: 16px;
 }
 
+.saved-profiles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 .saved-label {
-  width: 100%;
   font-size: 12px;
   color: #667085;
 }
 
-.saved-profile {
-  border: 1px solid #d0d5dd;
+.saved-profile.add-profile {
+  border: 1px dashed #d0d5dd;
   border-radius: 999px;
   background: #fff;
   color: #344054;
   cursor: pointer;
   font-size: 12px;
   padding: 6px 10px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.saved-profile.active {
-  border-color: #005EB8;
-  color: #005EB8;
-  background: #eef6ff;
+.profile-picker { position: relative; }
+.profile-search {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 13px;
+  box-sizing: border-box;
 }
-
-.saved-profile.add-profile {
-  border-style: dashed;
+.profile-search:focus { outline: none; border-color: var(--brand); }
+.profile-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(16,24,40,.12);
+  z-index: 20;
 }
+.profile-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: none;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+  color: #344054;
+}
+.profile-item:hover, .profile-item.active { background: #eef6ff; color: #005EB8; }
+.profile-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-code { font-size: 11px; color: #667085; flex-shrink: 0; }
 
 .mode-switch {
   display: flex;

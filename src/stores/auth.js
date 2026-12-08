@@ -85,7 +85,7 @@ function readLoginProfiles() {
     return parsed
       .filter((p) => p && typeof p.email === 'string' && p.email.trim())
       .sort((a, b) => String(b.last_used_at || '').localeCompare(String(a.last_used_at || '')))
-      .slice(0, 5)
+      .slice(0, 50)
   } catch {
     return []
   }
@@ -94,13 +94,15 @@ function readLoginProfiles() {
 function rememberLoginProfile(email, propertyCode = '') {
   const normalizedEmail = String(email || '').trim().toLowerCase()
   if (!normalizedEmail) return
+  const existing = readLoginProfiles().find((p) => p.email.toLowerCase() === normalizedEmail)
+  const normalizedCode = String(propertyCode || '').replace(/\D/g, '').slice(0, 6)
   const profiles = readLoginProfiles().filter((p) => p.email.toLowerCase() !== normalizedEmail)
   profiles.unshift({
     email: normalizedEmail,
-    property_code: String(propertyCode || '').replace(/\D/g, '').slice(0, 6),
+    property_code: normalizedCode || existing?.property_code || '',
     last_used_at: new Date().toISOString(),
   })
-  localStorage.setItem(LOGIN_PROFILES_KEY, JSON.stringify(profiles.slice(0, 5)))
+  localStorage.setItem(LOGIN_PROFILES_KEY, JSON.stringify(profiles.slice(0, 50)))
 }
 
 function clearTrustedDevice() {
