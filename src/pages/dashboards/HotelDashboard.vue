@@ -5613,7 +5613,7 @@ async function submitAmend() {
     if (ids.length === 1) {
       const individualPayload = { ...payload }
       amendModal.value = false
-      await runStayAction(() => reservationApi.amendIndividualStay(ids[0], individualPayload), ids[0])
+      await runStayAction(() => reservationApi.update(ids[0], individualPayload), ids[0])
       if (actionError.value) amendModal.value = true
       return
     }
@@ -5640,7 +5640,7 @@ async function submitAmend() {
       const individualPayload = { ...payload }
       delete individualPayload.room_id
       amendModal.value = false
-      await runStayAction(() => reservationApi.amendIndividualStay(ids[0], individualPayload), ids[0])
+      await runStayAction(() => reservationApi.update(ids[0], individualPayload), ids[0])
       if (actionError.value) amendModal.value = true
       return
     }
