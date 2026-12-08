@@ -6779,6 +6779,7 @@
   "userManual": {
     "title": "Mwongozo wa Mtumiaji wa Wafanyakazi",
     "subtitle": "Kumbukumbu ya haraka kwa kazi za kila siku kwenye paneli ya wafanyakazi.",
+    "downloadPdf": "Pakua Mwongozo (PDF)",
     "printersTitle": "Mwongozo wa Kuweka Printa",
     "printersDesc": "Unganisha printa ya tupu (till) na printa za jikoni na baa, elekeza maagizo na tuma jaribio la uchapishaji.",
     "trustedTitle": "Vifaa Vinavyoaminika",

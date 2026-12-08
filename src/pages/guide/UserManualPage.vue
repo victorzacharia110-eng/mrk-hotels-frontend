@@ -5,6 +5,9 @@
         <h1><i class="fas fa-book-open" aria-hidden="true"></i> {{ $t('userManual.title') }}</h1>
         <p class="muted">{{ $t('userManual.subtitle') }}</p>
       </div>
+      <a class="manual-pdf-btn" href="/USER-MANUAL.pdf" target="_blank" rel="noopener">
+        <i class="fas fa-file-pdf" aria-hidden="true"></i> {{ $t('userManual.downloadPdf') }}
+      </a>
     </div>
 
     <div class="guide-grid">
@@ -89,6 +92,14 @@ const sections = computed(() => {
 <style scoped>
 .dashboard-page { padding: 32px 20px; }
 
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
 .page-head h1 {
   font-size: 26px;
   font-weight: 800;
@@ -97,6 +108,21 @@ const sections = computed(() => {
   gap: 10px;
   margin: 0;
 }
+
+.manual-pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #005eb8;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.manual-pdf-btn:hover { background: #004a91; }
 
 .page-head h1 i { color: #005eb8; }
 .muted { color: #757575; font-size: 13px; margin-top: 2px; }

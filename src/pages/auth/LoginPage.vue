@@ -186,8 +186,10 @@
       </div>
 
       <!-- Link back to the public landing page -->
-      <p class="auth-link home-link"><router-link to="/"><i class="fas fa-arrow-left"></i> {{ $t('common.backToHome')
-          }}</router-link></p>
+      <p class="auth-link home-link">
+        <router-link to="/"><i class="fas fa-arrow-left"></i> {{ $t('common.backToHome') }}</router-link>
+        <a class="manual-link" href="/USER-MANUAL.pdf" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i> {{ $t('userManual.downloadPdf') }}</a>
+      </p>
 
       <!-- Small app footer: version, short description and copyright -->
       <footer class="auth-footer">
@@ -683,7 +685,18 @@ function startResendCooldown() {
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid #f0f0f0;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
 }
+
+.manual-link {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.manual-link:hover { color: var(--brand); }
 
 .home-version {
   margin-top: 10px;

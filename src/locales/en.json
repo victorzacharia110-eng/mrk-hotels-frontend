@@ -6781,6 +6781,7 @@
   "userManual": {
     "title": "Staff User Manual",
     "subtitle": "Quick reference for the everyday tasks on the staff panel.",
+    "downloadPdf": "Download User Manual (PDF)",
     "printersTitle": "Printer Setup Guide",
     "printersDesc": "Connect the till printer and the kitchen & bar printers, route orders and send a test print.",
     "trustedTitle": "Trusted Devices",
