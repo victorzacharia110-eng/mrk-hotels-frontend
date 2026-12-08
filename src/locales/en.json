@@ -721,6 +721,8 @@
     "bank": "Bank",
     "selectProvider": "Select a provider",
     "selcomNotice": "Selcom settles instantly, so this payment is marked as paid straight away.",
+    "transactionReference": "Transaction reference",
+    "transactionReferencePlaceholder": "From the guest receipt / bank slip",
     "mobileMoneyNotice": "Mobile money is sent by the guest, so it is saved as awaiting confirmation until you verify it.",
     "methods": {
       "cash": "Cash",

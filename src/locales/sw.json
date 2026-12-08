@@ -721,6 +721,8 @@
     "bank": "Benki",
     "selectProvider": "Chagua mtoa huduma",
     "selcomNotice": "Selcom hukamilisha papo hapo, hivyo malipo haya yanawekwa kama yamelipwa moja kwa moja.",
+    "transactionReference": "Namba ya muamala",
+    "transactionReferencePlaceholder": "Kutoka risiti ya mgeni / hati ya benki",
     "mobileMoneyNotice": "Pesa kwa simu hutumwa na mgeni, hivyo huhifadhiwa yakisubiri uthibitisho hadi uyahakiki.",
     "methods": {
       "cash": "Fedha taslimu",
