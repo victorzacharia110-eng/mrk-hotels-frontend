@@ -467,6 +467,15 @@
       @confirm="confirmCloseDay"
       @cancel="showCloseModal = false"
     />
+    <ConfirmModal
+      :show="printChartPrompt"
+      :title="$t('reportBrowser.printChartsTitle')"
+      :body="$t('reportBrowser.printChartsBody')"
+      :confirm-label="$t('reportBrowser.printWithCharts')"
+      :cancel-label="$t('reportBrowser.printWithoutCharts')"
+      @confirm="resolvePrintChoice(true)"
+      @cancel="resolvePrintChoice(false)"
+    />
 
         <h4 v-if="activeConfig?.compare?.length"><i class="fas fa-diagram-project"></i> {{ $t('reportBrowser.howCompare') }}</h4>
         <ul v-if="activeConfig?.compare?.length">
@@ -1486,18 +1495,84 @@ async function confirmCloseDay() {
   }
 }
 
-function printPaper() {
-  printedAt.value = new Date().toLocaleString()
-  // Silent A4 print through QZ Tray when a till printer is configured (no
-  // Windows dialog); otherwise fall back to the browser print dialog.
+const printChartPrompt = ref(false)
+const pendingPrintKind = ref('paper')
+
+function hasPrintableCharts() {
   const paper = document.querySelector('.rb-paper')
-  const html = buildReportDocument(paper ? paper.innerHTML : '')
+  return !!paper?.querySelector('.rbc canvas')
+}
+
+function requestPrint(kind = 'paper') {
+  printedAt.value = new Date().toLocaleString()
+  pendingPrintKind.value = kind
+  if (hasPrintableCharts()) {
+    printChartPrompt.value = true
+    return
+  }
+  runPrint(kind, true)
+}
+
+function resolvePrintChoice(includeCharts) {
+  printChartPrompt.value = false
+  runPrint(pendingPrintKind.value, includeCharts)
+}
+
+function buildPrintableHtml(includeCharts) {
+  const paper = document.querySelector('.rb-paper')
+  if (!paper || !paper.innerText.trim()) return ''
+  const clone = paper.cloneNode(true)
+  const srcCanvases = paper.querySelectorAll('canvas')
+  const dstCanvases = clone.querySelectorAll('canvas')
+  srcCanvases.forEach((canvas, i) => {
+    const dst = dstCanvases[i]
+    if (!dst) return
+    try {
+      const img = document.createElement('img')
+      img.src = canvas.toDataURL('image/png')
+      img.alt = canvas.getAttribute('aria-label') || 'Chart'
+      const rect = canvas.getBoundingClientRect()
+      img.style.width = rect.width ? `${Math.round(rect.width)}px` : '100%'
+      img.style.maxWidth = '100%'
+      img.style.height = 'auto'
+      img.style.display = 'block'
+      dst.replaceWith(img)
+    } catch { /* leave canvas; window.print fallback may still show original page */ }
+  })
+  if (!includeCharts) clone.querySelectorAll('.rbc').forEach((n) => n.remove())
+  return buildReportDocument(clone.innerHTML)
+}
+
+function runPrint(kind, includeCharts) {
+  const html = buildPrintableHtml(includeCharts)
+  if (!html) { error.value = t('reportBrowser.openWindowEmpty'); return }
+  if (kind === 'window') {
+    const win = window.open('', '_blank')
+    if (!win) { error.value = t('reportBrowser.openWindowBlocked'); return }
+    win.opener = null
+    win.document.open()
+    win.document.write(html)
+    win.document.close()
+    return
+  }
   printHtmlSilently(html, {
     printer: printStore.resolveTillPrinter(),
     landscape: true,
   }).then((ok) => {
-    if (!ok) window.print()
+    if (ok) return
+    const win = window.open('', '_blank')
+    if (!win) { window.print(); return }
+    win.opener = null
+    win.document.open()
+    win.document.write(html)
+    win.document.close()
+    win.addEventListener('afterprint', () => win.close())
+    setTimeout(() => { win.focus(); win.print(); setTimeout(() => win.close(), 5000) }, 250)
   })
+}
+
+function printPaper() {
+  requestPrint('paper')
 }
 
 /** Opens a clean, print-ready copy of the current report in a second window.
@@ -1505,21 +1580,7 @@ function printPaper() {
  *  toolbar, help guide or editor controls — plus a purpose-built stylesheet,
  *  so the printed sheet shows just the report, laid out professionally. */
 function openReportWindow() {
-  const paper = document.querySelector('.rb-paper')
-  if (!paper || !paper.innerText.trim()) {
-    error.value = t('reportBrowser.openWindowEmpty')
-    return
-  }
-  const win = window.open('', '_blank')
-  if (!win) {
-    // Popup blocker: say something instead of silently doing nothing.
-    error.value = t('reportBrowser.openWindowBlocked')
-    return
-  }
-  win.opener = null
-  win.document.open()
-  win.document.write(buildReportDocument(paper.innerHTML))
-  win.document.close()
+  requestPrint('window')
 }
 
 /** Escapes text from the API so it can't break the standalone report window. */
@@ -1610,6 +1671,15 @@ function buildReportDocument(inner) {
   .na-sheet .na-sec { flex: 1; }
   .na-sheet .na-total td { background: #dbeafe; font-weight: 700; }
   .na-sheet .na-cap { text-transform: capitalize; }
+  .rbc { margin: 0 0 12px; border: 1px solid #d7dee8; border-radius: 4px; padding: 10px 12px; background: #fcfdff; page-break-inside: avoid; }
+  .rbc-head, .rbc-title { display: flex; align-items: center; gap: 8px; }
+  .rbc-title { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #062a52; }
+  .rbc-controls, .rbc-types, .rbc-figures, .rb-chart-toggle { display: none !important; }
+  .rbc-summary { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+  .rbc-total-value { font-size: 18px; font-weight: 800; color: #062a52; }
+  .rbc-total-label { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: .4px; }
+  .rbc-canvas { width: 100%; }
+  .rbc-canvas img, .rbc-canvas canvas { width: 100% !important; max-width: 100%; height: auto !important; display: block; }
   @media print {
     .rpt-bar { display: none !important; }
     .sheet { padding: 0; }

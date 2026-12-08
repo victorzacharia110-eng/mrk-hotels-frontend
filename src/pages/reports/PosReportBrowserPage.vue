@@ -578,6 +578,7 @@ import { exportCSV } from '@/utils/export'
 import { useAuthStore } from '@/stores/auth'
 import { usePrintSettingsStore } from '@/stores/printSettings'
 import { printHtmlSilently } from '@/utils/reportPrint'
+import ConfirmModal from '@/components/ConfirmModal.vue'
 import { selectedOutlet } from '@/composables/useOutletContext'
 import { formatNumber, isIdentifierKey } from '@/utils/numbers'
 import { fmtLedgerMoney, fmtQty, unitSuffix, fmtLedgerDateTime, ledgerTypeLabel, buildLedgerGroups, INVENTORY_CATEGORIES } from '@/utils/ezeeLedger'
@@ -1508,29 +1509,63 @@ async function run() {
   }
 }
 
-function printReport() {
-  const html = buildPosReportDocument()
+const printChartPrompt = ref(false)
+const pendingPrintKind = ref('silent')
+
+function hasPrintableCharts() {
+  const paper = document.querySelector('.rb-paper')
+  return !!paper?.querySelector('.rbc canvas')
+}
+
+function requestPrint(kind = 'silent') {
+  pendingPrintKind.value = kind
+  if (hasPrintableCharts()) {
+    printChartPrompt.value = true
+    return
+  }
+  runPrint(kind, true)
+}
+
+function resolvePrintChoice(includeCharts) {
+  printChartPrompt.value = false
+  runPrint(pendingPrintKind.value, includeCharts)
+}
+
+function runPrint(kind, includeCharts) {
+  const html = buildPosReportDocument({ includeCharts })
   if (!html) return
-  // Silent A4 print through QZ Tray when a till printer is configured (no
-  // Windows dialog); otherwise open the print window with the browser dialog.
+  if (kind === 'window') {
+    const win = window.open('', '_blank')
+    if (!win) { error.value = t('reportBrowser.openWindowBlocked'); return }
+    win.opener = null
+    win.document.open()
+    win.document.write(html)
+    win.document.close()
+    return
+  }
   printHtmlSilently(html, {
     printer: printStore.resolveTillPrinter(),
     landscape: true,
   }).then((ok) => {
-    if (!ok) printReportViaWindow()
+    if (ok) return
+    const win = window.open('', '_blank')
+    if (!win) { window.print(); return }
+    win.opener = null
+    win.document.open()
+    win.document.write(html)
+    win.document.close()
+    win.addEventListener('afterprint', () => win.close())
+    setTimeout(() => { win.focus(); win.print(); setTimeout(() => win.close(), 5000) }, 250)
   })
+}
+
+function printReport() {
+  requestPrint('silent')
 }
 
 /** The old behaviour: open a print window and let the browser dialog handle it. */
 function printReportViaWindow() {
-  const win = openReportWindow()
-  if (!win) return
-  win.addEventListener('afterprint', () => win.close())
-  setTimeout(() => {
-    win.focus()
-    win.print()
-    setTimeout(() => win.close(), 5000)
-  }, 250)
+  requestPrint('window')
 }
 
 /**
@@ -1705,12 +1740,32 @@ function reportBodyHtml(inner, prune = '') {
 /** Builds the standalone A4 report document (or null when there is nothing to
  *  print), so it can be sent silently through QZ Tray or written into a
  *  print window. */
-function buildPosReportDocument() {
+function buildPosReportDocument({ includeCharts = true } = {}) {
   const paper = document.querySelector('.rb-paper')
   if (!paper || !paper.innerText.trim()) {
     error.value = t('reportBrowser.openWindowEmpty')
     return null
   }
+
+  const clone = paper.cloneNode(true)
+  const srcCanvases = paper.querySelectorAll('canvas')
+  const dstCanvases = clone.querySelectorAll('canvas')
+  srcCanvases.forEach((canvas, i) => {
+    const dst = dstCanvases[i]
+    if (!dst) return
+    try {
+      const img = document.createElement('img')
+      img.src = canvas.toDataURL('image/png')
+      img.alt = 'Chart'
+      const rect = canvas.getBoundingClientRect()
+      img.style.width = rect.width ? `${Math.round(rect.width)}px` : '100%'
+      img.style.maxWidth = '100%'
+      img.style.height = 'auto'
+      img.style.display = 'block'
+      dst.replaceWith(img)
+    } catch { /* keep canvas */ }
+  })
+  if (!includeCharts) clone.querySelectorAll('.rbc').forEach((n) => n.remove())
 
   const meta = printMetaPairs()
     .map(([k, v]) => (v ? `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>` : ''))
@@ -1726,7 +1781,7 @@ function buildPosReportDocument() {
   const madeBy = esc(userName.value)
   const madeAt = esc(new Date().toLocaleString())
   const rowCount = isStockLedger.value ? stockLedgerRowCount.value : (engine.value?.rows?.length ?? 0)
-  const body = reportBodyHtml(paper.innerHTML, '.rb-report-head')
+  const body = reportBodyHtml(clone.innerHTML, '.rb-report-head')
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>${title} — ${hotel}</title>
@@ -1789,6 +1844,15 @@ function buildPosReportDocument() {
   tfoot td { font-weight: 700; background: #eef2f7; border-top: 2px solid #062a52; }
   .num { text-align: right !important; }
   .rb-empty { color: #64748b; font-style: italic; text-align: center !important; }
+  .rbc { margin: 0 0 12px; border: 1px solid #d7dee8; border-radius: 4px; padding: 10px 12px; background: #fcfdff; page-break-inside: avoid; }
+  .rbc-head, .rbc-title { display: flex; align-items: center; gap: 8px; }
+  .rbc-title { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #062a52; }
+  .rbc-controls, .rbc-types, .rbc-figures, .rb-chart-toggle { display: none !important; }
+  .rbc-summary { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+  .rbc-total-value { font-size: 18px; font-weight: 800; color: #062a52; }
+  .rbc-total-label { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: .4px; }
+  .rbc-canvas { width: 100%; }
+  .rbc-canvas img, .rbc-canvas canvas { width: 100% !important; max-width: 100%; height: auto !important; display: block; }
 
   /* ── Ezee stock ledger (the stock-ledger report) ── */
   .ledger-area { margin-top: 2px; }
