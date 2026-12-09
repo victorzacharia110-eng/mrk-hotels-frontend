@@ -94,6 +94,7 @@
 
       <div v-if="!success" class="auth-links">
         <p>Already have an account? <router-link to="/portal/login">Sign in</router-link></p>
+        <p><router-link to="/user-manual">User manual</router-link></p>
       </div>
 
       <div v-if="success" class="auth-links">

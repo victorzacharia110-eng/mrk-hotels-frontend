@@ -46,6 +46,7 @@
       <div class="auth-links">
         <p><router-link to="/portal/forgot-password">Forgot password?</router-link></p>
         <p>Don't have an account? <router-link to="/portal/register">Create account</router-link></p>
+        <p><router-link to="/user-manual">User manual</router-link></p>
       </div>
     </div>
   </div>

@@ -188,7 +188,6 @@
       <!-- Link back to the public landing page -->
       <p class="auth-link home-link">
         <router-link to="/"><i class="fas fa-arrow-left"></i> {{ $t('common.backToHome') }}</router-link>
-        <router-link class="manual-link" to="/user-manual" target="_blank"><i class="fas fa-book-open"></i> {{ $t('userManual.openManual') }}</router-link>
       </p>
 
       <!-- Small app footer: version, short description and copyright -->
