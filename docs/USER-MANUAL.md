@@ -1,6 +1,6 @@
 # USER MANUAL
 
-**MRK Hotels System**  
+**Hotel Management System**  
 For non-technical users (Front Desk / Reception / Cashier / Bartender / Waiter / Kitchen / Housekeeping / Store / Manager / Accountant)
 
 > Note: The system includes a **Search bar** in pages/lists where searching is available. Use it to quickly find a guest, room, booking, order, or record by typing a name, room number, or reference.
@@ -71,7 +71,7 @@ For non-technical users (Front Desk / Reception / Cashier / Bartender / Waiter /
 **Purpose:** Sign in to your assigned panel.
 
 **Steps:**
-1. Open the MRK Hotels system link in your browser.
+1. Open the hotel system link in your browser.
 2. On the login page, enter your **Email**.
 3. Enter your **Password**.
 4. Enter the **Property code** (hotel code) if asked.

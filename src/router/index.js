@@ -270,6 +270,14 @@ const routes = [
     component: () => import('@/pages/auth/RegisterPage.vue'),
     meta: { guest: true },
   },
+
+  // Public/printable staff user manual (tenant-generic).
+  {
+    path: '/user-manual',
+    name: 'public-user-manual',
+    component: () => import('@/pages/guide/UserManualPage.vue'),
+    meta: { title: 'User Manual' },
+  },
   // Marketing pages (pricing, customer auth) — TSCL branded layout.
   {
     path: '/portal',
