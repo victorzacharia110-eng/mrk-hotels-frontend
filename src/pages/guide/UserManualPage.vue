@@ -755,7 +755,10 @@ const ManualBody = defineComponent({
         if (tline.startsWith('> ')) { nodes.push(h('p', { class: 'manual-note' }, parseInline(tline.slice(2)))); i++; continue }
         const img = tline.match(/^!\[(.*?)\]\((.*?)\)$/)
         if (img) {
-          const src = img[2].replace(/^\.\//, '/').replace(/^docs\/user-manual\//, '/manual-assets/')
+          const src = img[2]
+            .replace(/^\.\//, '/')
+            .replace(/^docs\/user-manual\//, '/manual-assets/')
+            .replace(/^\/user-manual\//, '/manual-assets/')
           nodes.push(h('figure', { class: 'manual-fig' }, [h('img', { src, alt: img[1], loading: 'lazy' }), img[1] ? h('figcaption', img[1]) : null]))
           i++; continue
         }
