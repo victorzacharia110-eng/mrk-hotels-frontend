@@ -5,7 +5,7 @@ For non-technical users (Front Desk / Reception / Cashier / Bartender / Waiter /
 
 > Note: The system includes a **Search bar** in pages/lists where searching is available. Use it to quickly find a guest, room, booking, order, or record by typing a name, room number, or reference.
 >
-> This manual covers staff panels used in daily work. **Superadmin** and **Owner** panels are not included in this version.
+> This manual covers staff panels used in daily work.
 
 ---
 
