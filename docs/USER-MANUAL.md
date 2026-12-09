@@ -123,6 +123,8 @@ For non-technical users (Front Desk / Reception / Cashier / Bartender / Waiter /
 
 ## Front Desk / Stay View Panel
 
+![Front Desk Stay View](./user-manual/screens/frontdesk-stayview.png)
+
 **Purpose:** This is the main screen for reception/front desk work. It shows room status, bookings, guest bills, and quick actions.
 
 **What you can do here:**
@@ -433,6 +435,10 @@ There are two options: **Option A** and **Option B**.
 
 ## How to Add Payment
 
+![Payments](./user-manual/screens/payments.png)
+
+![Cashiering](./user-manual/screens/cashiering.png)
+
 **Purpose:** Record money received from the guest.
 
 **Steps:**
@@ -451,6 +457,8 @@ There are two options: **Option A** and **Option B**.
 ## Reservations, Rooms, Guests and Booking Requisitions
 
 ### Reservations page
+
+![Reservations list](./user-manual/screens/reservations.png)
 **Purpose:** View and manage all reservations in a list.
 
 **Steps:**
@@ -462,6 +470,8 @@ There are two options: **Option A** and **Option B**.
 **Expected result:** You can find and manage reservations quickly.
 
 ### Rooms page
+
+![Rooms](./user-manual/screens/rooms.png)
 **Purpose:** View room list and room status.
 
 **Steps:**
@@ -472,6 +482,8 @@ There are two options: **Option A** and **Option B**.
 **Expected result:** You can see which rooms are available, occupied, dirty, or blocked.
 
 ### Guests page
+
+![Guests](./user-manual/screens/guests.png)
 **Purpose:** View guest records.
 
 **Steps:**
@@ -482,6 +494,8 @@ There are two options: **Option A** and **Option B**.
 **Expected result:** Guest information is available for front desk use.
 
 ### Booking Requisitions
+
+![Booking Requisitions](./user-manual/screens/booking-requisitions.png)
 **Purpose:** Review booking requests coming from online/public booking channels.
 
 **Steps:**
@@ -495,6 +509,8 @@ There are two options: **Option A** and **Option B**.
 ---
 
 ## Night Audit / Day Close (Reception)
+
+![Night Audit](./user-manual/screens/night-audit.png)
 
 **Purpose:** Close the business day and review daily totals.
 
@@ -511,6 +527,8 @@ There are two options: **Option A** and **Option B**.
 ---
 
 ## Housekeeping Panel
+
+![Housekeeping](./user-manual/screens/housekeeping.png)
 
 **Purpose:** Manage room cleaning and housekeeping tasks.
 
@@ -529,6 +547,8 @@ There are two options: **Option A** and **Option B**.
 ## Laundry and Fun Games
 
 ### Laundry
+
+![Laundry](./user-manual/screens/laundry.png)
 **Purpose:** Record and track guest laundry orders.
 
 **Steps:**
@@ -542,6 +562,8 @@ There are two options: **Option A** and **Option B**.
 **Expected result:** Laundry order is recorded and can be charged/tracked.
 
 ### Fun Games
+
+![Fun Games](./user-manual/screens/fun-games.png)
 **Purpose:** Record guest fun/game activities and charges.
 
 **Steps:**
@@ -557,6 +579,8 @@ There are two options: **Option A** and **Option B**.
 
 ## Kitchen Board Panel
 
+![Kitchen Board](./user-manual/screens/kitchen-board.png)
+
 **Purpose:** Help kitchen staff see and prepare food orders.
 
 **Steps:**
@@ -571,6 +595,8 @@ There are two options: **Option A** and **Option B**.
 ---
 
 ## Take Order / Order Taker Panel
+
+![Take Order](./user-manual/screens/take-order.png)
 
 **Purpose:** Create food/drink orders for guests.
 
@@ -588,6 +614,12 @@ There are two options: **Option A** and **Option B**.
 
 ## POS Cashier / Bartender Panel
 
+![POS Shift](./user-manual/screens/pos-shift.png)
+
+![POS Dine In](./user-manual/screens/pos-dine-in.png)
+
+![POS Take Away](./user-manual/screens/pos-take-away.png)
+
 **Purpose:** Handle POS sales, bills, payments, and daily cashier operations.
 
 ### Start shift / open cash
@@ -603,11 +635,17 @@ There are two options: **Option A** and **Option B**.
 5. Select payment method and confirm.
 
 ### Order summary and reprint
+
+![POS Order Summary](./user-manual/screens/pos-order-summary.png)
 1. Open **Order Summary**.
 2. Find the order.
 3. View, reprint receipt/KOT, or complete allowed actions.
 
 ### Other POS pages
+
+![POS Day Close](./user-manual/screens/pos-day-close.png)
+
+![POS Sales](./user-manual/screens/pos-sales.png)
 - **Sales**: view sales records.
 - **Item Lookup / Ingredients**: check items and stock-related details.
 - **Shift Manager**: manage shift actions.
@@ -623,16 +661,28 @@ There are two options: **Option A** and **Option B**.
 **Purpose:** Manage stock, purchases, suppliers, and store records.
 
 ### Inventory / Items
+
+![Inventory](./user-manual/screens/inventory.png)
 1. Open **Inventory** or **Items**.
 2. Search item.
 3. Add/edit item details.
 4. Check stock quantity.
 
 ### Suppliers
+
+![Suppliers](./user-manual/screens/suppliers.png)
 1. Open **Suppliers**.
 2. Add or update supplier details.
 
 ### Requisitions and Purchase Orders
+
+![Requisitions](./user-manual/screens/requisitions.png)
+
+![Purchase Requisitions](./user-manual/screens/purchase-requisitions.png)
+
+![Purchase Orders](./user-manual/screens/purchase-orders.png)
+
+![Goods Received](./user-manual/screens/goods-received.png)
 1. Open **Requisitions**.
 2. Create a requisition for needed items.
 3. Submit for approval.
@@ -656,6 +706,12 @@ There are two options: **Option A** and **Option B**.
 
 ## Reports
 
+![Orders](./user-manual/screens/orders.png)
+
+![Reports](./user-manual/screens/reports.png)
+
+![POS Reports](./user-manual/screens/pos-reports.png)
+
 **Purpose:** View business and operations reports.
 
 **Steps:**
@@ -672,11 +728,15 @@ There are two options: **Option A** and **Option B**.
 ## Messages, Issue Reports and Statuses
 
 ### Messages
+
+![Messages](./user-manual/screens/messages.png)
 1. Open **Messages**.
 2. Select a staff member/group.
 3. Type and send message.
 
 ### Issue Reports
+
+![Issue Reports](./user-manual/screens/issue-reports.png)
 1. Open **Issue Reports**.
 2. Click **New/Report Issue**.
 3. Describe the problem clearly.
@@ -695,11 +755,23 @@ There are two options: **Option A** and **Option B**.
 **Purpose:** For managers/admin staff to configure and manage hotel operations.
 
 ### Staff/Users
+
+![Staff](./user-manual/screens/staff.png)
+
+![Overview](./user-manual/screens/overview.png)
 1. Open **Staff**.
 2. Add/edit staff account.
 3. Assign role and permissions.
 
 ### Hotel Settings / Back Office
+
+![Menu](./user-manual/screens/menu.png)
+
+![Accounting](./user-manual/screens/accounting.png)
+
+![Hotel Settings](./user-manual/screens/hotel-settings.png)
+
+![Back Office](./user-manual/screens/back-office.png)
 1. Open **Hotel Settings** or **Back Office**.
 2. Update hotel details, payment settings, printers, departments, categories, or other allowed settings.
 3. Save changes.
@@ -711,6 +783,8 @@ There are two options: **Option A** and **Option B**.
 ## Profile and Logout
 
 ### Profile
+
+![Profile](./user-manual/screens/profile.png)
 1. Open **Profile**.
 2. Check your details.
 3. Update password/PIN/photo if allowed.
