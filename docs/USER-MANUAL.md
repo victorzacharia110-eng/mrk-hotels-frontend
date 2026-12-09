@@ -66,6 +66,8 @@ For non-technical users (Front Desk / Reception / Cashier / Bartender / Waiter /
 
 ## How to Sign In (All Staff)
 
+![Login screen](./user-manual/screens/login.png)
+
 **Purpose:** Sign in to your assigned panel.
 
 **Steps:**
