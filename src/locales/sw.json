@@ -4130,7 +4130,8 @@
     "revenueAnalyticsSubtitle": "Mwenendo wa mapato na utendaji wa mali.",
     "systemMonitoringSubtitle": "Hali ya programu, hifadhidata, foleni, na mali.",
     "roleManagementSubtitle": "Dhibiti watumiaji na majukumu katika mali zako.",
-    "platformSettingsSubtitle": "Mapendeleo ya akaunti ya mmiliki na udhibiti wa arifa."
+    "platformSettingsSubtitle": "Mapendeleo ya akaunti ya mmiliki na udhibiti wa arifa.",
+    "bookingRequestsSource": "Inaonyesha maombi ya usajili wa mali kutoka tovuti (yanayosubiri/yasiyo na mmiliki na yako)."
   },
   "accounting": {
     "title": "Uhasibu",

@@ -10,7 +10,7 @@
     <div v-if="loading" class="loading-spinner"><div class="spinner"></div></div>
     <div v-else class="card">
       <div class="card-head-row">
-        <h2 class="card-title"><i class="fas fa-inbox"></i> {{ $t('owner.bookingRequests') }}</h2>
+        <div><h2 class="card-title"><i class="fas fa-inbox"></i> {{ $t('owner.bookingRequests') }}</h2><p class="muted small">{{ $t('owner.bookingRequestsSource') }}</p></div>
         <input v-model.trim="q" class="input search" :placeholder="$t('common.search')" />
       </div>
       <div class="table-scroll">
@@ -84,7 +84,7 @@ onMounted(load)
 
 <style scoped>
 .owner-page{display:flex;flex-direction:column;gap:16px}
-.dash-header h1{margin:0;font-size:1.5rem}.muted{color:#64748b}
+.dash-header h1{margin:0;font-size:1.5rem}.muted{color:#64748b}.small{font-size:.85rem;margin:4px 0 0}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px}
 .card-head-row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .card-title{margin:0;font-size:1rem;display:flex;gap:8px;align-items:center}

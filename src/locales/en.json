@@ -4130,7 +4130,8 @@
     "revenueAnalyticsSubtitle": "Revenue trends and property performance.",
     "systemMonitoringSubtitle": "Live app, database, queue, and portfolio health.",
     "roleManagementSubtitle": "Manage users and roles across your properties.",
-    "platformSettingsSubtitle": "Owner account preferences and notification controls."
+    "platformSettingsSubtitle": "Owner account preferences and notification controls.",
+    "bookingRequestsSource": "Shows website self-service property registrations (pending/unassigned and yours)."
   },
   "accounting": {
     "title": "Accounting",
