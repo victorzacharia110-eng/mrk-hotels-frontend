@@ -281,7 +281,7 @@ watch(() => route.path, () => {
 async function handleLogout() {
   profileOpen.value = false
   await authStore.logout()
-  router.push('/login')
+  router.push('/portal/login')
 }
 </script>
 
