@@ -48,7 +48,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ownerApi } from '@/api'
 import { useTenantCurrency } from '@/utils/currency'
-const { format: money } = useTenantCurrency()
+const { moneyAs: money } = useTenantCurrency()
 const loading=ref(false); const error=ref(''); const data=ref(null); const days=ref(30)
 const maxVal=computed(()=>Math.max(1,...Object.values(data.value?.by_day||{}).map(Number)))
 function pct(v){ return Math.max(2,(Number(v)/maxVal.value)*100) }

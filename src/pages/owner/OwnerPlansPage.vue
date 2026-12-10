@@ -29,7 +29,7 @@
 import { ref, onMounted } from 'vue'
 import { ownerApi } from '@/api'
 import { useTenantCurrency } from '@/utils/currency'
-const { format: money } = useTenantCurrency()
+const { moneyAs: money } = useTenantCurrency()
 const loading=ref(false); const error=ref(''); const plans=ref([])
 function human(k){ return String(k).replace(/^owner_/,'Owner: ').replace(/_/g,' ') }
 onMounted(async()=>{ loading.value=true; try{ plans.value=(await ownerApi.plans()).data.plans||[] } catch(e){ error.value=e.response?.data?.message||'Failed to load plans.' } finally{ loading.value=false } })
