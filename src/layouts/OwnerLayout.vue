@@ -30,48 +30,59 @@
         <span class="sa-logo-text" v-show="!sidebarCollapsed">{{ $t('owner.panelTitle') }}</span>
       </div>
       <nav class="sa-nav" :aria-label="$t('common.navigation')">
-        <router-link
-          to="/owner"
-          class="sa-nav-link"
-          :class="{ active: $route.name === 'owner-dashboard' }"
-          @click="sidebarMobileOpen = false"
-        >
+        <router-link v-if="can('owner_dashboard')" to="/owner" class="sa-nav-link" :class="{ active: $route.name === 'owner-dashboard' }" @click="sidebarMobileOpen = false">
           <i class="fas fa-gauge-high" aria-hidden="true"></i>
           <span v-show="!sidebarCollapsed">{{ $t('owner.dashboard') }}</span>
         </router-link>
-        <router-link
-          to="/owner/marketing"
-          class="sa-nav-link"
-          :class="{ active: $route.name === 'owner-marketing' }"
-          @click="sidebarMobileOpen = false"
-        >
+        <router-link v-if="can('owner_booking_requests')" to="/owner/booking-requests" class="sa-nav-link" :class="{ active: $route.name === 'owner-booking-requests' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-inbox" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.bookingRequests') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_listed_properties')" to="/owner/properties" class="sa-nav-link" :class="{ active: String($route.name || '').startsWith('owner-hotel') || $route.name === 'owner-properties' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-building" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.listedProperties') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_subscriptions')" to="/owner/subscriptions" class="sa-nav-link" :class="{ active: $route.name === 'owner-subscriptions' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-repeat" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.subscriptions') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_payments_management')" to="/owner/payment-management" class="sa-nav-link" :class="{ active: $route.name === 'owner-payment-management' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-money-check-dollar" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.paymentManagement') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_plans_pricing')" to="/owner/plans-pricing" class="sa-nav-link" :class="{ active: $route.name === 'owner-plans-pricing' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-tags" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.plansPricing') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_role_management')" to="/owner/roles" class="sa-nav-link" :class="{ active: $route.name === 'owner-roles' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-user-shield" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.roleManagement') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_revenue_analytics')" to="/owner/revenue-analytics" class="sa-nav-link" :class="{ active: $route.name === 'owner-revenue-analytics' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-chart-line" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.revenueAnalytics') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_system_monitoring')" to="/owner/system-monitoring" class="sa-nav-link" :class="{ active: $route.name === 'owner-system-monitoring' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-server" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.systemMonitoring') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_notifications')" to="/owner/notifications" class="sa-nav-link" :class="{ active: $route.name === 'owner-notifications' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-bell" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.notifications') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_audit_logs')" to="/owner/audit-logs" class="sa-nav-link" :class="{ active: $route.name === 'owner-audit-logs' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.auditLogs') }}</span>
+        </router-link>
+        <router-link v-if="can('owner_platform_settings')" to="/owner/platform-settings" class="sa-nav-link" :class="{ active: $route.name === 'owner-platform-settings' }" @click="sidebarMobileOpen = false">
+          <i class="fas fa-sliders" aria-hidden="true"></i>
+          <span v-show="!sidebarCollapsed">{{ $t('owner.platformSettings') }}</span>
+        </router-link>
+        <router-link to="/owner/marketing" class="sa-nav-link" :class="{ active: $route.name === 'owner-marketing' }" @click="sidebarMobileOpen = false">
           <i class="fas fa-bullhorn" aria-hidden="true"></i>
           <span v-show="!sidebarCollapsed">{{ $t('owner.marketing') }}</span>
         </router-link>
-        <router-link
-          to="/owner/marketing/content/pages"
-          class="sa-nav-link"
-          :class="{ active: String($route.name || '').startsWith('owner-marketing-') }"
-          @click="sidebarMobileOpen = false"
-        >
-          <i class="fas fa-globe" aria-hidden="true"></i>
-          <span v-show="!sidebarCollapsed">{{ $t('owner.marketingSiteContent') }}</span>
-        </router-link>
-        <router-link
-          to="/owner/payment-methods"
-          class="sa-nav-link"
-          :class="{ active: $route.name === 'owner-payment-methods' }"
-          @click="sidebarMobileOpen = false"
-        >
-          <i class="fas fa-credit-card" aria-hidden="true"></i>
-          <span v-show="!sidebarCollapsed">{{ $t('hotelSettings.paymentSection') }}</span>
-        </router-link>
-        <router-link
-          to="/owner/profile"
-          class="sa-nav-link"
-          :class="{ active: $route.name === 'owner-profile' }"
-          @click="sidebarMobileOpen = false"
-        >
+        <router-link to="/owner/profile" class="sa-nav-link" :class="{ active: $route.name === 'owner-profile' }" @click="sidebarMobileOpen = false">
           <i class="fas fa-user" aria-hidden="true"></i>
           <span v-show="!sidebarCollapsed">{{ $t('owner.profile') }}</span>
         </router-link>
@@ -185,13 +196,15 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { ownerApi } from '@/api'
 import { avatarUrl } from '@/utils/format'
 import RoleBadge from '@/components/RoleBadge.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import { useOwnerModules, setOwnerModules, ownerCan } from '@/utils/ownerModules'
 
 const router = useRouter()
 const route = useRoute()
@@ -201,6 +214,19 @@ const { locale } = useI18n()
 const sidebarCollapsed = ref(true)
 const sidebarMobileOpen = ref(false)
 const profileOpen = ref(false)
+
+const { ownerModulesLoaded } = useOwnerModules()
+const can = (feature) => ownerCan(feature)
+
+onMounted(async () => {
+  if (ownerModulesLoaded.value) return
+  try {
+    const res = await ownerApi.dashboard()
+    setOwnerModules(res.data?.owner_modules || null)
+  } catch {
+    // fail-open
+  }
+})
 
 /** Title shown in the header, derived from the current route name. */
 const pageTitle = computed(() => {

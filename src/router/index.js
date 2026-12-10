@@ -757,6 +757,7 @@ const routes = [
         path: '',
         name: 'owner-dashboard',
         component: () => import('@/pages/owner/OwnerDashboard.vue'),
+        meta: { ownerFeature: 'owner_dashboard' },
       },
       // Analytics for one owned hotel.
       {
@@ -788,6 +789,17 @@ const routes = [
         name: 'owner-profile',
         component: () => import('@/pages/owner/ProfilePage.vue'),
       },
+      { path: 'booking-requests', name: 'owner-booking-requests', component: () => import('@/pages/owner/OwnerBookingRequestsPage.vue'), meta: { ownerFeature: 'owner_booking_requests' } },
+      { path: 'properties', name: 'owner-properties', component: () => import('@/pages/owner/OwnerPropertiesPage.vue'), meta: { ownerFeature: 'owner_listed_properties' } },
+      { path: 'subscriptions', name: 'owner-subscriptions', component: () => import('@/pages/owner/OwnerSubscriptionsPage.vue'), meta: { ownerFeature: 'owner_subscriptions' } },
+      { path: 'payment-management', name: 'owner-payment-management', component: () => import('@/pages/owner/OwnerPaymentsPage.vue'), meta: { ownerFeature: 'owner_payments_management' } },
+      { path: 'plans-pricing', name: 'owner-plans-pricing', component: () => import('@/pages/owner/OwnerPlansPage.vue'), meta: { ownerFeature: 'owner_plans_pricing' } },
+      { path: 'roles', name: 'owner-roles', component: () => import('@/pages/owner/OwnerRoleManagementPage.vue'), meta: { ownerFeature: 'owner_role_management' } },
+      { path: 'revenue-analytics', name: 'owner-revenue-analytics', component: () => import('@/pages/owner/OwnerRevenueAnalyticsPage.vue'), meta: { ownerFeature: 'owner_revenue_analytics' } },
+      { path: 'system-monitoring', name: 'owner-system-monitoring', component: () => import('@/pages/owner/OwnerSystemMonitoringPage.vue'), meta: { ownerFeature: 'owner_system_monitoring' } },
+      { path: 'notifications', name: 'owner-notifications', component: () => import('@/pages/owner/OwnerNotificationsPage.vue'), meta: { ownerFeature: 'owner_notifications' } },
+      { path: 'audit-logs', name: 'owner-audit-logs', component: () => import('@/pages/owner/OwnerAuditLogsPage.vue'), meta: { ownerFeature: 'owner_audit_logs' } },
+      { path: 'platform-settings', name: 'owner-platform-settings', component: () => import('@/pages/owner/OwnerPlatformSettingsPage.vue'), meta: { ownerFeature: 'owner_platform_settings' } },
     ],
   },
   // Any unknown URL falls back to the public home page.
@@ -947,6 +959,25 @@ router.beforeEach(async (to) => {
     if (authStore.user?.user_role === 'owner' && to.path.startsWith('/app')
       && !sessionStorage.getItem('owner_viewing_hotel')) {
       return { path: '/owner' }
+    }
+
+    // Owner module feature gating (superadmin-controlled per tenant plan/features).
+    if (to.meta.ownerFeature && authStore.user?.user_role === 'owner') {
+      try {
+        const { ownerApi } = await import('@/api')
+        const { setOwnerModules, ownerCan, useOwnerModules } = await import('@/utils/ownerModules')
+        const { ownerModulesLoaded } = useOwnerModules()
+        if (!ownerModulesLoaded.value) {
+          const res = await ownerApi.dashboard()
+          setOwnerModules(res.data?.owner_modules || null)
+        }
+        if (!ownerCan(to.meta.ownerFeature)) {
+        if (to.meta.ownerFeature === 'owner_dashboard') return { path: '/owner/profile' }
+        return { path: '/owner' }
+      }
+      } catch {
+        // fail-open on transient network error
+      }
     }
 
     // Module-guarded pages check the module's role/permission allow-list.

@@ -3037,6 +3037,48 @@ export const ownerApi = {
   hotel(id) {
     return api.get(`${v1}/owner/hotels/${id}`);
   },
+  createHotel(data) {
+    return api.post(`${v1}/owner/hotels`, data);
+  },
+  updateHotel(id, data) {
+    return api.put(`${v1}/owner/hotels/${id}`, data);
+  },
+  bookingRequests(params) {
+    return api.get(`${v1}/owner/booking-requests`, { params });
+  },
+  subscriptions(params) {
+    return api.get(`${v1}/owner/subscriptions`, { params });
+  },
+  plans() {
+    return api.get(`${v1}/owner/plans`);
+  },
+  payments(params) {
+    return api.get(`${v1}/owner/payments`, { params });
+  },
+  notifications(params) {
+    return api.get(`${v1}/owner/notifications`, { params });
+  },
+  auditLogs(params) {
+    return api.get(`${v1}/owner/audit-logs`, { params });
+  },
+  revenueAnalytics(params) {
+    return api.get(`${v1}/owner/revenue-analytics`, { params });
+  },
+  systemMonitoring() {
+    return api.get(`${v1}/owner/system-monitoring`);
+  },
+  roleManagement(params) {
+    return api.get(`${v1}/owner/role-management`, { params });
+  },
+  updateOwnedUser(id, data) {
+    return api.put(`${v1}/owner/role-management/users/${id}`, data);
+  },
+  platformSettings() {
+    return api.get(`${v1}/owner/platform-settings`);
+  },
+  updatePlatformSettings(data) {
+    return api.put(`${v1}/owner/platform-settings`, data);
+  },
 };
 
 export const ownerMarketingApi = {

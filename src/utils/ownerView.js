@@ -62,3 +62,14 @@ export function ownerHotelFeatures() {
     return null
   }
 }
+
+/**
+ * Returns true when an owner-panel module feature is enabled for the currently
+ * viewed hotel. When no feature list is stored, default to enabled (legacy).
+ */
+export function ownerHasFeature(feature) {
+  const features = ownerHotelFeatures()
+  if (!features) return true
+  return features.includes(feature)
+}
+

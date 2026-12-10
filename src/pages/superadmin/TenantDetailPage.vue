@@ -476,8 +476,9 @@ const featureGroups = computed(() => {
   const proc = t('superadmin.procurement')
   const comm = t('superadmin.communication')
   const ent = t('superadmin.enterpriseGroup')
+  const owner = t('superadmin.ownerPanelGroup') || 'Owner Panel'
   const groups = {
-    [coreOps]: [], [fb]: [], [ops]: [], [proc]: [], [comm]: [], [ent]: [],
+    [coreOps]: [], [fb]: [], [ops]: [], [proc]: [], [comm]: [], [ent]: [], [owner]: [],
   }
   const grouping = {
     reservations: coreOps, rooms: coreOps, guests: coreOps,
@@ -489,6 +490,10 @@ const featureGroups = computed(() => {
     requisitions: proc, purchase_orders: proc, goods_received: proc,
     issue_reports: comm, messages: comm, statuses: comm,
     owner_portal: ent, multi_hotel: ent, advanced_analytics: ent,
+    owner_dashboard: owner, owner_booking_requests: owner, owner_listed_properties: owner,
+    owner_subscriptions: owner, owner_payments_management: owner, owner_plans_pricing: owner,
+    owner_revenue_analytics: owner, owner_role_management: owner, owner_notifications: owner,
+    owner_system_monitoring: owner, owner_audit_logs: owner, owner_platform_settings: owner,
   }
   allFeatureKeys.value.forEach((key) => {
     const group = grouping[key] || coreOps

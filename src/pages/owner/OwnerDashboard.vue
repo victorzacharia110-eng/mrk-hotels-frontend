@@ -21,121 +21,39 @@
     <!-- Rendered only once the dashboard data has arrived -->
     <template v-else-if="data">
       <!-- Top: owner portfolio figures represented as stay-view style bars -->
-      <div class="card sv-card">
-        <div class="sv-card-head"><h2><i class="fas fa-hotel"></i> {{ $t('owner.dashboardTitle') }}</h2></div>
-        <div class="sv-bar-row">
-          <span class="sv-row-label"><i class="fas fa-building"></i> {{ $t('owner.myHotels') }}</span>
-          <div class="sv-track">
-            <div class="sv-bar bar-blue" :style="{ width: pctOf(data.hotels_total, data.hotels_total) + '%' }">
-              <span class="sv-bar-label">{{ data.hotels_total }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="sv-bar-row">
-          <span class="sv-row-label"><i class="fas fa-dollar-sign"></i> {{ $t('owner.revenue30d') }}</span>
-          <div class="sv-track">
-            <div class="sv-bar bar-green" :style="{ width: pctOf(data.revenue_30_days, data.revenue_total) + '%' }">
-              <span class="sv-bar-label">{{ curCode() }} {{ data.revenue_30_days.toLocaleString() }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="sv-bar-row">
-          <span class="sv-row-label"><i class="fas fa-percent"></i> {{ $t('owner.avgOccupancy') }}</span>
-          <div class="sv-track">
-            <div class="sv-bar bar-blue" :style="{ width: Math.min(100, Number(data.avg_occupancy) || 0) + '%' }">
-              <span class="sv-bar-label">{{ data.avg_occupancy }}%</span>
-            </div>
-          </div>
-        </div>
-        <div class="sv-bar-row">
-          <span class="sv-row-label"><i class="fas fa-users"></i> {{ $t('owner.guestsInHouse') }}</span>
-          <div class="sv-track">
-            <div class="sv-bar bar-green" :style="{ width: pctOf(data.guests_in_house, data.rooms_total) + '%' }">
-              <span class="sv-bar-label">{{ data.guests_in_house }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="sv-bar-row">
-          <span class="sv-row-label"><i class="fas fa-calendar-check"></i> {{ $t('owner.activeReservations') }}</span>
-          <div class="sv-track">
-            <div class="sv-bar bar-green" :style="{ width: pctOf(data.active_reservations, data.rooms_total) + '%' }">
-              <span class="sv-bar-label">{{ data.active_reservations }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="sv-bar-row">
-          <span class="sv-row-label"><i class="fas fa-door-open"></i> {{ $t('owner.roomsTotal') }}</span>
-          <div class="sv-track">
-            <div class="sv-bar bar-blue" :style="{ width: pctOf(data.rooms_total, data.rooms_total) + '%' }">
-              <span class="sv-bar-label">{{ data.rooms_total }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom: the owner's admin-style overview (KPIs + per-hotel comparison) -->
       <div class="owner-overview">
-        <!-- KPI cards summarising the owner's hotel portfolio -->
         <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-icon"><i class="fas fa-hotel"></i></div>
-            <div>
-              <span class="stat-value">{{ data.hotels_total }}</span
-              ><span class="stat-label">{{ $t('owner.myHotels') }}</span>
-            </div>
+          <div class="stat-card" v-if="can('owner_listed_properties')">
+            <div class="stat-icon"><i class="fas fa-building"></i></div>
+            <div><span class="stat-value">{{ data.properties_subscribed ?? data.hotels_total }}</span><span class="stat-label">{{ $t('owner.propertiesSubscribed') }}</span></div>
           </div>
-          <div class="stat-card">
-            <div class="stat-icon revenue"><i class="fas fa-dollar-sign"></i></div>
-            <div>
-              <span class="stat-value">{{ curCode() }} {{ data.revenue_30_days.toLocaleString() }}</span
-              ><span class="stat-label">{{ $t('owner.revenue30d') }}</span>
-            </div>
+          <div class="stat-card" v-if="can('owner_listed_properties')">
+            <div class="stat-icon guests"><i class="fas fa-hourglass-half"></i></div>
+            <div><span class="stat-value">{{ data.properties_on_trial ?? 0 }}</span><span class="stat-label">{{ $t('owner.propertiesOnTrial') }}</span></div>
           </div>
-          <div class="stat-card">
-            <div class="stat-icon active"><i class="fas fa-bed"></i></div>
-            <div>
-              <span class="stat-value">{{ data.avg_occupancy }}%</span
-              ><span class="stat-label">{{ $t('owner.avgOccupancy') }}</span>
-            </div>
+          <div class="stat-card" v-if="can('owner_booking_requests')">
+            <div class="stat-icon bookings"><i class="fas fa-inbox"></i></div>
+            <div><span class="stat-value">{{ data.properties_on_request ?? 0 }}</span><span class="stat-label">{{ $t('owner.propertiesOnRequest') }}</span></div>
           </div>
-          <div class="stat-card">
-            <div class="stat-icon guests"><i class="fas fa-users"></i></div>
-            <div>
-              <span class="stat-value">{{ data.guests_in_house }}</span
-              ><span class="stat-label">{{ $t('owner.guestsInHouse') }}</span>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon bookings"><i class="fas fa-calendar-check"></i></div>
-            <div>
-              <span class="stat-value">{{ data.active_reservations }}</span
-              ><span class="stat-label">{{ $t('owner.activeReservations') }}</span>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon rooms"><i class="fas fa-door-open"></i></div>
-            <div>
-              <span class="stat-value">{{ data.rooms_total }}</span
-              ><span class="stat-label">{{ $t('owner.roomsTotal') }}</span>
-            </div>
+          <div class="stat-card" v-if="can('owner_revenue_analytics') || can('owner_dashboard')">
+            <div class="stat-icon revenue"><i class="fas fa-sack-dollar"></i></div>
+            <div><span class="stat-value">{{ curCode() }} {{ (data.revenue_total || 0).toLocaleString() }}</span><span class="stat-label">{{ $t('owner.revenueSummary') }}</span></div>
           </div>
           <router-link class="stat-card marketing-stat" :to="{ name: 'owner-marketing' }">
             <div class="stat-icon marketing"><i class="fas fa-bullhorn"></i></div>
             <div>
-              <span class="stat-value">{{ marketingPending }}</span
-              ><span class="stat-label">{{ $t('owner.marketingPending') }}</span>
-              <span class="marketing-link"
-                >{{ $t('owner.marketingReview') }} <i class="fas fa-arrow-right"></i
-              ></span>
+              <span class="stat-value">{{ marketingPending }}</span>
+              <span class="stat-label">{{ $t('owner.marketingPending') }}</span>
+              <span class="marketing-link">{{ $t('owner.marketingReview') }} <i class="fas fa-arrow-right"></i></span>
             </div>
           </router-link>
         </div>
 
         <!-- Side-by-side comparison of every hotel the owner manages -->
-        <div class="card">
+        <div class="card" v-if="can('owner_listed_properties')">
           <div class="card-head-row">
             <h2 class="card-title">
-              <i class="fas fa-building"></i> {{ $t('owner.hotelsComparison') }}
+              <i class="fas fa-building"></i> {{ $t('owner.listedProperties') }}
             </h2>
             <TableExportButton
               filename="owner-hotels"
@@ -214,6 +132,7 @@ import { useNotificationStore } from '@/stores/notifications'
 import TableExportButton from '@/components/TableExportButton.vue'
 import AlertModal from '@/components/AlertModal.vue'
 import { setOwnerHotel } from '@/utils/ownerView'
+import { useOwnerModules, ownerCan, setOwnerModules } from '@/utils/ownerModules'
 
 import { useTenantCurrency } from '@/utils/currency'
 
@@ -226,6 +145,8 @@ const data = ref(null)
 const loading = ref(false)
 const error = ref('')
 const marketingPending = ref(0)
+useOwnerModules()
+const can = (f) => ownerCan(f)
 
 /**
  * Remembers the chosen hotel in localStorage so the app panel opens in its
@@ -255,6 +176,7 @@ async function load() {
   try {
     const res = await ownerApi.dashboard()
     data.value = res.data
+    setOwnerModules(res.data?.owner_modules || null)
   } catch (err) {
     error.value = err.response?.data?.message || t('owner.loadError')
   } finally {
