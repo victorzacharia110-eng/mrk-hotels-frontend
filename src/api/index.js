@@ -3043,6 +3043,18 @@ export const ownerApi = {
   updateHotel(id, data) {
     return api.put(`${v1}/owner/hotels/${id}`, data);
   },
+  integrations(id) { return api.get(`${v1}/owner/hotels/${id}/integrations`); },
+  createIntegration(id,data) { return api.post(`${v1}/owner/hotels/${id}/integrations`, data); },
+  updateIntegration(id,integrationId,data) { return api.put(`${v1}/owner/hotels/${id}/integrations/${integrationId}`, data); },
+  deleteIntegration(id,integrationId) { return api.delete(`${v1}/owner/hotels/${id}/integrations/${integrationId}`); },
+  licenses(id) { return api.get(`${v1}/owner/hotels/${id}/licenses`); },
+  createLicense(id,data) { return api.post(`${v1}/owner/hotels/${id}/licenses`, data); },
+  updateLicense(id,licenseId,data) { return api.put(`${v1}/owner/hotels/${id}/licenses/${licenseId}`, data); },
+  deleteLicense(id,licenseId) { return api.delete(`${v1}/owner/hotels/${id}/licenses/${licenseId}`); },
+  revenueExpenses(id) { return api.get(`${v1}/owner/hotels/${id}/revenue-expenses`); },
+  createRevenueExpense(id,data) { return api.post(`${v1}/owner/hotels/${id}/revenue-expenses`, data); },
+  updateRevenueExpense(id,entryId,data) { return api.put(`${v1}/owner/hotels/${id}/revenue-expenses/${entryId}`, data); },
+  deleteRevenueExpense(id,entryId) { return api.delete(`${v1}/owner/hotels/${id}/revenue-expenses/${entryId}`); },
   bookingRequests(params) {
     return api.get(`${v1}/owner/booking-requests`, { params });
   },

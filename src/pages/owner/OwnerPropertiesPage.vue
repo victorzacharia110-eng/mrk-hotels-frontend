@@ -98,10 +98,18 @@
           <label><span>{{ $t('owner.contactPerson') }}</span><input v-model.trim="form.contact_person" class="input" /></label>
           <label><span>{{ $t('owner.email') }}</span><input v-model.trim="form.email" type="email" class="input" /></label>
           <label><span>{{ $t('owner.phone') }}</span><input v-model.trim="form.phone" class="input" /></label>
-          <label><span>{{ $t('owner.location') }}</span><input v-model.trim="form.city" class="input" placeholder="City" /></label>
-          <label><span>{{ $t('owner.region') || 'Region' }}</span><input v-model.trim="form.region" class="input" /></label>
-          <label><span>{{ $t('owner.country') || 'Country' }}</span><input v-model.trim="form.country" class="input" /></label>
           <label><span>{{ $t('owner.subscriptionPlan') }}</span><input v-model.trim="form.subscription_plan" class="input" placeholder="trial / starter / growth / enterprise" /></label>
+          <div class="address-block">
+            <button type="button" class="btn btn-secondary btn-sm" @click="showAddress = !showAddress"><i class="fas" :class="showAddress ? 'fa-chevron-up':'fa-location-dot'"></i> {{ showAddress ? 'Hide address details' : 'Add address details (optional)' }}</button>
+            <div v-if="showAddress" class="address-grid">
+              <label><span>Address</span><input v-model.trim="form.address" class="input" /></label>
+              <label><span>City</span><input v-model.trim="form.city" class="input" /></label>
+              <label><span>{{ $t('owner.region') || 'Region' }}</span><input v-model.trim="form.region" class="input" /></label>
+              <label><span>District</span><input v-model.trim="form.district" class="input" /></label>
+              <label><span>Country</span><input v-model.trim="form.country" class="input" /></label>
+              <label><span>Postal Address</span><input v-model.trim="form.postal_address" class="input" /></label>
+            </div>
+          </div>
           <div class="modal-actions">
             <button type="button" class="btn btn-secondary" @click="showAdd=false">{{ $t('common.cancel') }}</button>
             <button type="submit" class="btn btn-primary" :disabled="saving">{{ saving ? $t('common.saving') : $t('common.save') }}</button>
@@ -134,7 +142,8 @@ const sortBy = ref('name')
 const showAdd = ref(false)
 const saving = ref(false)
 const formError = ref('')
-const form = ref({ hotel_name:'', property_type:'hotel', contact_person:'', email:'', phone:'', city:'', region:'', country:'', subscription_plan:'trial' })
+const showAddress = ref(false)
+const form = ref({ hotel_name:'', property_type:'hotel', contact_person:'', email:'', phone:'', city:'', region:'', country:'', address:'', district:'', postal_address:'', subscription_plan:'trial' })
 
 const planOptions = computed(() => [...new Set((data.value?.hotels||[]).map(h=>h.subscription_plan).filter(Boolean))].sort())
 const regionOptions = computed(() => [...new Set((data.value?.hotels||[]).map(h=>h.region||h.city).filter(Boolean))].sort())
@@ -175,7 +184,7 @@ async function createProperty() {
   try {
     await ownerApi.createHotel(form.value)
     showAdd.value = false
-    form.value = { hotel_name:'', property_type:'hotel', contact_person:'', email:'', phone:'', city:'', region:'', country:'', subscription_plan:'trial' }
+    form.value = { hotel_name:'', property_type:'hotel', contact_person:'', email:'', phone:'', city:'', region:'', country:'', address:'', district:'', postal_address:'', subscription_plan:'trial' }; showAddress.value=false
     await load()
   } catch (err) {
     formError.value = err.response?.data?.message || 'Failed to create property.'
@@ -218,4 +227,6 @@ onMounted(load)
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .form-grid label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:#334155}
 .modal-actions{display:flex;justify-content:flex-end;gap:10px;grid-column:1/-1;margin-top:6px}
+.address-block{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding:10px 0}
+.address-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 </style>
