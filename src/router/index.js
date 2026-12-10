@@ -972,9 +972,8 @@ router.beforeEach(async (to) => {
           setOwnerModules(res.data?.owner_modules || null)
         }
         if (!ownerCan(to.meta.ownerFeature)) {
-        if (to.meta.ownerFeature === 'owner_dashboard') return { path: '/owner/profile' }
-        return { path: '/owner' }
-      }
+          return ownerCan('owner_dashboard') ? { path: '/owner' } : { path: '/owner/profile' }
+        }
       } catch {
         // fail-open on transient network error
       }
