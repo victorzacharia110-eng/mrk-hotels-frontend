@@ -356,26 +356,28 @@ const unitOptions = computed(() => {
 async function addUnit() {
   const u = newUnit.value.trim()
   if (!u) return
-  customUnits.value = Array.from(new Set([...customUnits.value, u]))
-  persistCustomUnits()
+  error.value = ''
   try {
     await unitsApi.store({ unit: u })
+    customUnits.value = Array.from(new Set([...customUnits.value, u]))
+    persistCustomUnits()
     await refreshUnits()
-  } catch {
-    // Local fallback already applied; the registry write needs level 70.
+    newUnit.value = ''
+  } catch (e) {
+    error.value = e.response?.data?.message || t('common.error')
   }
-  newUnit.value = ''
 }
 async function removeUnit(u) {
-  customUnits.value = customUnits.value.filter((x) => String(x).toUpperCase() !== String(u).toUpperCase())
-  persistCustomUnits()
+  error.value = ''
   const reg = registeredUnits.value.find((r) => String(r.unit).toUpperCase() === String(u).toUpperCase())
   try {
     if (reg) await unitsApi.destroy(reg.unit_id)
-  } catch {
-    // ignore
+    customUnits.value = customUnits.value.filter((x) => String(x).toUpperCase() !== String(u).toUpperCase())
+    persistCustomUnits()
+    registeredUnits.value = registeredUnits.value.filter((r) => r.unit_id !== reg?.unit_id)
+  } catch (e) {
+    error.value = e.response?.data?.message || t('common.error')
   }
-  registeredUnits.value = registeredUnits.value.filter((r) => r.unit_id !== reg?.unit_id)
 }
 
 // Currency types offered on item master data (mirrors the finance registry).
