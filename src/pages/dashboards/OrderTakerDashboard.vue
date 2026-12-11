@@ -239,19 +239,16 @@
             </div>
           </div>
 
-          <!-- PDF order pad: the amount block sits on the left and the action on
-             the right. Per the order-pad review, the two labels are swapped:
-             the amount block reads Send Order and the action button reads Total. -->
           <div class="order-send-row">
             <div class="total-bar">
-              <span>{{ $t('orderTaker.send') }}</span>
+              <span>{{ $t('orderTaker.total') }}</span>
               <strong>{{ curCode() }} {{ money(grandTotal) }}</strong>
             </div>
             <button type="button" class="send-btn" :disabled="!pendingLineCount || sending || selectingTable"
               @click="sendOrder">
               <i v-if="sending" class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>
               <i v-else class="fas fa-paper-plane" aria-hidden="true"></i>
-              {{ sending ? $t('orderTaker.sending') : $t('orderTaker.total') }}
+              {{ sending ? $t('orderTaker.sending') : $t('orderTaker.sendOrder') }}
             </button>
           </div>
         </div>
@@ -1870,6 +1867,7 @@ async function pay(method, provider = null) {
     payMethod.value = ''
     payProvider.value = ''
     await loadOpenOrders()
+    await loadDeptOrders()
     settleNextQueued()
   } catch (err) {
     openError.value = err.response?.data?.message || t('common.actionFailed')
@@ -1910,6 +1908,7 @@ async function billToRoom(order) {
     sentToast.value = t('orders.billedToRoom')
     setTimeout(() => (sentToast.value = ''), 3000)
     await loadOpenOrders()
+    await loadDeptOrders()
   } catch (err) {
     openError.value = err.response?.data?.message || t('common.actionFailed')
   }
@@ -2040,7 +2039,7 @@ async function loadDeptOrders() {
     }
   }
   deptOrders.value = merged.filter(
-    (order) => !['completed', 'cancelled'].includes(order.status) && order.payment_status !== 'paid',
+    (order) => !['completed', 'cancelled', 'merged'].includes(order.status) && order.payment_status === 'unpaid',
   )
 }
 

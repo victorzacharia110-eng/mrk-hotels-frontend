@@ -330,8 +330,8 @@ const { t } = useI18n()
 const workingDateStore = useWorkingDateStore()
 const auth = useAuthStore()
 const printStore = usePrintSettingsStore()
-const { selectedOutlet, shelfId } = useOutletContext()
-const outletId = computed(() => selectedOutlet.value?.outlet_id || undefined)
+const { selectedOutlet, selectedStore, shelfId } = useOutletContext()
+const outletId = computed(() => selectedStore.value?.outlet_id || selectedOutlet.value?.outlet_id || undefined)
 
 const grns = ref([])
 const { q, status, statuses, paged } = useClientTable(grns, {
