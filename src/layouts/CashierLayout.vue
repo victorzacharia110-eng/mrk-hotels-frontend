@@ -445,7 +445,7 @@
     <!-- Day Close reminder: a new calendar day started or orders are still
          unsettled, so staff can settle them or continue taking orders. The
          modal is shared with the other panels so it can never appear twice. -->
-    <DayCloseReminderModal proceed-route="cashier-day-close"
+    <DayCloseReminderModal v-if="!gateOpen && selectedOutlet" proceed-route="cashier-day-close"
       :can-proceed-roles="DAY_CLOSE_ROLES" :role="authStore.user?.user_role" />
   </div>
 </template>
@@ -543,6 +543,7 @@ function toggleSidebar() {
 
 watch(() => route.path, () => {
   mobileOpen.value = false
+  sidebarCollapsed.value = true
   // Keep the parent group open so the active item stays visible (exclusive:
   // navigating to another group's page expands that group instead).
   if (route.path.startsWith('/cashier/item-lookup') || route.path.startsWith('/cashier/ingredients')

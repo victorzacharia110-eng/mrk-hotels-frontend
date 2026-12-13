@@ -195,6 +195,7 @@
     <!-- Review item 18: the inventory manager closes the same business date
          as the cashier, so this panel gets the shared Day Close reminder. -->
     <DayCloseReminderModal
+      v-if="!outletGateOpen && selectedOutlet"
       proceed-route="store-day-close"
       :can-proceed-roles="DAY_CLOSE_ROLES"
       :role="authStore.user?.user_role"
@@ -439,6 +440,7 @@ function toggleSidebar() {
 
 watch(() => route.fullPath, () => {
   mobileOpen.value = false
+  sidebarCollapsed.value = true
   profileOpen.value = false
 })
 

@@ -96,7 +96,7 @@ describe('RequisitionPage out-of-stock warning', () => {
     await flushPromises()
 
     expect(wrapper.vm.outOfStockNotice).toBe(null)
-    expect(wrapper.vm.modal).toBe('notify')
+    expect(wrapper.vm.showNotify).toBe(true)
   })
 
   it('warns after sending a draft and then continues to notify', async () => {
@@ -115,7 +115,7 @@ describe('RequisitionPage out-of-stock warning', () => {
     wrapper.vm.dismissOutOfStock()
     await flushPromises()
 
-    expect(wrapper.vm.modal).toBe('notify')
+    expect(wrapper.vm.showNotify).toBe(true)
     expect(wrapper.vm.notifyIndent.indent_id).toBe('indent-1')
   })
 
@@ -131,7 +131,7 @@ describe('RequisitionPage out-of-stock warning', () => {
     await flushPromises()
 
     expect(wrapper.vm.outOfStockNotice).toBe(null)
-    expect(wrapper.vm.modal).toBe('notify')
+    expect(wrapper.vm.showNotify).toBe(true)
   })
 
   it('lists completed requisitions for the selected business date without a search box', async () => {

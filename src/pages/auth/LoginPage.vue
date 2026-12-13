@@ -24,7 +24,7 @@
 
       <!-- Sign-in mode switcher: classic password form vs. iPOS-style PIN keypad.
            Hidden while an OTP challenge is pending so it can't wipe it. -->
-      <div v-if="savedProfiles.length && mode === 'password' && !deviceVerify.required" class="saved-profiles">
+      <div v-if="savedProfiles.length && !deviceVerify.required" class="saved-profiles">
         <div class="saved-profiles-head">
           <span class="saved-label">{{ $t('auth.savedProfiles') }}</span>
           <button type="button" class="saved-profile add-profile" :disabled="loading" @click="addAccount">
@@ -159,6 +159,11 @@
 
       <!-- PIN sign-in mode: just the 4-digit PIN entered via the on-screen keypad; auto-submits at 4 digits -->
       <div v-if="mode === 'pin' && canUsePin && !deviceVerify.required" class="pin-mode">
+        <div class="form-group pin-identifier">
+          <label>{{ $t('auth.pinIdentifier') }}</label>
+          <input v-model.trim="pinForm.identifier" type="text" autocomplete="username"
+            :placeholder="$t('auth.pinIdentifierPlaceholder')" />
+        </div>
         <!-- 4-dot progress indicator; dots fill as PIN digits are entered -->
         <div class="pin-dots">
           <span v-for="i in 4" :key="i" class="pin-dot" :class="{ filled: pinForm.pin.length >= i }"></span>
@@ -231,8 +236,8 @@ const showPw = ref(false)
 
 // Sign-in mode: 'password' (classic form) or 'pin' (iPOS-style keypad).
 const mode = ref('password')
-// PIN-mode model: the 4-digit PIN (no identifier — PINs are globally unique).
-const pinForm = ref({ pin: '' })
+// PIN-mode model: an optional email/registration number plus the 4-digit PIN.
+const pinForm = ref({ identifier: '', pin: '' })
 // Keypad digit keys 1-9; the bottom row (clear, 0, backspace) is rendered separately.
 const keypadDigits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 
@@ -295,6 +300,7 @@ function selectProfile(profile) {
   form.value.email = profile.email
   form.value.property_code = profile.property_code || ''
   form.value.password = ''
+  pinForm.value.identifier = profile.email
   profileQuery.value = profile.email
   showProfileList.value = false
   serverErrors.value = []
@@ -307,6 +313,7 @@ function addAccount() {
   form.value.email = ''
   form.value.password = ''
   form.value.property_code = ''
+  pinForm.value.identifier = ''
   profileQuery.value = ''
   showProfileList.value = false
   nextTick(() => emailInput.value?.focus())
@@ -443,6 +450,9 @@ function switchMode(m) {
   errors.value = {}
   serverErrors.value = []
   pinForm.value.pin = ''
+  if (m === 'pin' && !pinForm.value.identifier) {
+    pinForm.value.identifier = form.value.email || savedProfiles.value[0]?.email || ''
+  }
   deviceVerify.value = {
     required: false,
     challenge: '',
@@ -494,7 +504,8 @@ async function submitPin() {
 
   loading.value = true
   try {
-    await authStore.loginPin({ pin: pinForm.value.pin })
+    const identifier = pinForm.value.identifier.trim()
+    await authStore.loginPin({ pin: pinForm.value.pin, ...(identifier ? { identifier } : {}) })
     sessionStore.start()
     const redirect = route.query.redirect
     if (redirect) {

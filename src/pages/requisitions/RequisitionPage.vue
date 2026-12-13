@@ -33,7 +33,7 @@
       </button>
     </div>
 
-    <!-- Toolbar: one business date, outlet and Pending/Complete filter -->
+    <!-- Toolbar: one business date, outlet and status filter -->
     <div class="rq-toolbar">
       <CalendarInput v-model="businessDate" :clearable="false" @change="reload" />
       <select v-model="outletFilter" class="rq-select" @change="reload">
@@ -42,14 +42,12 @@
           {{ outlet.name }}
         </option>
       </select>
-      <div class="rq-segmented">
-        <button :class="{ on: statusFilter === 'pending' }" @click="setStatusFilter('pending')">
-          {{ $t('requisitionPanel.statusPending') }}
-        </button>
-        <button :class="{ on: statusFilter === 'complete' }" @click="setStatusFilter('complete')">
-          {{ $t('requisitionPanel.statusComplete') }}
-        </button>
-      </div>
+      <select v-model="statusFilter" class="rq-select" @change="setStatusFilter(statusFilter)">
+        <option value="all">{{ $t('common.all') }}</option>
+        <option value="draft">{{ $t('requisitionPanel.statusDraft') }}</option>
+        <option value="pending">{{ $t('requisitionPanel.statusPending') }}</option>
+        <option value="complete">{{ $t('requisitionPanel.statusComplete') }}</option>
+      </select>
       <span v-if="restricted" class="rq-dept-badge"><i class="fas fa-building"></i> {{ deptName }}</span>
     </div>
 
@@ -122,7 +120,7 @@
                 v-model="line.item_id"
                 :options="itemOptions"
                 :force-search="true"
-                :placeholder="$t('common.select')"
+                :placeholder="$t('requisitionPanel.selectItem')"
                 :empty-label="$t('requisitionPanel.noDeptItems')"
                 empty-as-hint
               >
@@ -138,7 +136,7 @@
               <span class="rq-si-unit">{{ unitOf(line.item_id) }}</span>
               <button class="rq-x" @click="form.lines.splice(idx, 1)">×</button>
             </div>
-            <button class="rq-btn sm ghost" @click="form.lines.push({ item_id: availableItems[0]?.item_id || null, quantity: 1 })">
+            <button class="rq-btn sm ghost" @click="form.lines.push({ item_id: null, quantity: 1 })">
               <i class="fas fa-plus"></i> {{ $t('requisitionPanel.addLine') }}
             </button>
           </div>
@@ -196,7 +194,7 @@
 
     <!-- Out-of-stock warning: the request is already submitted, but the
          department is now waiting for the store to replenish these lines. -->
-    <div v-if="outOfStockNotice" class="rq-overlay" @click.self="dismissOutOfStock">
+    <div v-if="outOfStockNotice" class="rq-overlay top" @click.self="dismissOutOfStock">
       <div class="rq-modal">
         <div class="rq-modal-head">
           <h3><i class="fas fa-triangle-exclamation"></i> {{ $t('requisitionPanel.outOfStockTitle') }}</h3>
@@ -221,11 +219,11 @@
     </div>
 
     <!-- Notify modal (send the requisition by e-mail and/or SMS) -->
-    <div v-if="modal === 'notify'" class="rq-overlay" @click.self="modal = null">
+    <div v-if="showNotify" class="rq-overlay top" @click.self="showNotify = false">
       <div class="rq-modal">
         <div class="rq-modal-head">
           <h3><i class="fas fa-paper-plane"></i> {{ $t('requisitionPanel.notifyTitle') }} — {{ notifyIndent?.indent_number }}</h3>
-          <button class="rq-x" @click="modal = null">×</button>
+          <button class="rq-x" @click="showNotify = false">×</button>
         </div>
         <div class="rq-modal-body">
           <div v-if="notifyErr" class="rq-banner bad">{{ notifyErr }}</div>
@@ -248,7 +246,7 @@
           <p v-else class="rq-hint">{{ $t('requisitionPanel.bothHint') }}</p>
         </div>
         <div class="rq-modal-foot">
-          <button class="rq-btn ghost" @click="modal = null">{{ $t('common.cancel') }}</button>
+          <button class="rq-btn ghost" @click="showNotify = false">{{ $t('common.cancel') }}</button>
           <button class="rq-btn primary" :disabled="notifySending" @click="submitNotify">
             <i class="fas fa-paper-plane"></i> {{ notifySending ? $t('common.saving') : $t('requisitionPanel.send') }}
           </button>
@@ -282,6 +280,18 @@
           <button class="rq-x" @click="modal = null">×</button>
         </div>
         <div class="rq-modal-body">
+          <div class="rq-letterhead">
+            <div class="rq-letterhead-main">
+              <h2>{{ hotelName }}</h2>
+              <p v-if="hotelAddressLine">{{ hotelAddressLine }}</p>
+              <p v-if="hotelContactLine">{{ hotelContactLine }}</p>
+              <p v-if="hotelTaxLine" class="rq-letterhead-tax">{{ hotelTaxLine }}</p>
+            </div>
+            <div class="rq-letterhead-doc">
+              <strong>{{ $t('requisitionPanel.title') }}</strong>
+              <span>{{ editing?.indent_number }}</span>
+            </div>
+          </div>
           <div class="rq-meta">
             <span><strong>{{ $t('requisitionPanel.businessDate') }}:</strong> {{ businessDateOf(editing) }}</span>
             <span><strong>{{ $t('requisitionPanel.department') }}:</strong> {{ editing?.department_name || '—' }}</span>
@@ -292,7 +302,7 @@
             <span v-if="editing?.notes"><strong>{{ $t('requisitionPanel.notes') }}:</strong> {{ editing.notes }}</span>
             <span v-if="editing?.void_reason"><strong>{{ $t('requisitionPanel.reasonTitle') }}:</strong> {{ editing.void_reason }}</span>
           </div>
-          <div v-if="editing" class="rq-detail-actions">
+          <div v-if="editing" class="rq-detail-actions no-print">
             <template v-if="canEdit(editing)">
               <button class="rq-btn sm ghost" @click="openEdit(editing)"><i class="fas fa-pen"></i> {{ $t('requisitionPanel.edit') }}</button>
               <button class="rq-btn sm ok" @click="send(editing)"><i class="fas fa-paper-plane"></i> {{ $t('requisitionPanel.send') }}</button>
@@ -342,7 +352,7 @@
             </table>
           </div>
         </div>
-        <div class="rq-modal-foot">
+        <div class="rq-modal-foot no-print">
           <button class="rq-btn ghost" @click="modal = null">{{ $t('common.cancel') }}</button>
           <button class="rq-btn ghost" @click="emailDetail"><i class="fas fa-paper-plane"></i> {{ $t('requisitionPanel.notify') }}</button>
           <button class="rq-btn primary" @click="printDetail"><i class="fas fa-print"></i> {{ $t('requisitionPanel.print') }}</button>
@@ -362,6 +372,7 @@ import CalendarInput from '@/components/CalendarInput.vue'
 import { useWorkingDateStore } from '@/stores/workingDate'
 import { usePrintSettingsStore } from '@/stores/printSettings'
 import { printElementSilently } from '@/utils/reportPrint'
+import { getOfficialHeader } from '@/utils/officialHeader'
 import { selectedOutlet, outlets, useOutletContext } from '@/composables/useOutletContext'
 import { formatMoney } from '@/utils/currency'
 
@@ -438,6 +449,8 @@ const reasonText = ref('')
 // Notify (send by e-mail / SMS / both) — a requisition can be pushed to a
 // recipient on demand. `notifyIndent` is the requisition being sent, and
 // `notifyChannel` picks the transport.
+const showNotify = ref(false)
+const hotelHeader = ref({})
 const notifyIndent = ref(null)
 const notifyChannel = ref('email')
 const notifyTo = ref('')
@@ -448,6 +461,23 @@ const notifyErr = ref('')
 // waiting on. `notifyAfterWarning` continues the normal notify prompt.
 const outOfStockNotice = ref(null)
 const notifyAfterWarning = ref(null)
+
+const hotelName = computed(() => hotelHeader.value.name || auth.user?.tenant?.hotel_name || 'MRK Hotels')
+const hotelAddressLine = computed(() =>
+  [hotelHeader.value.address, hotelHeader.value.city, hotelHeader.value.country].filter(Boolean).join(', '),
+)
+const hotelContactLine = computed(() =>
+  [
+    hotelHeader.value.phone ? `Tel: ${hotelHeader.value.phone}` : '',
+    hotelHeader.value.email ? `Email: ${hotelHeader.value.email}` : '',
+  ].filter(Boolean).join(' · '),
+)
+const hotelTaxLine = computed(() =>
+  [
+    hotelHeader.value.tin ? `TIN: ${hotelHeader.value.tin}` : '',
+    hotelHeader.value.vrn ? `VRN: ${hotelHeader.value.vrn}` : '',
+  ].filter(Boolean).join(' · '),
+)
 
 const channels = [
   { key: 'email', label: 'common.email', icon: 'fas fa-envelope' },
@@ -460,10 +490,16 @@ const items = ref([])
 const form = reactive({ department_id: null, notes: '', lines: [{ item_id: null, quantity: 1 }] })
 const supplyLines = ref([])
 
-const pendingStatuses = ['draft', 'pending']
+const allStatuses = ['draft', 'pending', 'forwarded', 'approved', 'fulfilled', 'rejected', 'voided']
 const completeStatuses = ['forwarded', 'approved', 'fulfilled', 'rejected', 'voided']
+const filterStatuses = {
+  all: allStatuses,
+  draft: ['draft'],
+  pending: ['pending'],
+  complete: completeStatuses,
+}
 const tabStatuses = computed(() => {
-  let statuses = statusFilter.value === 'complete' ? completeStatuses : pendingStatuses
+  let statuses = filterStatuses[statusFilter.value] || allStatuses
   if (tab.value === 'inbox' || tab.value === 'received') statuses = statuses.filter((s) => s !== 'draft')
   if (tab.value === 'forward') statuses = statuses.filter((s) => ['forwarded', 'approved', 'fulfilled'].includes(s))
   return statuses
@@ -684,7 +720,7 @@ function openCreate() {
   Object.assign(form, {
     department_id: restricted.value ? myDepartmentId.value : (departments.value[0]?.department_id || null),
     notes: '',
-    lines: availableItems.value.length ? [{ item_id: availableItems.value[0].item_id, quantity: 1 }] : [{ item_id: null, quantity: 1 }],
+    lines: [{ item_id: null, quantity: 1 }],
   })
   editing.value = null
   modal.value = 'create'
@@ -697,7 +733,7 @@ function openEdit(indent) {
   Object.assign(form, {
     department_id: indent.department_id || myDepartmentId.value,
     notes: indent.notes || '',
-    lines: lines.length ? lines : [{ item_id: availableItems.value[0]?.item_id || null, quantity: 1 }],
+    lines: lines.length ? lines : [{ item_id: null, quantity: 1 }],
   })
   modal.value = 'edit'
 }
@@ -906,6 +942,7 @@ async function cancelRequisition(indent, reason) {
 function openDetail(indent) {
   editing.value = indent
   modal.value = 'detail'
+  getOfficialHeader().then((header) => { hotelHeader.value = header })
 }
 
 function printDetail() {
@@ -943,7 +980,7 @@ function openNotify(indent) {
   notifyChannel.value = 'email'
   notifyTo.value = ''
   notifyErr.value = ''
-  modal.value = 'notify'
+  showNotify.value = true
 }
 
 // Kept for the detail footer button; routes through the channel-aware dialog.
@@ -965,10 +1002,8 @@ async function submitNotify() {
       notifyChannel.value === 'both' ? null : (to || null),
       notifyChannel.value,
     )
-    modal.value = null
+    showNotify.value = false
     notice.value = res.data?.message || t('requisitionPanel.notifySent')
-    // After a create/send flow there is no detail modal to fall back to.
-    if (editing.value?.indent_id === indent.indent_id) editing.value = null
   } catch (e) {
     notifyErr.value = e.response?.data?.message || loadMessage(e)
   } finally {
@@ -978,6 +1013,7 @@ async function submitNotify() {
 
 onMounted(async () => {
   await Promise.all([workingDateStore.ensureLoaded(), loadOutlets()])
+  getOfficialHeader().then((header) => { hotelHeader.value = header })
   businessDate.value = workingDateStore.workingDate
   // Guard against the auth user hydrating after setup: snap onto a real tab.
   if (!tabs.value.some((tb) => tb.key === tab.value)) {
@@ -1079,6 +1115,7 @@ watch(() => selectedOutlet.value?.outlet_id, loadItems)
   position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex;
   align-items: center; justify-content: center; z-index: 1000; padding: 20px; overflow-y: auto;
 }
+.rq-overlay.top { z-index: 1100; }
 .rq-modal {
   background: #fff; border-radius: 14px; width: 100%; max-width: 560px;
   max-height: 90vh; overflow-y: auto;
@@ -1100,11 +1137,19 @@ watch(() => selectedOutlet.value?.outlet_id, loadItems)
 .rq-line-head span:nth-child(4) { width: 28px; }
 .rq-si-unit { width: 90px; font-size: 12px; color: #334155; font-weight: 600; }
 .rq-modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 18px; }
+.rq-letterhead {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
+  padding-bottom: 14px; margin-bottom: 14px; border-bottom: 2px solid #0f172a;
+}
+.rq-letterhead-main { display: flex; flex-direction: column; gap: 2px; }
+.rq-letterhead-main h2 { margin: 0; color: #0f172a; font-size: 20px; font-weight: 800; letter-spacing: 0.01em; }
+.rq-letterhead-main p { margin: 0; color: #475569; font-size: 12px; line-height: 1.45; }
+.rq-letterhead-main .rq-letterhead-tax { color: #0f172a; font-weight: 600; }
+.rq-letterhead-doc { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.rq-letterhead-doc strong { color: #0f172a; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+.rq-letterhead-doc span { color: #005eb8; font-size: 15px; font-weight: 800; }
 .rq-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #334155; margin-bottom: 12px; }
 .rq-meta strong { color: #0f172a; }
-.rq-segmented { display: inline-flex; gap: 4px; background: #f1f5f9; border-radius: 8px; padding: 3px; }
-.rq-segmented button { border: 0; background: transparent; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; color: #475569; font-family: inherit; }
-.rq-segmented button.on { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(15,23,42,.12); font-weight: 700; }
 .rq-row { cursor: pointer; }
 .rq-row:hover td { background: #f8fafc; }
 .rq-ref { border: 0; background: none; padding: 0; color: #005eb8; font-weight: 700; font-family: inherit; font-size: 13px; cursor: pointer; }
@@ -1117,7 +1162,9 @@ watch(() => selectedOutlet.value?.outlet_id, loadItems)
   body * { visibility: hidden; }
   #rq-print, #rq-print * { visibility: visible; }
   #rq-print { position: absolute; inset: 0; border: 1px solid #cbd5e1; }
-  #rq-print .rq-modal-foot, #rq-print .rq-x { display: none !important; }
+  #rq-print .rq-modal-foot, #rq-print .rq-x, #rq-print .rq-detail-actions, #rq-print .no-print { display: none !important; }
   #rq-print .rq-table th, #rq-print .rq-table td { border: 1px solid #94a3b8 !important; }
+  #rq-print .rq-letterhead { border-bottom-color: #0f172a; }
+  #rq-print .rq-modal-body { padding-top: 0; }
 }
 </style>

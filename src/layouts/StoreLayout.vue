@@ -676,7 +676,7 @@
 
     <!-- The staff order pad lives in this shell, so the waiter and bar-tender
          panels get the unsettled-order Day Close reminder from here. -->
-    <DayCloseReminderModal proceed-route="cashier-day-close"
+    <DayCloseReminderModal v-if="!outletGateOpen && selectedOutlet" proceed-route="cashier-day-close"
       :can-proceed-roles="DAY_CLOSE_ROLES" :role="authStore.user?.user_role" />
   </div>
 </template>
@@ -748,9 +748,10 @@ const sideOpen = ref(false)
 const drawerMode = ref('pages')
 const activeDepartment = ref('')
 const homeOptionSelected = ref(false)
+const keepDrawerAccordion = ref(false)
 const showNotifDropdown = ref(false)
 
-function allowedDepartmentKeysForRole(role) {
+function allowedDepartmentKeysForRole() {
   return ['dashboard', 'front-desk', 'restaurant-bar', 'guest-services', 'inventory-procurement', 'communication', 'back-office']
 }
 
@@ -779,7 +780,7 @@ const departments = computed(() => {
       { key: 'communication', icon: 'fas fa-comments', label: t('accordion.communication'), to: '/app/messages' },
       { key: 'back-office', icon: 'fas fa-briefcase', label: t('backOffice.title'), to: '/app/back-office' },
     ]
-    return all.filter((d) => new Set(allowedDepartmentKeysForRole(authStore.user?.user_role)).has(d.key))
+    return all.filter((d) => new Set(allowedDepartmentKeysForRole()).has(d.key))
   }
   return visibleModules.value.map((item) => ({
     key: item.key,
@@ -858,7 +859,12 @@ function selectDepartment(department) {
   openSubAcc.value = ''
   drawerMode.value = 'pages'
   sideOpen.value = true
-  if (department.to && route.path !== department.to) router.push(department.to)
+  if (department.to && route.path !== department.to) {
+    keepDrawerAccordion.value = true
+    router.push(department.to)
+    return
+  }
+  openDrawerAccordionForPath(department.to || route.path)
 }
 
 /** Infers the active department from a route so the hamburger stays scoped. */
@@ -905,11 +911,38 @@ function syncActiveDepartment() {
   activeDepartment.value = current?.key || ''
 }
 
+/** Opens the main and sub accordion that contain the given route. */
+function openDrawerAccordionForPath(path) {
+  for (const item of visibleModules.value) {
+    if (!item.children) continue
+    for (const child of item.children) {
+      if (child.children) {
+        for (const gchild of child.children) {
+          if (gchild.to && (path === gchild.to || path.startsWith(gchild.to))) {
+            openAcc.value = item.key
+            openSubAcc.value = subAccordionKey(item.key, child.key)
+            return
+          }
+        }
+      } else if (child.to && (path === child.to || path.startsWith(child.to))) {
+        openAcc.value = item.key
+        openSubAcc.value = ''
+        return
+      }
+    }
+  }
+}
+
 watch(
   () => route.fullPath,
   () => {
     profileOpen.value = false
     syncActiveDepartment()
+    if (isManagement.value && keepDrawerAccordion.value) {
+      openDrawerAccordionForPath(route.fullPath)
+      return
+    }
+    sideOpen.value = false
   },
   { immediate: true },
 )
@@ -970,7 +1003,6 @@ const {
   outlets,
   selectedOutlet,
   selectedStore,
-  hasChoice,
   storeOutlets,
   mainStore,
   loadOutlets: loadOutletList,
@@ -980,7 +1012,6 @@ const {
   roleNeedsOutletGate,
 } = useOutletContext()
 
-const roleHasOutletChoice = computed(() => roleOutlets.value.length > 1)
 const showOutletPicker = computed(() => {
   if (!isAppMode.value || !authStore.isAuthenticated) return false
   const role = authStore.user?.user_role
@@ -1742,33 +1773,19 @@ watch(
   () => route.path,
   (path) => {
     if (!isAppMode.value) return
-    // Management panel review: "When manager clicks the side bar menu the FRONT
-    // DESK dropdown is automatically down ... it should be clicked in order to
-    // show its dropdown menu." Management groups therefore open only on a click,
-    // never on a route change, so the drawer always lands collapsed.
+    // Management groups stay collapsed on ordinary route changes; choosing a
+    // department from the home picker opens its main and sub accordions.
     if (isManagement.value) {
+      if (keepDrawerAccordion.value) {
+        keepDrawerAccordion.value = false
+        openDrawerAccordionForPath(path)
+        return
+      }
       openAcc.value = ''
       openSubAcc.value = ''
       return
     }
-    for (const item of visibleModules.value) {
-      if (!item.children) continue
-      for (const child of item.children) {
-        if (child.children) {
-          for (const gchild of child.children) {
-            if (gchild.to && (path === gchild.to || path.startsWith(gchild.to))) {
-              openAcc.value = item.key
-              openSubAcc.value = subAccordionKey(item.key, child.key)
-              return
-            }
-          }
-        } else if (child.to && (path === child.to || path.startsWith(child.to))) {
-          openAcc.value = item.key
-          openSubAcc.value = ''
-          return
-        }
-      }
-    }
+    openDrawerAccordionForPath(path)
   },
   { immediate: true },
 )

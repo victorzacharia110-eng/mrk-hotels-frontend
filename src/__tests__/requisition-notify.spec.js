@@ -64,7 +64,8 @@ describe('RequisitionPage notify', () => {
     wrapper.vm.openDetail(INDENT)
     wrapper.vm.emailDetail()
 
-    expect(wrapper.vm.modal).toBe('notify')
+    expect(wrapper.vm.modal).toBe('detail')
+    expect(wrapper.vm.showNotify).toBe(true)
     expect(wrapper.vm.notifyIndent).toEqual(INDENT)
     expect(wrapper.vm.notifyChannel).toBe('email')
   })
@@ -127,7 +128,7 @@ describe('RequisitionPage notify', () => {
     await wrapper.vm.submitNotify()
 
     expect(wrapper.vm.notifyErr).toBe('No valid phone number.')
-    expect(wrapper.vm.modal).toBe('notify')
+    expect(wrapper.vm.showNotify).toBe(true)
   })
 
   it('offers the notify dialog right after sending a requisition', async () => {
@@ -138,7 +139,7 @@ describe('RequisitionPage notify', () => {
     await wrapper.vm.send(INDENT)
 
     expect(api.inventoryOpsApi.sendIndent).toHaveBeenCalledWith(3)
-    expect(wrapper.vm.modal).toBe('notify')
+    expect(wrapper.vm.showNotify).toBe(true)
     expect(wrapper.vm.notifyIndent).toEqual(INDENT)
   })
 
@@ -171,7 +172,7 @@ describe('RequisitionPage notify', () => {
       expect.objectContaining({ status: 'pending', items: [{ item_id: 'item-1', quantity: 2 }] }),
     )
     expect(wrapper.vm.businessDate).toBe('2026-11-14')
-    expect(wrapper.vm.modal).toBe('notify')
+    expect(wrapper.vm.showNotify).toBe(true)
     expect(wrapper.vm.notifyIndent).toEqual(created)
   })
 })
