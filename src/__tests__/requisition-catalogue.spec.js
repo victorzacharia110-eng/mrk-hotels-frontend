@@ -164,6 +164,40 @@ describe('RequisitionPage catalogue', () => {
     expect(wrapper.vm.itemOptions).toHaveLength(totalPages)
   })
 
+  it('shows loading, not the empty-department claim, while the catalogue is still loading', async () => {
+    let resolveItems
+    api.inventoryOpsApi.requisitionItems.mockReset()
+    api.inventoryOpsApi.requisitionItems.mockReturnValue(new Promise((resolve) => { resolveItems = resolve }))
+    api.inventoryOpsApi.departments.mockResolvedValue({ data: { departments: [] } })
+    api.inventoryOpsApi.indents.mockResolvedValue({ data: { indents: [], meta: { total: 0, last_page: 1 } } })
+
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.vm.itemsLoading).toBe(true)
+    expect(wrapper.vm.itemEmptyLabel).toBe(i18n.global.t('common.loading'))
+    expect(wrapper.vm.itemEmptyLabel).not.toBe(i18n.global.t('requisitionPanel.noDeptItems'))
+
+    resolveItems({ data: { data: [], last_page: 1 } })
+    await flushPromises()
+
+    expect(wrapper.vm.itemsLoading).toBe(false)
+    expect(wrapper.vm.itemEmptyLabel).toBe(i18n.global.t('requisitionPanel.noDeptItems'))
+  })
+
+  it('shows the fetch error instead of claiming the department has no items', async () => {
+    api.inventoryOpsApi.requisitionItems.mockReset()
+    api.inventoryOpsApi.requisitionItems.mockRejectedValue(new Error('offline'))
+    api.inventoryOpsApi.departments.mockResolvedValue({ data: { departments: [] } })
+    api.inventoryOpsApi.indents.mockResolvedValue({ data: { indents: [], meta: { total: 0, last_page: 1 } } })
+
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(wrapper.vm.itemsError).toBe(i18n.global.t('requisitionPanel.failed'))
+    expect(wrapper.vm.itemEmptyLabel).toBe(i18n.global.t('requisitionPanel.failed'))
+  })
+
   it('drops the search bar and business-date column but shows the date count', async () => {
     api.inventoryOpsApi.requisitionItems.mockResolvedValue({ data: { data: [], last_page: 1 } })
     api.inventoryOpsApi.departments.mockResolvedValue({ data: { departments: [] } })

@@ -108,7 +108,7 @@
           </label>
           <div class="rq-fld">
             <span>{{ $t('requisitionPanel.items') }}</span>
-            <p v-if="restricted && !availableItems.length" class="rq-hint">{{ $t('requisitionPanel.noDeptItems') }}</p>
+            <p v-if="restricted && !availableItems.length" class="rq-hint">{{ itemEmptyLabel }}</p>
             <div class="rq-line rq-line-head">
               <span>{{ $t('requisitionPanel.items') }}</span>
               <span>{{ $t('requisitionPanel.requested') }}</span>
@@ -121,7 +121,8 @@
                 :options="itemOptions"
                 :force-search="true"
                 :placeholder="$t('requisitionPanel.selectItem')"
-                :empty-label="$t('requisitionPanel.noDeptItems')"
+                :empty-label="itemEmptyLabel"
+                :searching="itemsLoading"
                 empty-as-hint
               >
                 <template #option="{ option }">
@@ -487,6 +488,9 @@ const channels = [
 
 const departments = ref([])
 const items = ref([])
+const itemsLoading = ref(false)
+const itemsError = ref('')
+let itemsRequest = 0
 const form = reactive({ department_id: null, notes: '', lines: [{ item_id: null, quantity: 1 }] })
 const supplyLines = ref([])
 
@@ -540,6 +544,12 @@ const myDepartmentId = computed(() => {
   const name = String(auth.user?.department || '').trim().toLowerCase()
   if (!name) return null
   return departments.value.find((d) => String(d.name || '').trim().toLowerCase() === name)?.department_id || null
+})
+
+const itemEmptyLabel = computed(() => {
+  if (itemsLoading.value) return t('common.loading')
+  if (itemsError.value) return itemsError.value
+  return t('requisitionPanel.noDeptItems')
 })
 
 /** Registered stock items, searchable, showing the current stock level. A bar or
@@ -632,6 +642,9 @@ function loadMessage(e, fallback) {
 }
 
 async function loadItems() {
+  const request = ++itemsRequest
+  itemsLoading.value = true
+  itemsError.value = ''
   try {
     const all = []
     let itemPage = 1
@@ -648,9 +661,14 @@ async function loadItems() {
       last = res.data?.last_page ?? 1
       itemPage += 1
     } while (itemPage <= last)
-    items.value = all
-  } catch {
-    items.value = []
+    if (request === itemsRequest) items.value = all
+  } catch (e) {
+    if (request === itemsRequest) {
+      items.value = []
+      itemsError.value = loadMessage(e, t('requisitionPanel.failed'))
+    }
+  } finally {
+    if (request === itemsRequest) itemsLoading.value = false
   }
 }
 
