@@ -110,7 +110,7 @@
             <span>{{ $t('requisitionPanel.items') }}</span>
             <p v-if="restricted && !availableItems.length" class="rq-hint">{{ itemEmptyLabel }}</p>
             <div class="rq-line rq-line-head">
-              <span>{{ $t('requisitionPanel.items') }}</span>
+              <span aria-hidden="true"></span>
               <span>{{ $t('requisitionPanel.requested') }}</span>
               <span>{{ $t('requisitionPanel.siUnit') }}</span>
               <span></span>
