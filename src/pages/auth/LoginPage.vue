@@ -22,28 +22,6 @@
         <p>{{ $t('auth.signInSubtitle') }}</p>
       </div>
 
-      <!-- Sign-in mode switcher: classic password form vs. iPOS-style PIN keypad.
-           Hidden while an OTP challenge is pending so it can't wipe it. -->
-      <div v-if="savedProfiles.length && !deviceVerify.required" class="saved-profiles">
-        <div class="saved-profiles-head">
-          <span class="saved-label">{{ $t('auth.savedProfiles') }}</span>
-          <button type="button" class="saved-profile add-profile" :disabled="loading" @click="addAccount">
-            <i class="fas fa-plus"></i> {{ $t('auth.addAccount') }}
-          </button>
-        </div>
-        <div class="profile-picker">
-          <input v-model="profileQuery" type="search" class="profile-search" :placeholder="$t('auth.searchSavedAccounts')"
-            @focus="onEmailFocus" @input="showProfileList = true" @blur="hideProfileList" />
-          <div v-if="showProfileList && filteredProfiles.length" class="profile-list">
-            <button v-for="profile in filteredProfiles" :key="profile.email" type="button" class="profile-item"
-              :class="{ active: selectedProfile === profile.email }" :disabled="loading" @mousedown.prevent="selectProfile(profile)">
-              <span class="profile-email">{{ profile.email }}</span>
-              <span class="profile-code" v-if="profile.property_code">{{ profile.property_code }}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div v-if="!deviceVerify.required" class="mode-switch">
         <button type="button" class="mode-btn" :class="{ active: mode === 'password' }" :disabled="loading"
           @click="switchMode('password')"><i class="fas fa-keyboard"></i> {{ $t('auth.modePassword') }}</button>
@@ -56,8 +34,8 @@
         <!-- Email field; error appears only after the field is touched -->
         <div class="form-group" :class="{ 'has-error': errors.email }">
           <label>{{ $t('auth.email') }}</label>
-          <input ref="emailInput" v-model="form.email" type="email" :placeholder="$t('auth.emailPlaceholder')" autocomplete="username"
-            @focus="onEmailFocus" @blur="touch('email'); hideProfileList()" @input="onEmailInput" />
+          <input v-model="form.email" type="email" :placeholder="$t('auth.emailPlaceholder')" autocomplete="username"
+            @blur="touch('email')" @input="validateField('email')" />
 
           <span class="field-error" v-if="errors.email"><i class="fas fa-exclamation-triangle"></i> {{
             errors.email }}</span>
@@ -159,11 +137,6 @@
 
       <!-- PIN sign-in mode: just the 4-digit PIN entered via the on-screen keypad; auto-submits at 4 digits -->
       <div v-if="mode === 'pin' && canUsePin && !deviceVerify.required" class="pin-mode">
-        <div class="form-group pin-identifier">
-          <label>{{ $t('auth.pinIdentifier') }}</label>
-          <input v-model.trim="pinForm.identifier" type="text" autocomplete="username"
-            :placeholder="$t('auth.pinIdentifierPlaceholder')" />
-        </div>
         <!-- 4-dot progress indicator; dots fill as PIN digits are entered -->
         <div class="pin-dots">
           <span v-for="i in 4" :key="i" class="pin-dot" :class="{ filled: pinForm.pin.length >= i }"></span>
@@ -206,7 +179,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { resolveLanding } from '@/router'
@@ -234,13 +207,6 @@ const touched = ref({})
 const loading = ref(false)
 const showPw = ref(false)
 
-// Sign-in mode: 'password' (classic form) or 'pin' (iPOS-style keypad).
-const mode = ref('password')
-// PIN-mode model: an optional email/registration number plus the 4-digit PIN.
-const pinForm = ref({ identifier: '', pin: '' })
-// Keypad digit keys 1-9; the bottom row (clear, 0, backspace) is rendered separately.
-const keypadDigits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
-
 // Device trust two-step flow (email + OTP + trust duration).
 const deviceVerify = ref({
   required: false,
@@ -266,74 +232,33 @@ function describeDevice() {
 }
 
 const resendCooldown = ref(0)
-const savedProfiles = ref([])
-const selectedProfile = ref('')
 const forcePasswordLogin = ref(false)
+// Must be declared BEFORE mode below so the temporal dead zone does not break
+// PIN-mode initialisation on a trusted terminal.
 const hasTrustedDevice = ref(authStore.isTrustedDevice())
 const canUsePin = computed(() => hasTrustedDevice.value && !forcePasswordLogin.value)
+
+// Sign-in mode: 'password' (classic form) or 'pin' (iPOS-style keypad).
+// When a trusted device already exists, default to PIN mode so returning
+// staff can sign in with just their 4-digit PIN — no email/password fields.
+const mode = ref(hasTrustedDevice.value ? 'pin' : 'password')
+// PIN-mode model: just the 4-digit PIN; the trusted device identifies the user.
+const pinForm = ref({ pin: '' })
+// Keypad digit keys 1-9; the bottom row (clear, 0, backspace) is rendered separately.
+const keypadDigits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 let resendTimer = null
-
-const emailInput = ref(null)
-const passwordInput = ref(null)
-const profileQuery = ref('')
-const showProfileList = ref(false)
-
-const filteredProfiles = computed(() => {
-  const q = profileQuery.value.trim().toLowerCase()
-  const list = savedProfiles.value || []
-  if (!q) return list
-  return list.filter((p) => String(p.email || '').toLowerCase().includes(q))
-})
 
 onMounted(() => {
   hasTrustedDevice.value = authStore.isTrustedDevice()
-  if (!hasTrustedDevice.value) {
+  if (hasTrustedDevice.value) {
+    // Returning staff on a trusted device go straight to PIN entry.
+    mode.value = 'pin'
+    forcePasswordLogin.value = false
+  } else {
     forcePasswordLogin.value = true
     mode.value = 'password'
   }
-  savedProfiles.value = authStore.loginProfiles()
-  if (savedProfiles.value.length) selectProfile(savedProfiles.value[0])
 })
-
-function selectProfile(profile) {
-  selectedProfile.value = profile.email
-  form.value.email = profile.email
-  form.value.property_code = profile.property_code || ''
-  form.value.password = ''
-  pinForm.value.identifier = profile.email
-  profileQuery.value = profile.email
-  showProfileList.value = false
-  serverErrors.value = []
-  delete errors.value.password
-  nextTick(() => passwordInput.value?.focus())
-}
-
-function addAccount() {
-  selectedProfile.value = ''
-  form.value.email = ''
-  form.value.password = ''
-  form.value.property_code = ''
-  pinForm.value.identifier = ''
-  profileQuery.value = ''
-  showProfileList.value = false
-  nextTick(() => emailInput.value?.focus())
-}
-
-function onEmailInput() {
-  selectedProfile.value = ''
-  profileQuery.value = form.value.email
-  showProfileList.value = true
-  validateField('email')
-}
-
-function onEmailFocus() {
-  profileQuery.value = form.value.email
-  showProfileList.value = !!savedProfiles.value.length
-}
-
-function hideProfileList() {
-  setTimeout(() => { showProfileList.value = false }, 120)
-}
 
 function onPropertyCodeInput(event) {
   form.value.property_code = String(event?.target?.value ?? '').replace(/\D/g, '').slice(0, 6)
@@ -414,9 +339,6 @@ async function handleLogin() {
     }
     forcePasswordLogin.value = false
     hasTrustedDevice.value = authStore.isTrustedDevice()
-    authStore.rememberLoginProfile(form.value.email, form.value.property_code)
-    savedProfiles.value = authStore.loginProfiles()
-    selectedProfile.value = form.value.email.trim().toLowerCase()
     sessionStore.start()
     const redirect = route.query.redirect
     if (redirect) {
@@ -450,9 +372,6 @@ function switchMode(m) {
   errors.value = {}
   serverErrors.value = []
   pinForm.value.pin = ''
-  if (m === 'pin' && !pinForm.value.identifier) {
-    pinForm.value.identifier = form.value.email || savedProfiles.value[0]?.email || ''
-  }
   deviceVerify.value = {
     required: false,
     challenge: '',
@@ -504,8 +423,7 @@ async function submitPin() {
 
   loading.value = true
   try {
-    const identifier = pinForm.value.identifier.trim()
-    await authStore.loginPin({ pin: pinForm.value.pin, ...(identifier ? { identifier } : {}) })
+    await authStore.loginPin({ pin: pinForm.value.pin })
     sessionStore.start()
     const redirect = route.query.redirect
     if (redirect) {
@@ -562,9 +480,6 @@ async function submitDeviceVerification() {
     // The store persists the returned device key itself — no second copy here.
     forcePasswordLogin.value = false
     hasTrustedDevice.value = authStore.isTrustedDevice()
-    authStore.rememberLoginProfile(form.value.email, form.value.property_code)
-    savedProfiles.value = authStore.loginProfiles()
-    selectedProfile.value = form.value.email.trim().toLowerCase()
     sessionStore.start()
     const redirect = route.query.redirect
     if (redirect) {

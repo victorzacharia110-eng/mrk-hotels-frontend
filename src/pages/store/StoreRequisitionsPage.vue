@@ -93,7 +93,19 @@
               <button type="button" class="sm-btn sm ghost" @click="form.items.push(emptyItem())"><i class="fas fa-plus"></i> {{ $t('requisitions.addItem') }}</button>
             </div>
             <div v-for="(item, idx) in form.items" :key="idx" class="item-grid">
-              <input v-model="item.item_name" class="sm-input" :placeholder="$t('inventory.itemName')" required />
+              <SearchableSelect
+                v-model="item.item_id"
+                :options="itemOptions"
+                :placeholder="$t('inventory.searchItems')"
+                :search-placeholder="$t('inventory.searchItems')"
+                :empty-label="$t('inventory.selectItem')"
+                required
+                @change="onPickItem(item, $event)"
+              >
+                <template #option="{ option }">
+                  <span>{{ option.label }} <small class="muted">{{ option.category }} · {{ option.stock }} {{ option.unit }}</small></span>
+                </template>
+              </SearchableSelect>
               <input v-model.number="item.quantity" type="number" min="1" class="sm-input" :placeholder="$t('inventory.quantity')" required />
               <input v-model="item.unit" class="sm-input" :placeholder="$t('inventory.unit')" />
               <input v-model.number="item.estimated_price" type="number" min="0" step="0.01" class="sm-input" :placeholder="$t('requisitions.estimatedPrice')" />
@@ -168,6 +180,7 @@ import PaginationBar from '@/components/store/PaginationBar.vue'
 import { useClientTable } from '@/composables/useClientTable.js'
 import { useTenantCurrency } from '@/utils/currency'
 import { useOutletContext } from '@/composables/useOutletContext'
+import { fetchAllInventoryItems } from '@/utils/inventoryItems'
 
 const { curCode } = useTenantCurrency()
 
@@ -196,6 +209,28 @@ const form = reactive({ department: '', priority: 'normal', justification: '', i
 // is still what gets stored on the requisition).
 const departmentOptions = ref([])
 
+// Registered inventory items are the only requisitionable lines; the picked
+// item carries its id, name and unit so the store keeper approves real stock
+// records instead of free-text descriptions.
+const inventoryItems = ref([])
+const itemOptions = computed(() =>
+  inventoryItems.value.map((item) => ({
+    value: item.item_id,
+    label: `${item.item_name}${item.unit ? ` (${item.unit})` : ''}`,
+    category: item.category,
+    stock: Number(item.quantity_in_stock || 0),
+    unit: item.unit || '',
+  })),
+)
+
+async function loadItems() {
+  try {
+    inventoryItems.value = await fetchAllInventoryItems()
+  } catch {
+    inventoryItems.value = []
+  }
+}
+
 async function loadDepartments() {
   try {
     const res = await inventoryOpsApi.departments()
@@ -209,7 +244,27 @@ async function loadDepartments() {
 }
 
 function emptyItem() {
-  return { item_name: '', description: '', quantity: null, unit: '', estimated_price: null }
+  return { item_id: '', item_name: '', description: '', quantity: null, unit: '', estimated_price: null }
+}
+
+/** Applies a picked registered item to a requisition line. */
+function onPickItem(line, hit) {
+  const id = hit?.value ?? hit
+  const found = inventoryItems.value.find((item) => String(item.item_id) === String(id))
+  const duplicated = found && form.items.some((l) => l !== line && String(l.item_id) === String(found.item_id))
+  if (duplicated) {
+    formError.value = t('purchaseOrders.duplicateItem')
+    line.item_id = ''
+    line.item_name = ''
+    return
+  }
+  formError.value = ''
+  line.item_id = id || ''
+  line.item_name = found?.item_name || ''
+  if (found?.unit) line.unit = found.unit
+  if (found?.unit_cost != null && (line.estimated_price == null || line.estimated_price === '')) {
+    line.estimated_price = Number(found.unit_cost)
+  }
 }
 
 function lineSummary(pr) {
@@ -257,7 +312,7 @@ async function save() {
       outlet_id: outletId.value,
       priority: form.priority,
       justification: form.justification,
-      items: form.items.filter((i) => i.item_name),
+      items: form.items.filter((i) => i.item_id && i.item_name),
     })
     showForm.value = false
     await load(1)
@@ -302,7 +357,7 @@ watch(outletId, async () => {
 })
 
 onMounted(async () => {
-  await Promise.all([loadDepartments(), load(1)])
+  await Promise.all([loadDepartments(), loadItems(), load(1)])
   if (route.query.create === '1') openCreate()
 })
 </script>

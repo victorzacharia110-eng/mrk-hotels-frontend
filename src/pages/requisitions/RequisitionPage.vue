@@ -396,7 +396,7 @@ const isManagement = computed(() => KEEPER_ROLES.includes(role.value))
 // so they (and the superadmin) are never scoped. Staff with no department on
 // file have no shelf to scope to and keep the full catalogue. The backend
 // enforces the same rule when it stamps department_id on the requisition.
-const UNSCOPED_ROLES = ['store_manager', 'superadmin']
+const UNSCOPED_ROLES = ['store_manager', 'superadmin', 'hotel_admin', 'manager']
 const restricted = computed(() => !UNSCOPED_ROLES.includes(role.value) && !!myDepartmentId.value)
 const deptName = computed(() => auth.user?.department || '')
 

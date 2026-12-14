@@ -118,10 +118,16 @@
           <div class="form-grid">
             <div class="form-field">
               <label>{{ $t('goodsReceived.purchaseOrder') }}</label>
-              <select v-model="form.po_id" class="sm-select" style="width:100%" :disabled="!!editingGrnId" @change="loadPoItems">
-                <option value="" disabled>{{ $t('common.select') }}</option>
-                <option v-for="po in poOptions" :key="po.po_id" :value="po.po_id">{{ po.po_number }} — {{ po.supplier?.supplier_name || '' }}</option>
-              </select>
+              <SearchableSelect
+                v-model="form.po_id"
+                :options="poSelectOptions"
+                :placeholder="$t('goodsReceived.selectPurchaseOrder')"
+                :search-placeholder="$t('goodsReceived.searchPurchaseOrder')"
+                :searchable="true"
+                :disabled="!!editingGrnId"
+                force-search
+                @change="loadPoItems"
+              />
             </div>
             <div class="form-field"><label>{{ $t('goodsReceived.receivedDate') }}</label><CalendarInput v-model="form.received_date" :min="todayStr" :clearable="false" /></div>
             <div class="form-field"><label>{{ $t('goodsReceived.deliveryNote') }}</label><input v-model="form.delivery_note_number" class="sm-input" /></div>
@@ -312,6 +318,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { goodsReceivedNoteApi, purchaseOrderApi, storeApi } from '@/api'
 import CalendarInput from '@/components/CalendarInput.vue'
+import SearchableSelect from '@/components/SearchableSelect.vue'
 import { useClientTable } from '@/composables/useClientTable.js'
 import { useWorkingDateStore } from '@/stores/workingDate'
 import { useAuthStore } from '@/stores/auth'
@@ -435,6 +442,20 @@ function sameDay(d) {
 function formatMoney(n) {
   return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })
 }
+
+/** Purchase orders as searchable choices, with their order and delivery dates. */
+const poSelectOptions = computed(() => poOptions.value.map((po) => {
+  const supplier = po.supplier?.supplier_name
+  // Prefer the business date, fall back to created_at, then delivery date so
+  // staff can always see when each PO was taken/placed.
+  const orderDate = po.business_date || po.created_at || po.delivery_date
+  const parts = [po.po_number]
+  if (supplier) parts.push(supplier)
+  // Always show the order/placed date so staff know when the PO was taken.
+  if (orderDate) parts.push(`📅 ${t('purchaseOrders.date')}: ${formatDate(orderDate)}`)
+  if (po.delivery_date && po.delivery_date !== orderDate) parts.push(`🚚 ${t('purchaseOrders.deliveryDate')}: ${formatDate(po.delivery_date)}`)
+  return { value: String(po.po_id), label: parts.filter(Boolean).join(' — ') }
+}))
 
 function formatBytes(n) {
   const bytes = Number(n || 0)
