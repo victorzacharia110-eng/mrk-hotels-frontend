@@ -523,19 +523,9 @@ const departmentOptions = computed(() =>
 
 const availableItems = computed(() => {
   if (!restricted.value) return items.value
-  // Seeded cashiers/bartenders carry only the `department` NAME (e.g. "bar"),
-  // so match on the id when present and fall back to the name. An item
-  // registered on no department is store stock every outlet may request.
-  const deptId = myDepartmentId.value
-  const name = String(auth.user?.department || '').trim().toLowerCase()
-  return items.value.filter((i) => {
-    const links = i.departments || []
-    if (!i.department_id && !links.length) return true
-    return (
-      (deptId && (i.department_id === deptId || links.some((d) => d.department_id === deptId))) ||
-      (name && links.some((d) => String(d.name || '').trim().toLowerCase() === name))
-    )
-  })
+  // The API already scopes requisition items for restricted roles; trust the
+  // server result so a stale client-side session/profile cannot hide items.
+  return items.value
 })
 
 /** The signed-in user's own shelf, resolved by id or by department name. */

@@ -63,7 +63,7 @@ function mountPage() {
 describe('RequisitionPage catalogue', () => {
   afterEach(() => vi.clearAllMocks())
 
-  it('hides other departments items while showing the requesters shelf stock', async () => {
+  it('trusts server-scoped requisition items for restricted roles', async () => {
     api.inventoryOpsApi.requisitionItems.mockResolvedValue({
       data: {
         data: [
@@ -86,15 +86,6 @@ describe('RequisitionPage catalogue', () => {
             shelf_status: 'out_of_stock',
             department_id: 'bar-1',
             departments: [{ department_id: 'bar-1', name: 'Bar' }],
-          },
-          {
-            item_id: 'rest-1',
-            item_name: 'Bleach',
-            unit: 'LTR',
-            quantity_in_stock: 5,
-            shelf_quantity_in_stock: 0,
-            department_id: 'rest-1',
-            departments: [{ department_id: 'rest-1', name: 'Restaurant' }],
           },
           {
             item_id: 'shared-1',
