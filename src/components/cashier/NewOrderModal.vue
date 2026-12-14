@@ -231,7 +231,7 @@
 
   <Teleport to="body">
     <Transition name="fade">
-      <div v-if="accompItem" class="cat-pop" role="dialog" :aria-label="$t('orders.servedWithTitle')">
+      <div v-if="accompItem" :key="accompItem.menu_item_id" class="cat-pop" role="dialog" :aria-label="$t('orders.servedWithTitle')">
         <div class="cat-pop-backdrop" @click="skipAccompaniment"></div>
         <div class="cat-pop-panel accomp-panel">
           <header class="cat-pop-head">

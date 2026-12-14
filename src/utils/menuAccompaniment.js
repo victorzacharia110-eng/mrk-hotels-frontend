@@ -25,6 +25,14 @@ export const GRILL_KEYWORDS = [
   'nyama',
   'samaki',
   'maini',
+  'chicken',
+  'beef',
+  'fish',
+  'pork',
+  'lamb',
+  'goat',
+  'steak',
+  'sausage',
 ]
 
 /** True when the raw name sounds like a grill-style main needing a side. */
@@ -38,14 +46,15 @@ export function isGrillItemName(name) {
  * is a grill-style main needing a side dish.
  */
 export function isGrillMenuItem(idOrItem, menuItems = []) {
-  let name = ''
+  let item = null
   if (idOrItem && typeof idOrItem === 'object') {
-    name = idOrItem.item_name || ''
+    item = idOrItem
   } else if (idOrItem !== null && idOrItem !== undefined) {
-    const item = menuItems.find((mi) => String(mi.menu_item_id) === String(idOrItem))
-    name = item?.item_name || ''
+    item = menuItems.find((mi) => String(mi.menu_item_id) === String(idOrItem))
   }
-  return isGrillItemName(name)
+  // Both the English and Swahili names can carry the dish keyword; the POS may
+  // display either depending on the screen language.
+  return isGrillItemName(`${item?.item_name || ''} ${item?.item_name_sw || ''}`)
 }
 
 /**

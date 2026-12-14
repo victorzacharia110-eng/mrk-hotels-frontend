@@ -384,7 +384,7 @@
               <button
                 type="button"
                 class="link-btn"
-                @click="accompIdx = idx; showAccomp = true"
+                @click="openAccompaniment(idx)"
               >
                 {{ $t('orders.accompChange') }}
               </button>
@@ -620,7 +620,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { orderApi, menuItemApi, tableApi } from '@/api'
@@ -852,6 +852,23 @@ function accompanimentLabel(value) {
 }
 
 /**
+ * Opens the "served with" accompaniment modal for a given line item index.
+ * Resets the visibility flag first so the modal re-mounts cleanly even when
+ * it was already open for a previous item (fixes the "second item does not
+ * pop up" inconsistency).
+ * @param {number} idx - Index of the line item in form.items.
+ */
+function openAccompaniment(idx) {
+  accompIdx.value = idx
+  // Close first (if open) so Vue unmounts the modal, then re-open on next tick.
+  // This guarantees a fresh modal instance for the newly picked item.
+  showAccomp.value = false
+  nextTick(() => {
+    showAccomp.value = true
+  })
+}
+
+/**
  * Called when a menu item is picked for a line item: if it is a grill-style
  * main in the restaurant, open the "served with" modal for that row.
  */
@@ -862,8 +879,7 @@ function onMenuItemPicked(idx) {
     return
   }
   if (form.department === 'restaurant' && isGrillItem(item.menu_item_id)) {
-    accompIdx.value = idx
-    showAccomp.value = true
+    openAccompaniment(idx)
   } else {
     item.accompaniment = ''
   }
