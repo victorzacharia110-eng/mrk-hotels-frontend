@@ -200,7 +200,15 @@ const year = new Date().getFullYear()
 const { holiday } = useHoliday()
 
 // Login form model, per-field validation errors, server errors and UI flags.
-const form = ref({ email: '', password: '', property_code: '', trust_device: true })
+// The last successful email/property code is pre-filled for faster sign-in;
+// the password is deliberately never remembered.
+const lastLoginProfile = authStore.loginProfiles()[0]
+const form = ref({
+  email: lastLoginProfile?.email || '',
+  password: '',
+  property_code: lastLoginProfile?.property_code || '',
+  trust_device: true,
+})
 const errors = ref({})
 const serverErrors = ref([])
 const touched = ref({})
@@ -313,6 +321,13 @@ function validateAll() {
   return !errors.value.email && !errors.value.password && !errors.value.property_code
 }
 
+/** Stores the signed-in email/property code for the next sign-in. */
+function saveLoginProfile(user = authStore.user) {
+  const email = user?.email || form.value.email
+  const propertyCode = user?.tenant?.registration_code || form.value.property_code
+  authStore.rememberLoginProfile(email, propertyCode)
+}
+
 /**
  * Performs the login, redirecting by role and surfacing API/server errors.
  * Honours the ?redirect= query param first, then falls back to role-based
@@ -337,6 +352,7 @@ async function handleLogin() {
       loading.value = false
       return
     }
+    saveLoginProfile(data.user)
     forcePasswordLogin.value = false
     hasTrustedDevice.value = authStore.isTrustedDevice()
     sessionStore.start()
@@ -424,6 +440,7 @@ async function submitPin() {
   loading.value = true
   try {
     await authStore.loginPin({ pin: pinForm.value.pin })
+    saveLoginProfile()
     sessionStore.start()
     const redirect = route.query.redirect
     if (redirect) {
@@ -477,6 +494,7 @@ async function submitDeviceVerification() {
       trust_months: Number(deviceVerify.value.trustMonths),
       device_name: describeDevice(),
     })
+    saveLoginProfile()
     // The store persists the returned device key itself — no second copy here.
     forcePasswordLogin.value = false
     hasTrustedDevice.value = authStore.isTrustedDevice()

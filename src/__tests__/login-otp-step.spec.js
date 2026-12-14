@@ -12,8 +12,9 @@ import LoginPage from '@/pages/auth/LoginPage.vue'
  * renders (and that the escape hatch back to the form works).
  */
 
-const { loginMock, verifyMock, resendMock } = vi.hoisted(() => ({
+const { loginMock, loginPinMock, verifyMock, resendMock } = vi.hoisted(() => ({
   loginMock: vi.fn(),
+  loginPinMock: vi.fn(),
   verifyMock: vi.fn(),
   resendMock: vi.fn(),
 }))
@@ -21,7 +22,7 @@ const { loginMock, verifyMock, resendMock } = vi.hoisted(() => ({
 vi.mock('@/api', () => ({
   authApi: {
     login: loginMock,
-    loginPin: vi.fn(),
+    loginPin: loginPinMock,
     verifyDevice: verifyMock,
     verifyDeviceResend: resendMock,
     logout: vi.fn(),
@@ -69,6 +70,72 @@ async function submitCredentials(wrapper) {
 }
 
 describe('LoginPage — device trust OTP step', () => {
+  it('pre-fills the last email and property code but never the password', async () => {
+    localStorage.setItem('mrk_login_profiles', JSON.stringify([{
+      email: 'last@mrkhotels.test',
+      property_code: '654321',
+      last_used_at: '2026-12-14T00:00:00.000Z',
+    }]))
+
+    const wrapper = await mountLogin()
+
+    expect(wrapper.find('input[type="email"]').element.value).toBe('last@mrkhotels.test')
+    expect(wrapper.find('#login-property-code').element.value).toBe('654321')
+    expect(wrapper.find('input[type="password"]').element.value).toBe('')
+  })
+
+  it('remembers the email and property code after a password sign-in', async () => {
+    loginMock.mockResolvedValue({
+      data: {
+        token: 'tok_1',
+        user: {
+          user_role: 'receptionist',
+          email: 'manager@mrkhotels.test',
+          tenant: { registration_code: '123456' },
+        },
+      },
+    })
+    const wrapper = await mountLogin()
+
+    await submitCredentials(wrapper)
+
+    const profiles = JSON.parse(localStorage.getItem('mrk_login_profiles'))
+    expect(profiles[0]).toMatchObject({
+      email: 'manager@mrkhotels.test',
+      property_code: '123456',
+    })
+    expect(JSON.stringify(profiles)).not.toContain('password')
+  })
+
+  it('remembers the signed-in account after PIN sign-in on a trusted device', async () => {
+    localStorage.setItem('trusted_device_key', 'dev-key-77')
+    localStorage.setItem('trusted_device_until', '2999-01-01T00:00:00.000Z')
+    loginPinMock.mockResolvedValue({
+      data: {
+        token: 'pin_tok',
+        user: {
+          user_role: 'waiter',
+          email: 'waiter@mrkhotels.test',
+          tenant: { registration_code: '112233' },
+        },
+      },
+    })
+    const wrapper = await mountLogin()
+
+    expect(wrapper.find('.pin-mode').exists()).toBe(true)
+    for (const digit of ['1', '2', '3', '4']) {
+      await wrapper.findAll('.pin-key').find((key) => key.text() === digit).trigger('click')
+    }
+    await flushPromises()
+
+    expect(loginPinMock).toHaveBeenCalledWith({ pin: '1234', device_key: 'dev-key-77' })
+    const profiles = JSON.parse(localStorage.getItem('mrk_login_profiles'))
+    expect(profiles[0]).toMatchObject({
+      email: 'waiter@mrkhotels.test',
+      property_code: '112233',
+    })
+  })
+
   it('hides the PIN keypad until this device is trusted', async () => {
     const wrapper = await mountLogin()
 
