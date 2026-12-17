@@ -163,8 +163,9 @@
     </teleport>
 
     <!-- ═══ Take order (clipboard icon + card click for vacant) ═══ -->
-    <NewOrderModal v-if="showOrderModal" mode="dine_in" :title="$t('cashier.dineIn.newOrderFor', { table: activeTable?.table_name })"
-      :table-number="activeTable?.table_name" @close="showOrderModal = false" @created="onCreated" />
+    <NewOrderModal v-if="showOrderModal || continuingOrder" mode="dine_in"
+      :title="continuingOrder ? $t('cashier.order.continueOrder', { number: continuingOrder.order_number }) : $t('cashier.dineIn.newOrderFor', { table: (continuingOrder?.table_number || activeTable?.table_name) })"
+      :table-number="continuingOrder?.table_number || activeTable?.table_name" :existing-order="continuingOrder" @close="closeOrderModal" @created="onCreated" />
 
     <!-- ═══ Ticket actions (card click for occupied) ═══ -->
     <div v-if="ticketTable" class="sm-modal-backdrop" @click.self="ticketTable = null">
@@ -256,6 +257,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { cashierApi, orderApi, tableApi } from '@/api'
 import NewOrderModal from '@/components/cashier/NewOrderModal.vue'
 import OrderDateNav from '@/components/cashier/OrderDateNav.vue'
@@ -266,6 +268,7 @@ import { formatOrderDateTime } from '@/utils/dates'
 import { toast } from '@/utils/toast'
 
 const { t } = useI18n()
+const route = useRoute()
 const workingDateStore = useWorkingDateStore()
 
 const tables = ref([])
@@ -287,6 +290,7 @@ const boardDate = ref('')
 const showOrderModal = ref(false)
 const activeTable = ref(null)
 const ticketTable = ref(null)
+const continuingOrder = ref(null)
 
 const occupiedCount = computed(() => tables.value.filter((x) => effectiveStatus(x) === 'occupied').length)
 const vacantCount = computed(() => tables.value.filter((x) => effectiveStatus(x) === 'available').length)
@@ -522,15 +526,36 @@ async function unfreeze(order) {
   await load()
 }
 
-function onCreated() {
+function closeOrderModal() {
   showOrderModal.value = false
+  continuingOrder.value = null
+}
+function onCreated() {
+  closeOrderModal()
   load()
+}
+
+async function openFromQuery() {
+  const id = route.query.addToOrder
+  if (!id) return
+  try {
+    const { data } = await orderApi.show(id)
+    const order = data?.order
+    if (order && order.order_type === 'dine_in') {
+      continuingOrder.value = order
+      if (order.table_number) {
+        const tRow = tables.value.find((x) => x.table_name === order.table_number)
+        if (tRow) activeTable.value = tRow
+      }
+    }
+  } catch { /* ignore */ }
 }
 
 onMounted(async () => {
   await workingDateStore.ensureLoaded()
   boardDate.value = workingDateStore.workingDate
-  load()
+  await load()
+  openFromQuery()
 })
 
 // Refresh instantly when any F&B order changes elsewhere on the floor (new

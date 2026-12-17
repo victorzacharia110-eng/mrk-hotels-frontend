@@ -86,6 +86,7 @@
 import '@/pages/cashier/cashier-shared.css'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { orderApi } from '@/api'
 import { selectedOutlet } from '@/composables/useOutletContext'
 import NewOrderModal from '@/components/cashier/NewOrderModal.vue'
@@ -96,6 +97,7 @@ import { useWorkingDateStore } from '@/stores/workingDate'
 import { formatTime } from '@/utils/dates'
 
 const { t } = useI18n()
+const route = useRoute()
 const workingDateStore = useWorkingDateStore()
 
 const orders = ref([])
@@ -179,10 +181,20 @@ function onCreated() {
 
 watch(() => selectedOutlet.value?.outlet_id, () => load(), { immediate: false })
 
+async function openFromQuery() {
+  const id = route.query.addToOrder
+  if (!id) return
+  try {
+    const { data } = await orderApi.show(id)
+    if (data?.order && data.order.order_type === 'delivery') continuingOrder.value = data.order
+  } catch { /* ignore */ }
+}
+
 onMounted(async () => {
   await workingDateStore.ensureLoaded()
   date.value = workingDateStore.workingDate
-  load()
+  await load()
+  openFromQuery()
 })
 </script>
 

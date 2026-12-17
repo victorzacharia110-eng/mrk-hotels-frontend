@@ -70,10 +70,11 @@
       </div>
     </section>
 
-    <NewOrderModal v-if="showModal" mode="no_charge" :title="$t('cashier.noCharge.newOrder')"
-      :known-accounts="knownAccounts" :credit-accounts="creditAccounts"
-      @close="showModal = false" @created="onCreated" />
-    <OrderPeekModal :open="!!peekId" :order-id="peekId" @close="peekId = null" />
+    <NewOrderModal v-if="showModal || continuingOrder" mode="no_charge"
+      :title="continuingOrder ? $t('cashier.order.continueOrder', { number: continuingOrder.order_number }) : $t('cashier.noCharge.newOrder')"
+      :existing-order="continuingOrder" :known-accounts="knownAccounts" :credit-accounts="creditAccounts"
+      @close="closeOrderModal" @created="onCreated" />
+    <OrderPeekModal :open="!!peekId" :order-id="peekId" can-add-items @close="peekId = null" @add-items="continueOrder" />
   </div>
 </template>
 
@@ -81,6 +82,7 @@
 import '@/pages/cashier/cashier-shared.css'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { creditAccountApi, orderApi } from '@/api'
 import { selectedOutlet } from '@/composables/useOutletContext'
 import NewOrderModal from '@/components/cashier/NewOrderModal.vue'
@@ -92,6 +94,7 @@ import { formatTime } from '@/utils/dates'
 import { normalizeCreditAccounts } from '@/utils/payments'
 
 const { t } = useI18n()
+const route = useRoute()
 const workingDateStore = useWorkingDateStore()
 
 const orders = ref([])
@@ -100,6 +103,7 @@ const showModal = ref(false)
 const date = ref('')
 const activeTab = ref('pending')
 const peekId = ref(null)
+const continuingOrder = ref(null)
 const creditAccounts = ref([])
 const search = ref('')
 const statusFilter = ref('')
@@ -212,8 +216,16 @@ function goPage(page) {
   load()
 }
 
-function onCreated() {
+function continueOrder(order) {
+  continuingOrder.value = order
+  peekId.value = null
+}
+function closeOrderModal() {
   showModal.value = false
+  continuingOrder.value = null
+}
+function onCreated() {
+  closeOrderModal()
   meta.value.current_page = 1
   load()
 }
@@ -227,10 +239,20 @@ watch(() => selectedOutlet.value?.outlet_id, () => onFilterChange(), { immediate
 
 onBeforeUnmount(() => clearTimeout(debounceTimer))
 
+async function openFromQuery() {
+  const id = route.query.addToOrder
+  if (!id) return
+  try {
+    const { data } = await orderApi.show(id)
+    if (data?.order && data.order.order_type === 'no_charge') continuingOrder.value = data.order
+  } catch { /* ignore */ }
+}
+
 onMounted(async () => {
   await workingDateStore.ensureLoaded()
   date.value = workingDateStore.workingDate
   await Promise.all([load(), loadCreditAccounts()])
+  openFromQuery()
 })
 </script>
 

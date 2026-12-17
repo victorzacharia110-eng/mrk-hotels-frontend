@@ -745,7 +745,17 @@ function addItems() {
   if (!drawerOrder.value) return
   const target = drawerOrder.value
   closeDrawer()
-  router.push({ name: 'cashier-dine-in', query: { addToOrder: target.order_id } })
+  const routeByType = {
+    dine_in: 'cashier-dine-in',
+    takeaway: 'cashier-take-away',
+    room_service: 'cashier-room-service',
+    delivery: 'cashier-delivery',
+    no_charge: 'cashier-no-charge',
+  }
+  const name = routeByType[target.order_type] || 'cashier-dine-in'
+  const query = { addToOrder: target.order_id }
+  if (target.table_number) query.table = target.table_number
+  router.push({ name, query })
 }
 
 function money(value) {
