@@ -248,7 +248,7 @@
         <span>
           <template v-if="barTip.rawStatus === 'checked_in'">{{ $t('stayview.balanceDue') }}</template>
           <template v-else>{{ barTip.paymentPending ? $t('stayview.paymentPending') : $t('stayview.paymentPaid')
-            }}</template>
+          }}</template>
           <strong v-if="barTip.paymentPending"> · {{ curCode() }} {{ barTip.balance }}</strong>
         </span>
       </div>
@@ -278,7 +278,7 @@
         <li v-for="task in hkTip.tasks" :key="task.task_id" class="sv-hk-item" :class="task.priority">
           <div class="sv-hk-item-top">
             <span class="sv-hk-task-type"><i class="fas fa-broom" aria-hidden="true"></i> {{ hkLabel(task, 'task_type')
-              }}</span>
+            }}</span>
             <span class="sv-hk-status" :class="task.status">{{ hkLabel(task, 'status') }}</span>
           </div>
           <div class="sv-hk-item-meta">
@@ -333,7 +333,7 @@
               <span><i class="fas fa-layer-group" aria-hidden="true"></i> {{ order.items_count ?? 0 }} {{
                 $t('laundry.items') }}</span>
               <span><i class="fas fa-coins" aria-hidden="true"></i> {{ curCode() }} {{ fmtNum(order.total_charge)
-              }}</span>
+                }}</span>
               <span v-if="order.attendant?.full_name"><i class="fas fa-user-gear" aria-hidden="true"></i> {{
                 order.attendant.full_name }}</span>
             </div>
@@ -422,14 +422,14 @@
                           </td>
                           <td>
                             {{ r.guest_name || r.label }}<template v-if="r.room_number"> · {{ r.room_number
-                              }}</template>
+                            }}</template>
                           </td>
                           <td class="sv-folio-col-num">
                             <template v-if="ledgerHeader.guest">{{ folioRowBalanceText(r) }}</template>
                           </td>
                           <td class="sv-folio-col-num">
                             <strong :class="{ 'sv-balance-negative': folioRowBalance(r) < 0 }">{{ folioRowBalanceText(r)
-                              }}</strong>
+                            }}</strong>
                           </td>
                           <td class="sv-folio-col-view">
                             <button type="button" class="sv-folio-print-btn" :disabled="printBusy || folioLoading"
@@ -452,7 +452,7 @@
                   <i class="fas fa-book-bookmark" aria-hidden="true"></i>
                   <span>{{ $t('stayview.viewingFolio') }} <strong>{{ ledgerHeader.code }}</strong> — {{
                     ledgerHeader.guest
-                    }}</span>
+                  }}</span>
                   <button type="button" class="sv-folio-return" :disabled="folioLoading"
                     @click="switchFolio({ reservation_id: activeBar.id })">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ $t('stayview.backToCurrentFolio') }}
@@ -470,7 +470,7 @@
                   <div class="sv-panel-card" :class="activeBar.paymentPending ? 'pay-pending' : 'pay-ok'">
                     <span>{{ $t('stayview.balance') }}</span>
                     <strong :class="{ 'sv-balance-negative': balanceDisplay.negative }">{{ balanceDisplay.text
-                      }}</strong>
+                    }}</strong>
                   </div>
                 </div>
 
@@ -504,12 +504,13 @@
                               guest: e.movedTo.guest_name, code: e.movedTo.folio_code
                             }) }}</span> </template>
                             {{ e.description }}<span v-if="e.detail" class="sv-cap"> · {{ e.detail }}</span>
-                            <span v-if="e.payment?.edited_by || e.payment?.edited_at" class="sv-folio-edit-note">
-                              {{ $t('stayview.editedBy') }} {{ e.payment.edited_by_name ||
-                                e.payment.edited_by }}<template v-if="e.payment.edited_at"> {{ $t('stayview.editedAt') }}
-                                {{
+                            <button v-if="e.payment?.edited_by || e.payment?.edited_at" type="button"
+                              class="sv-folio-edit-note sv-folio-history-trigger" @click.stop="openPaymentHistory(e)">
+                              {{ $t('stayview.editedBy') }} {{ e.payment.edited_by_name || e.payment.edited_by }}<template
+                                v-if="e.payment.edited_at"> {{ $t('stayview.editedAt') }} {{
                                   formatDateDMY(e.payment.edited_at) }}</template>
-                            </span>
+                              <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                            </button>
                           </td>
                           <td>{{ e.user }}</td>
                           <td class="num">{{ e.credit ? '−' : '' }}{{ curCode() }} {{ fmtNum(e.amount, 2) }}</td>
@@ -541,7 +542,7 @@
                           <td colspan="4">{{ $t('folio.balance') }}</td>
                           <td class="num">
                             <strong :class="{ 'sv-balance-negative': ledgerBalance.negative }">{{ ledgerBalance.text
-                              }}</strong>
+                            }}</strong>
                           </td>
                           <td></td>
                         </tr>
@@ -607,7 +608,7 @@
                     <strong>{{ curCode() }} {{ fmtNum((folio?.folio?.total_amount ?? 0) + (folio?.folio?.room_charges ??
                       0),
                       2)
-                    }}</strong>
+                      }}</strong>
                   </div>
                   <div class="sv-panel-card">
                     <span>{{ $t('stayview.totalPaid') }}</span>
@@ -616,7 +617,7 @@
                   <div class="sv-panel-card">
                     <span>{{ $t('folio.balance') }}</span>
                     <strong :class="{ 'sv-balance-negative': balanceDisplay.negative }">{{ balanceDisplay.text
-                      }}</strong>
+                    }}</strong>
                   </div>
                 </div>
                 <div v-if="chargeNights.length" class="sv-table-wrap">
@@ -940,10 +941,12 @@
                 <label v-if="paymentForm.payment_method === 'bank'" class="sv-field">
                   <span>{{ $t('paymentFields.transactionReference') }}</span>
                   <input v-model="paymentForm.transaction_reference" type="text" class="input"
-                    data-field="transaction_reference" :class="{ 'sv-input-error': paymentErrors.transaction_reference }"
+                    data-field="transaction_reference"
+                    :class="{ 'sv-input-error': paymentErrors.transaction_reference }"
                     :placeholder="$t('paymentFields.transactionReferencePlaceholder')" />
                   <span v-if="paymentErrors.transaction_reference" class="sv-field-msg" role="alert"><i
-                      class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ paymentErrors.transaction_reference }}</span>
+                      class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ paymentErrors.transaction_reference
+                    }}</span>
                 </label>
               </template>
               <p v-if="actionError" class="sv-action-error">{{ actionError }}</p>
@@ -1014,9 +1017,20 @@
                   </option>
                 </select>
               </label>
-              <label class="sv-field">
-                <span>{{ $t('common.notes') }}</span>
-                <textarea v-model="paymentEditForm.notes" class="input" rows="2"></textarea>
+              <label v-if="paymentMethodChanged" class="sv-field sv-pay-edit-description-choice">
+                <span class="sv-check-line">
+                  <input v-model="paymentEditDescriptionWanted" type="checkbox" />
+                  {{ $t('stayview.paymentEditUpdateDescription') }}
+                </span>
+              </label>
+              <label v-if="!paymentMethodChanged || paymentEditDescriptionWanted" class="sv-field">
+                <span>{{ paymentMethodChanged ? $t('stayview.paymentEditDescription') : $t('common.notes') }}</span>
+                <textarea v-model="paymentEditForm.notes" class="input" rows="2" data-field="notes"
+                  :class="{ 'sv-input-error': paymentEditErrors.notes }"></textarea>
+                <span v-if="paymentEditErrors.notes" class="sv-field-msg" role="alert"><i
+                    class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ paymentEditErrors.notes }}</span>
+                <span v-else-if="paymentMethodChanged" class="sv-field-hint muted">{{
+                  $t('stayview.paymentEditDescriptionHint') }}</span>
               </label>
               <p v-if="actionError" class="sv-action-error">{{ actionError }}</p>
             </div>
@@ -1028,6 +1042,54 @@
                 :disabled="actionBusy || payEditSubmitDisabled" @click="submitPaymentEdit">
                 <i class="fas fa-check" aria-hidden="true"></i>
                 {{ actionBusy ? $t('common.loading') : $t('stayview.paymentEditSave') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
+    <Teleport to="body">
+      <Transition name="sv-modal">
+        <div v-if="paymentHistoryModal" class="sv-modal-backdrop" @click.self="paymentHistoryModal = false">
+          <div class="sv-modal sv-modal-sm" role="dialog" aria-modal="true"
+            :aria-label="$t('stayview.paymentEditHistoryTitle')">
+            <div class="sv-modal-head bar-blue">
+              <span class="sv-modal-head-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span>
+              <div class="sv-modal-head-text">
+                <h3>{{ $t('stayview.paymentEditHistoryTitle') }}</h3>
+                <span class="sv-modal-status">{{ curCode() }} {{ fmtNum(paymentHistoryTarget?.payment?.amount ?? 0, 2)
+                  }}</span>
+              </div>
+              <button type="button" class="sv-modal-close" :aria-label="$t('common.close')"
+                @click="paymentHistoryModal = false">
+                <i class="fas fa-times" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="sv-modal-body sv-payment-history">
+              <template v-if="paymentHistoryEntries.length">
+                <article v-for="(update, index) in paymentHistoryEntries" :key="update.created_at + '-' + index"
+                  class="sv-payment-history-item" :class="{ 'is-current': index === 0 }">
+                  <header>
+                    <strong>{{ index === 0 ? $t('stayview.paymentEditCurrent') : $t('stayview.paymentEditPrevious') }}</strong>
+                    <span>{{ update.actor || '—' }} · {{ fmtDate(update.created_at) }}</span>
+                  </header>
+                  <div v-for="change in update.changes" :key="change.field" class="sv-payment-history-change">
+                    <span class="sv-payment-history-field">{{ paymentHistoryFieldLabel(change.field) }}</span>
+                    <span class="sv-payment-history-from">{{ paymentHistoryValue(change.field, change.from) }}</span>
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    <span class="sv-payment-history-to">{{ paymentHistoryValue(change.field, change.to) }}</span>
+                  </div>
+                </article>
+              </template>
+              <div v-else class="sv-modal-row muted">
+                <i class="fas fa-circle-info" aria-hidden="true"></i>
+                <span>{{ $t('stayview.paymentEditHistoryEmpty') }}</span>
+              </div>
+            </div>
+            <div class="sv-modal-actions">
+              <button type="button" class="btn btn-secondary" @click="paymentHistoryModal = false">
+                {{ $t('common.close') }}
               </button>
             </div>
           </div>
@@ -1207,7 +1269,8 @@
                   </div>
                 </div>
                 <div style="margin-top:4px;font-size:11px;color:#888;">
-                  <i class="fas fa-circle-info" aria-hidden="true"></i> {{ amendIsRoomMove ? $t('stayview.roomMoveIndividualHint') : $t('stayview.amendIndividualHint') }}
+                  <i class="fas fa-circle-info" aria-hidden="true"></i> {{ amendIsRoomMove ?
+                    $t('stayview.roomMoveIndividualHint') : $t('stayview.amendIndividualHint') }}
                 </div>
                 <span v-if="amendErrors.room_id" class="sv-field-msg" role="alert"><i class="fas fa-circle-exclamation"
                     aria-hidden="true"></i> {{ amendErrors.room_id }}</span>
@@ -1487,7 +1550,7 @@
                           :disabled="actionBusy || newFolioBusy || tt.reservation_id === activeBar?.id" />
                         <span class="sv-split-op-text">
                           <span><strong>{{ tt.guest_name || '—' }}</strong> <span class="sv-cap">· {{ tt.folio_code
-                              }}</span></span>
+                          }}</span></span>
                           <span class="sv-cap sv-muted">{{ tt.room_number || '—' }} · {{ (tt.status || '').replace('_',
                             ' ') }}</span>
                         </span>
@@ -1666,7 +1729,7 @@
                     <div class="sv-receipt-total-row">
                       <span>{{ $t('folio.billAmount') }}</span>
                       <strong>{{ curCode() }} {{ fmtNum(viewEntryReceipt.billAmount ?? viewEntryReceipt.amount, 2)
-                      }}</strong>
+                        }}</strong>
                     </div>
                     <div class="sv-receipt-total-row">
                       <span>{{ $t('folio.tax') }}</span>
@@ -1890,7 +1953,7 @@
                       <span class="sv-room-picker-trigger-main">
                         <i class="fas fa-door-open" aria-hidden="true"></i>
                         <span>{{ roomSelectionsArray.length ? $t('stayview.editRooms') : $t('stayview.selectRooms')
-                        }}</span>
+                          }}</span>
                       </span>
                       <span v-if="roomSelectionsArray.length" class="sv-room-picker-count">
                         {{ $t('stayview.roomsSelected', { count: roomSelectionsArray.length }) }}
@@ -2067,7 +2130,7 @@
                         <div class="sv-group-selected-name">{{ sel.room_number }} · {{ roomTypeLabel(sel.room_type) }}
                         </div>
                         <div class="muted sv-group-selected-price">{{ curCode() }} {{ formatPrice(sel.price_per_night)
-                        }}
+                          }}
                         </div>
                       </div>
                       <div class="sv-room-summary-tags">
@@ -2240,7 +2303,7 @@
                 <i class="fas fa-layer-group" aria-hidden="true"></i>
                 <span>{{ roomTypeLabel(roomModal.room_type) }} · {{ curCode() }} {{
                   formatPrice(roomModal.price_per_night)
-                }}</span>
+                  }}</span>
               </div>
               <header class="sv-dot-rules-head">
                 <i class="fas fa-circle-info" aria-hidden="true"></i>
@@ -2311,8 +2374,7 @@
             </button>
           </li>
           <li v-if="entryMenu.entry.editableByPayment && canSeeFrontDesk">
-            <button type="button" role="menuitem" :disabled="actionBusy"
-              @click="openPaymentEdit(entryMenu.entry)">
+            <button type="button" role="menuitem" :disabled="actionBusy" @click="openPaymentEdit(entryMenu.entry)">
               <i class="fas fa-pen" aria-hidden="true"></i> {{ $t('stayview.paymentEdit') }}
             </button>
           </li>
@@ -4698,6 +4760,18 @@ const paymentEditErrors = ref({})
 const paymentEditTouched = ref(false)
 const paymentEditSnapshot = ref({})
 const paymentEditTarget = ref(null)
+const paymentEditDescriptionWanted = ref(false)
+const paymentHistoryModal = ref(false)
+const paymentHistoryTarget = ref(null)
+
+const paymentMethodChanged = computed(() => String(paymentEditForm.value.payment_method || '')
+  !== String(paymentEditSnapshot.value.payment_method || ''))
+const paymentHistoryEntries = computed(() => [...(paymentHistoryTarget.value?.payment?.edit_history || [])]
+  .sort((a, b) => {
+    const aTime = a.created_at ? new Date(a.created_at).getTime() : 0
+    const bTime = b.created_at ? new Date(b.created_at).getTime() : 0
+    return (Number.isNaN(bTime) ? 0 : bTime) - (Number.isNaN(aTime) ? 0 : aTime)
+  }))
 
 const paymentMethodOptions = computed(() =>
   effectivePaymentMethods(authStore.user?.tenant?.payment_methods, PAYMENT_METHODS).map((m) => ({
@@ -4720,6 +4794,18 @@ const paymentStatusOptions = computed(() =>
 
 const payEditSubmitDisabled = computed(() => actionBusy.value || !(Number(paymentEditForm.value.amount) > 0))
 
+watch(() => paymentEditForm.value.payment_method, (method, previous) => {
+  if (!previous || method === previous) return
+  if (method !== paymentEditSnapshot.value.payment_method) {
+    paymentEditDescriptionWanted.value = true
+    paymentEditForm.value.payment_account = ''
+  } else {
+    paymentEditDescriptionWanted.value = false
+    paymentEditForm.value.notes = paymentEditSnapshot.value.notes || ''
+    paymentEditErrors.value.notes = ''
+  }
+})
+
 /** Opens the payment editor pre-filled from a payment ledger row. */
 function openPaymentEdit(entry) {
   const p = entry?.payment || {}
@@ -4736,16 +4822,21 @@ function openPaymentEdit(entry) {
   }
   paymentEditErrors.value = {}
   paymentEditTouched.value = false
+  paymentEditDescriptionWanted.value = false
   paymentEditSnapshot.value = { ...paymentEditForm.value }
   actionError.value = ''
   paymentEditModal.value = true
 }
 
 function paymentEditRules() {
-  return [
+  const rules = [
     { field: 'amount', check: positive(t) },
     { field: 'payment_method', check: required(t) },
   ]
+  if (paymentMethodChanged.value && paymentEditDescriptionWanted.value) {
+    rules.push({ field: 'notes', check: required(t) })
+  }
+  return rules
 }
 
 async function submitPaymentEdit() {
@@ -4765,7 +4856,9 @@ async function submitPaymentEdit() {
     payment_provider: f.payment_provider || null,
     ...(f.payment_account ? { payment_account: f.payment_account } : {}),
     payment_status: f.payment_status || null,
-    notes: f.notes?.trim() || null,
+    ...(paymentMethodChanged.value && !paymentEditDescriptionWanted.value
+      ? {}
+      : { notes: f.notes?.trim() || null }),
   }
   await runStayAction(() => paymentApi.paymentEdit(target.payment.payment_id, payload))
   if (actionError.value) {
@@ -4773,6 +4866,28 @@ async function submitPaymentEdit() {
   } else {
     toast(t('stayview.paymentEditDone'))
   }
+}
+
+function openPaymentHistory(entry) {
+  moreOpen.value = false
+  closeEntryMenu()
+  paymentHistoryTarget.value = entry
+  paymentHistoryModal.value = true
+}
+
+function paymentHistoryFieldLabel(field) {
+  const key = `stayview.paymentEditFields.${field}`
+  return te(key) ? t(key) : String(field || '').replace(/_/g, ' ')
+}
+
+function paymentHistoryValue(field, value) {
+  if (value === null || value === undefined || value === '') return '—'
+  if (field === 'amount') return `${curCode()} ${fmtNum(value, 2)}`
+  if (field === 'payment_method') return paymentMethodLabel(value)
+  if (field === 'payment_provider') return paymentProviderLabel(value)
+  const statusKey = `paymentFields.statuses.${value}`
+  if (field === 'payment_status' && te(statusKey)) return t(statusKey)
+  return String(value)
 }
 bindBlurValidation(watch, () => paymentEditForm.value, paymentEditSnapshot, paymentEditTouched, paymentEditErrors, paymentEditRules)
 
@@ -7835,10 +7950,84 @@ onUnmounted(() => {
 
 /* Payment edit affordance inside the folio ledger. */
 .sv-folio-edit-note {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 2px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
   font-size: 11px;
   color: #9c8fc9
+}
+
+.sv-folio-history-trigger {
+  cursor: pointer
+}
+
+.sv-folio-history-trigger:hover {
+  color: #6d5aa8;
+  text-decoration: underline
+}
+
+.sv-pay-edit-description-choice {
+  gap: 6px
+}
+
+.sv-check-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px
+}
+
+.sv-payment-history {
+  display: grid;
+  gap: 10px
+}
+
+.sv-payment-history-item {
+  border: 1px solid #e5e0f2;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fbfaff
+}
+
+.sv-payment-history-item.is-current {
+  border-color: #99d6cf;
+  background: #f0fbfa
+}
+
+.sv-payment-history-item header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 12px
+}
+
+.sv-payment-history-item header span {
+  color: #777
+}
+
+.sv-payment-history-change {
+  display: grid;
+  grid-template-columns: 110px 1fr 18px 1fr;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px
+}
+
+.sv-payment-history-field {
+  font-weight: 600
+}
+
+.sv-payment-history-from {
+  color: #a04747
+}
+
+.sv-payment-history-to {
+  color: #0f766e
 }
 
 .sv-folio-payment-edit {
