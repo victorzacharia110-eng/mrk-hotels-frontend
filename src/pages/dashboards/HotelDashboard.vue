@@ -5510,6 +5510,24 @@ const roomMoveOptions = computed(() => {
     }))
 })
 
+/** Nights between the amend form's arrival and departure dates. */
+const amendNights = computed(() => {
+  const f = amendForm.value
+  if (!f.check_in_date || !f.check_out_date) return 0
+  const days = diffDays(parseDate(f.check_in_date), parseDate(f.check_out_date))
+  return Number.isFinite(days) && days > 0 ? days : 0
+})
+
+/** Nightly rate of the room being amended (0 when none selected). */
+const amendRate = computed(() => {
+  const f = amendForm.value
+  const room = rooms.value.find((r) => r.room_id === f.room_id)
+  return Number(room?.price_per_night) || 0
+})
+
+/** Suggested total for the amended stay: nights × nightly rate. */
+const amendTotal = computed(() => amendNights.value * amendRate.value)
+
 /**
  * The rooms of the booking party when the bar being amended belongs to a
  * group. Empty for a single-room stay, where the form edits just that room.
@@ -5700,6 +5718,17 @@ async function submitAmend() {
     check_out_date: f.check_out_date,
     num_adults: Number(f.num_adults) || 1,
     num_children: Number(f.num_children) || 0,
+  }
+  // Re-price the amended stay: total = nights × nightly rate. Without this,
+  // extending checkout divides the existing total across more nights (e.g.
+  // TZS 100,000 for 1 night becomes TZS 50,000 for 2 nights) and breaks the
+  // total balance. Only re-price when the dates actually changed, and only for
+  // a single-room amend — group parties keep their existing totals.
+  const datesChanged =
+    f.check_in_date !== (amendSnapshot.value.check_in_date || '') ||
+    f.check_out_date !== (amendSnapshot.value.check_out_date || '')
+  if (!amendIsGroup.value && datesChanged && amendTotal.value > 0) {
+    payload.total_amount = amendTotal.value
   }
   const compare = amendCompare.value || folio.value?.reservation || {}
   if (f.first_name !== (compare.first_name ?? '') && f.first_name) payload.first_name = f.first_name
