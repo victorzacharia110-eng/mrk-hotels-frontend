@@ -533,6 +533,7 @@ import ConfirmModal from '@/components/ConfirmModal.vue'
 import ReportCharts from '@/components/reports/ReportCharts.vue'
 import NightAuditSheet from '@/components/reports/NightAuditSheet.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useWorkingDateStore } from '@/stores/workingDate'
 import { currencyCode } from '@/utils/currency'
 import { displayBookingReference } from '@/utils/bookingReference'
 import { formatNumber, isIdentifierKey } from '@/utils/numbers'
@@ -543,6 +544,7 @@ import { printHtmlSilently } from '@/utils/reportPrint'
 
 const { t, te } = useI18n()
 const authStore = useAuthStore()
+const workingDateStore = useWorkingDateStore()
 const printStore = usePrintSettingsStore()
 
 /* ── Report catalogue (matches the reference screenshot tree) ── */
@@ -1270,15 +1272,19 @@ const error = ref('')
 // UTC the plain toISOString() slice lands on yesterday and reports would
 // quietly exclude the current day. Shift by the local offset like the shared
 // utils/dates.todayISO helper so the default ranges always reach today.
-function todayIso() {
+function browserDateIso() {
   const now = new Date()
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 
+function todayIso() {
+  return workingDateStore.workingDate || businessDate.value || browserDateIso()
+}
+
 function daysAgoIso(days) {
-  const d = new Date()
-  d.setDate(d.getDate() - days)
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+  const base = new Date(`${todayIso()}T00:00:00`)
+  base.setDate(base.getDate() - days)
+  return new Date(base.getTime() - base.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 
 const money = (v) => {
@@ -1310,6 +1316,22 @@ function initFilters(key) {
       if (f.type === 'date') filterValues[f.key] = f.key === 'from' ? daysAgoIso(30) : todayIso()
       else filterValues[f.key] = ''
     }
+  }
+}
+
+function syncDateDefaultsToBusinessDate() {
+  const biz = todayIso()
+  businessDate.value = biz
+  const cfg = activeConfig.value || { fields: [defaultField] }
+  for (const f of (cfg.fields || [])) {
+    if (f.type !== 'date') continue
+    const current = filterValues[f.key]
+    if (!current || current === browserDateIso()) {
+      filterValues[f.key] = f.key === 'from' ? daysAgoIso(30) : biz
+    }
+  }
+  if (!filterValues.businessDate || filterValues.businessDate === browserDateIso()) {
+    filterValues.businessDate = biz
   }
 }
 
@@ -1787,9 +1809,11 @@ function onSearch(term) {
   void term
 }
 
-onMounted(() => {
+onMounted(async () => {
   printedAt.value = new Date().toLocaleString()
   initFilters('night-audit')
+  await workingDateStore.ensureLoaded()
+  syncDateDefaultsToBusinessDate()
   loadNightAudit()
   loadReportLogo()
 })

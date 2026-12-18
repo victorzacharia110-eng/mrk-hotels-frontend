@@ -583,6 +583,7 @@ import { selectedOutlet } from '@/composables/useOutletContext'
 import { formatNumber, isIdentifierKey } from '@/utils/numbers'
 import { fmtLedgerMoney, fmtQty, unitSuffix, fmtLedgerDateTime, ledgerTypeLabel, buildLedgerGroups, INVENTORY_CATEGORIES } from '@/utils/ezeeLedger'
 import SearchableSelect from '@/components/SearchableSelect.vue'
+import { useWorkingDateStore } from '@/stores/workingDate'
 
 const props = defineProps({
   scope: { type: String, default: 'pos' },
@@ -594,6 +595,7 @@ const { t, te } = useI18n()
 /* ── Branding for the printable A4 document ── */
 const authStore = useAuthStore()
 const printStore = usePrintSettingsStore()
+const workingDateStore = useWorkingDateStore()
 const reportHotel = computed(() => authStore.user?.tenant?.hotel_name || 'MRK Hotels')
 const userName = computed(() => authStore.user?.full_name || '—')
 const reportAddress = computed(() => {
@@ -1602,7 +1604,7 @@ function printPosReceipt() {
   }
   if (activeReport.value === 'cashier-sales-report-sheet') return printCashierSalesReportSheet(data)
   const cols = displayColumns.value.length ? displayColumns.value : (data.columns || [])
-  const hotel = (hotelName.value || 'MRK HOTELS').toUpperCase()
+  const hotel = (reportHotel.value || 'MRK HOTELS').toUpperCase()
   const lines = []
   lines.push(hotel)
   lines.push(activeLabel.value)
@@ -1642,7 +1644,7 @@ function printPosReceipt() {
 }
 
 function printCashierSalesReportSheet(data) {
-  const hotel = (hotelName.value || 'MRK HOTELS').toUpperCase()
+  const hotel = (reportHotel.value || 'MRK HOTELS').toUpperCase()
   const lines = []
   lines.push(hotel)
   lines.push('CASHIER SALES REPORT SHEET')
@@ -2053,7 +2055,11 @@ watch(outlets, () => {
   if (isInventoryScope.value) applySelectedVenue()
 })
 
-onMounted(() => {
+onMounted(async () => {
+  await workingDateStore.ensureLoaded()
+  const wd = workingDateStore.workingDate || todayIso()
+  filterValues.from = wd
+  filterValues.to = wd
   loadReportLogo()
   if (isInventoryScope.value) {
     loadInventoryOptions()
@@ -2070,8 +2076,7 @@ onMounted(() => {
 })
 
 function todayIso() {
-  const now = new Date()
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+  return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 
 function prettyDate(iso) {

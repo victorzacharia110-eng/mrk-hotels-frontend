@@ -208,17 +208,17 @@ import { useTenantCurrency } from '@/utils/currency'
 import { formatNumber } from '@/utils/numbers'
 import { usePrintSettingsStore } from '@/stores/printSettings'
 import { printElementSilently } from '@/utils/reportPrint'
+import { useWorkingDateStore } from '@/stores/workingDate'
 
 const { curCode } = useTenantCurrency()
 
 const authStore = useAuthStore()
 const printStore = usePrintSettingsStore()
+const workingDateStore = useWorkingDateStore()
 const { d, t } = useI18n()
 
 function nowDate() {
-  const d = new Date()
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  return workingDateStore.workingDate || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 
 function outletDepartment(outlet) {
@@ -308,7 +308,12 @@ watch(() => selectedOutlet.value?.outlet_id, () => {
   loadReport()
 })
 
-onMounted(loadReport)
+onMounted(async () => {
+  await workingDateStore.ensureLoaded()
+  from.value = nowDate()
+  to.value = nowDate()
+  loadReport()
+})
 </script>
 
 <style scoped>

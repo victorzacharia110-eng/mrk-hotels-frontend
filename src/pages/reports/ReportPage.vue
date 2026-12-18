@@ -1246,14 +1246,14 @@ const avgOccupancy = computed(() => {
 
 /** Returns today's date as an ISO string (yyyy-mm-dd). */
 function today() {
-  return new Date().toISOString().slice(0, 10)
+  return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 
 /** Returns the date `days` days before today as an ISO string. */
 function todayMinus(days) {
   const d = new Date()
   d.setDate(d.getDate() - days)
-  return d.toISOString().slice(0, 10)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 
 /** Formats an ISO date as a short dd/mm label for the chart axis. */
