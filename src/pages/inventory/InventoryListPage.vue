@@ -205,7 +205,7 @@
                 <option value="" disabled>{{ $t('storeManager.inventory.pickUnit') }}</option>
                 <option v-for="u in unitOptions" :key="u" :value="u">{{ u }}</option>
               </select>
-              <button type="button" class="unit-manage-btn" @click="showUnitsModal = true">
+              <button type="button" class="unit-manage-btn" @click="openUnitsModal">
                 <i class="fas fa-gear"></i> {{ $t('storeManager.inventory.manageUnits') }}
               </button>
             </div>
@@ -303,13 +303,14 @@
     </div>
 
     <!-- Unit registry: register new (SI) units that feed the unit dropdown. -->
-    <div v-if="showUnitsModal" class="modal-overlay" @click.self="showUnitsModal = false">
+    <div v-if="showUnitsModal" class="modal-overlay" @click.self="onUnitsModalClose">
       <div class="modal modal-sm">
         <div class="modal-head">
           <h3><i class="fas fa-weights-horizontal"></i> {{ $t('storeManager.inventory.manageUnits') }}</h3>
-          <button class="modal-close" @click="showUnitsModal = false"><i class="fas fa-xmark"></i></button>
+          <button class="modal-close" @click="onUnitsModalClose"><i class="fas fa-xmark"></i></button>
         </div>
         <div class="modal-body">
+          <p v-if="error" class="form-error">{{ error }}</p>
           <div class="form-group">
             <label>{{ $t('storeManager.inventory.newUnit') }}</label>
             <div class="unit-add-row">
@@ -318,12 +319,16 @@
             </div>
           </div>
           <div class="unit-list">
+            <h4>{{ $t('storeManager.units.siTitle') }}</h4>
+            <div class="unit-chip readonly" v-for="u in siUnitOptions" :key="'si-'+u"><span>{{ u }}</span></div>
+          </div>
+          <div class="unit-list">
             <h4>{{ $t('storeManager.inventory.registeredUnits') }}</h4>
-            <div class="unit-chip" v-for="u in customUnitsSorted" :key="u">
+            <div class="unit-chip" v-for="u in inventoryUnits" :key="'inv-'+u">
               <span>{{ u }}</span>
               <button class="unit-chip-x" @click="removeUnit(u)"><i class="fas fa-xmark"></i></button>
             </div>
-            <p v-if="!customUnits.length" class="empty">{{ $t('storeManager.inventory.noCustomUnits') }}</p>
+            <p v-if="!inventoryUnits.length" class="empty">{{ $t('storeManager.inventory.noCustomUnits') }}</p>
           </div>
         </div>
       </div>
@@ -443,6 +448,7 @@
 import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { inventoryApi, inventoryOpsApi, unitsApi } from '@/api'
+import { SI_UNITS, normalizeSiUnit } from '@/constants/units'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { collectAllRows } from '@/utils/export'
@@ -532,10 +538,7 @@ const referenceTypeOptions = computed(() => [
 // Department list for the multi-department assignment on each item.
 const departments = ref([])
 
-// Unit registry: common SI-ish units always available, plus the shared
-// backend registry (and a per-device fallback). These feed the primary unit
-// picker and the multi-SI-unit selector on each item.
-const DEFAULT_UNITS = ['kg', 'g', 'mg', 'L', 'mL', 'cm', 'm', 'ton', 'pcs', 'packet', 'box', 'carton', 'bottle', 'dozen', 'roll', 'pair']
+// SI units are built-in and read-only. Inventory units are manually registered (packaging).
 const CUSTOM_UNITS_KEY = 'inventory_custom_units'
 const customUnits = ref(loadCustomUnits())
 const registeredUnits = ref([])
@@ -552,49 +555,66 @@ function persistCustomUnits() {
   localStorage.setItem(CUSTOM_UNITS_KEY, JSON.stringify(customUnits.value))
 }
 
-/** Pulls the shared SI-unit registry so every device sees the same units. */
 async function refreshUnits() {
   try {
     const res = await unitsApi.index()
-    registeredUnits.value = res.data.units || []
+    registeredUnits.value = (res.data.units || []).map((u) => ({ ...u, unit: normalizeSiUnit(u.unit) }))
   } catch {
     registeredUnits.value = []
   }
 }
 
-const customUnitsSorted = computed(() =>
-  Array.from(new Set([...registeredUnits.value.map((r) => r.unit), ...customUnits.value])).sort(),
+const inventoryUnits = computed(() =>
+  Array.from(new Set([...registeredUnits.value.map((r) => normalizeSiUnit(r.unit)), ...customUnits.value.map(normalizeSiUnit)])).filter(Boolean).sort(),
 )
 const unitOptions = computed(() => {
-  const all = new Set([...DEFAULT_UNITS, ...registeredUnits.value.map((r) => r.unit), ...customUnits.value])
-  if (form.unit) all.add(form.unit)
+  const all = new Set([...SI_UNITS, ...inventoryUnits.value])
+  if (form.unit) all.add(normalizeSiUnit(form.unit))
   return Array.from(all)
 })
+const siUnitOptions = computed(() => SI_UNITS)
+
+async function openUnitsModal() {
+  error.value = ''
+  await refreshUnits()
+  showUnitsModal.value = true
+}
+function onUnitsModalClose() {
+  showUnitsModal.value = false
+  error.value = ''
+}
 
 async function addUnit() {
-  const u = newUnit.value.trim()
+  const u = normalizeSiUnit(newUnit.value)
   if (!u) return
-  customUnits.value = Array.from(new Set([...customUnits.value, u]))
-  persistCustomUnits()
+  if (SI_UNITS.includes(u)) {
+    error.value = t('storeManager.units.siReserved')
+    return
+  }
+  error.value = ''
   try {
     await unitsApi.store({ unit: u })
+    customUnits.value = Array.from(new Set([...customUnits.value, u]))
+    persistCustomUnits()
     await refreshUnits()
-  } catch {
-    // Local fallback already applied; the registry write needs elevated scope.
+    newUnit.value = ''
+  } catch (e) {
+    error.value = e.response?.data?.message || t('common.error')
   }
-  newUnit.value = ''
 }
 
 async function removeUnit(u) {
-  customUnits.value = customUnits.value.filter((x) => String(x).toUpperCase() !== String(u).toUpperCase())
-  persistCustomUnits()
-  const reg = registeredUnits.value.find((r) => String(r.unit).toUpperCase() === String(u).toUpperCase())
+  error.value = ''
+  const nu = normalizeSiUnit(u)
+  const reg = registeredUnits.value.find((r) => normalizeSiUnit(r.unit) === nu)
   try {
     if (reg) await unitsApi.destroy(reg.unit_id)
-  } catch {
-    // ignore
+    customUnits.value = customUnits.value.filter((x) => normalizeSiUnit(x) !== nu)
+    persistCustomUnits()
+    registeredUnits.value = registeredUnits.value.filter((r) => r.unit_id !== reg?.unit_id)
+  } catch (e) {
+    error.value = e.response?.data?.message || t('common.error')
   }
-  registeredUnits.value = registeredUnits.value.filter((r) => r.unit_id !== reg?.unit_id)
 }
 
 /** Toggles an SI unit in the item's multi-SI-unit list. */
