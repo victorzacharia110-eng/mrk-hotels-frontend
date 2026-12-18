@@ -3443,6 +3443,7 @@ let relatedFolioRequestId = 0
  * has a reservation reference, fetches its full folio (postings + audit trail).
  */
 function openBarModal(bar) {
+  actionError.value = ''
   hideBarTip()
   activeBar.value = bar
   folio.value = null
@@ -3495,6 +3496,7 @@ function onCellTap(event, room, iso) {
 /** Closes the reservation summary modal. When the stay was opened from the
  *  Night Audit page, ask whether to stay on Stayview or return to Night Audit. */
 function closeBarModal() {
+  actionError.value = ''
   activeBar.value = null
   folio.value = null
   folioLoading.value = false

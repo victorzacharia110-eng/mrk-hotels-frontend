@@ -1865,7 +1865,7 @@ async function handleLogout() {
   homeOptionSelected.value = false
   activeDepartment.value = ''
   await authStore.logout()
-  router.push('/')
+  router.push('/login')
 }
 
 // Close the mobile menu when switching between the app and directory modes.
