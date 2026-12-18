@@ -539,7 +539,7 @@ const myDepartmentId = computed(() => {
 const itemEmptyLabel = computed(() => {
   if (itemsLoading.value) return t('common.loading')
   if (itemsError.value) return itemsError.value
-  return t('requisitionPanel.noDeptItems')
+  return '  -- Select an item -- '
 })
 
 /** Registered stock items, searchable, showing the current stock level. A bar or

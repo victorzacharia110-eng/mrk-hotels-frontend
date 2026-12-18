@@ -932,20 +932,6 @@ function openDrawerAccordionForPath(path) {
     }
   }
 }
-
-watch(
-  () => route.fullPath,
-  () => {
-    profileOpen.value = false
-    syncActiveDepartment()
-    if (isManagement.value && keepDrawerAccordion.value) {
-      openDrawerAccordionForPath(route.fullPath)
-      return
-    }
-    sideOpen.value = false
-  },
-  { immediate: true },
-)
 // Return cue for the Back Office browser: its editors are separate routes, so
 // after clicking Open there was no obvious way back. The chip shows once the
 // user leaves the Back Office and clears when they reach it again.
@@ -1765,6 +1751,20 @@ function handleAccordionAction(moduleKey, action) {
 
 const { openStopsell } = useDistribution()
 
+
+watch(
+  () => route.fullPath,
+  () => {
+    profileOpen.value = false
+    syncActiveDepartment()
+    if (isManagement.value && keepDrawerAccordion.value) {
+      openDrawerAccordionForPath(route.fullPath)
+      return
+    }
+    sideOpen.value = false
+  },
+  { immediate: true },
+)
 // When the user lands on one of their pages, expand just the accordion chain
 // that leads to it (main group + the sub accordion that holds it) and close
 // everything else, so the active item stays visible yet the drawer never
