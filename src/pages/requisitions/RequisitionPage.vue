@@ -128,7 +128,9 @@
                 <template #option="{ option }">
                   <span class="rq-item-option">
                     <span>{{ option.name }} — {{ $t('requisitionPanel.inStock') }}: {{ option.quantity }} {{ option.unit }}</span>
-                    <span v-if="option.status === 'out_of_stock'" class="badge badge-red">{{ $t('inventory.statusOutOfStock') }}</span>
+                    <span v-if="option.status === 'out_of_stock'" class="badge badge-red">
+                      {{ option.outOfStockSince ? $t('requisitionPanel.outOfStockSince', { date: option.outOfStockSince }) : $t('inventory.statusOutOfStock') }}
+                    </span>
                     <span v-else-if="option.status === 'low_stock'" class="badge badge-yellow">{{ $t('inventory.statusLowStock') }}</span>
                   </span>
                 </template>
@@ -521,12 +523,7 @@ const departmentOptions = computed(() =>
   departments.value.map((d) => ({ value: d.department_id, label: d.name })),
 )
 
-const availableItems = computed(() => {
-  if (!restricted.value) return items.value
-  // The API already scopes requisition items for restricted roles; trust the
-  // server result so a stale client-side session/profile cannot hide items.
-  return items.value
-})
+const availableItems = computed(() => items.value)
 
 /** The signed-in user's own shelf, resolved by id or by department name. */
 const myDepartmentId = computed(() => {
@@ -542,6 +539,13 @@ const itemEmptyLabel = computed(() => {
   return '  -- Select an item -- '
 })
 
+function formatStockDate(value) {
+  if (!value) return ''
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
 /** Registered stock items, searchable, showing the current stock level. A bar or
  *  restaurant requester sees THEIR shelf balance (shelf_quantity_in_stock), not
  *  the whole-store figure, and the status badge follows that same shelf. */
@@ -550,8 +554,9 @@ const itemOptions = computed(() =>
     const quantity = Number(i.shelf_quantity_in_stock ?? i.quantity_in_stock ?? 0)
     const status = i.shelf_status
       || (quantity <= 0 ? 'out_of_stock' : quantity <= Number(i.reorder_level || 0) ? 'low_stock' : 'in_stock')
+    const outOfStockSince = status === 'out_of_stock' ? formatStockDate(i.out_of_stock_since) : ''
     const statusLabel = status === 'out_of_stock'
-      ? t('inventory.statusOutOfStock')
+      ? (outOfStockSince ? t('requisitionPanel.outOfStockSince', { date: outOfStockSince }) : t('inventory.statusOutOfStock'))
       : status === 'low_stock'
         ? t('inventory.statusLowStock')
         : ''
@@ -562,6 +567,7 @@ const itemOptions = computed(() =>
       unit: i.unit || '',
       status,
       statusLabel,
+      outOfStockSince,
       label: `${i.item_name} — ${t('requisitionPanel.inStock')}: ${quantity} ${i.unit || ''}${statusLabel ? ` — ${statusLabel}` : ''}`.trim(),
     }
   }),

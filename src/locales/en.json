@@ -2322,7 +2322,8 @@
     "allOutlets": "All outlets",
     "statusComplete": "Complete",
     "countForDate": "{count} requisition(s) on {date}",
-    "answerForward": "Answer & forward"
+    "answerForward": "Answer & forward",
+    "outOfStockSince": "Out of stock since {date}"
   },
   "purchaseOrders": {
     "title": "Purchase Orders",

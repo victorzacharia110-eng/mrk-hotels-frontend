@@ -2322,7 +2322,8 @@
     "allOutlets": "Outlets zote",
     "statusComplete": "Zilizokamilika",
     "countForDate": "Maombi {count} tarehe {date}",
-    "answerForward": "Jibu na urudishe"
+    "answerForward": "Jibu na urudishe",
+    "outOfStockSince": "Imeisha tangu {date}"
   },
   "purchaseOrders": {
     "title": "Oda za Ununuzi",
