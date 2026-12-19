@@ -748,7 +748,7 @@ const sideOpen = ref(false)
 const drawerMode = ref('pages')
 const activeDepartment = ref('')
 const homeOptionSelected = ref(false)
-const keepDrawerAccordion = ref(false)
+const keepDrawerOpen = ref(false)
 const showNotifDropdown = ref(false)
 
 function allowedDepartmentKeysForRole() {
@@ -834,18 +834,12 @@ function openDepartmentPages() {
   if (!isManagement.value) {
     activeDepartment.value = ''
   }
+  openAcc.value = ''
+  openSubAcc.value = ''
   drawerMode.value = 'pages'
   sideOpen.value = !sideOpen.value
-  if (sideOpen.value) {
-    if (isManagement.value) {
-      openAcc.value = activeDepartment.value || inferDepartment(route.path)
-      openSubAcc.value = ''
-    } else {
-      openDrawerAccordionForPath(route.path)
-    }
-  } else {
-    openAcc.value = ''
-    openSubAcc.value = ''
+  if (sideOpen.value && !isManagement.value) {
+    openDrawerAccordionForPath(route.path)
   }
 }
 
@@ -867,18 +861,15 @@ function selectDepartment(department) {
     return
   }
 
-  const key = department.key
-  activeDepartment.value = key
+  activeDepartment.value = department.key
   homeOptionSelected.value = true
-  openAcc.value = key
+  openAcc.value = ''
   openSubAcc.value = ''
   drawerMode.value = 'pages'
   sideOpen.value = true
   if (department.to && route.path !== department.to) {
-    keepDrawerAccordion.value = true
+    keepDrawerOpen.value = true
     router.push(department.to)
-  } else {
-    openDrawerAccordionForPath(department.to || route.path)
   }
 }
 
@@ -915,10 +906,6 @@ function syncActiveDepartment() {
   if (!route.path.startsWith('/app')) return
   if (isManagement.value) {
     activeDepartment.value = inferDepartment(route.path)
-    if (!homeOptionSelected.value) {
-      openAcc.value = ''
-      openSubAcc.value = ''
-    }
     return
   }
   if (activeDepartment.value) return
@@ -1777,8 +1764,8 @@ watch(
   () => {
     profileOpen.value = false
     syncActiveDepartment()
-    if (isManagement.value && keepDrawerAccordion.value) {
-      openDrawerAccordionForPath(route.fullPath)
+    if (keepDrawerOpen.value) {
+      keepDrawerOpen.value = false
       return
     }
     sideOpen.value = false
@@ -1793,14 +1780,7 @@ watch(
   () => route.path,
   (path) => {
     if (!isAppMode.value) return
-    // Management groups stay collapsed on ordinary route changes; choosing a
-    // department from the home picker opens its main and sub accordions.
     if (isManagement.value) {
-      if (keepDrawerAccordion.value) {
-        keepDrawerAccordion.value = false
-        openDrawerAccordionForPath(path)
-        return
-      }
       openAcc.value = ''
       openSubAcc.value = ''
       return
