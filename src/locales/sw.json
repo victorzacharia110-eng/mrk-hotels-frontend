@@ -6478,6 +6478,7 @@
     },
     "orderTypes": {
       "dineIn": "In House",
+      "atBar": "Kwenda Baa",
       "takeAway": "Take Out",
       "roomService": "Room Service",
       "delivery": "Delivery",

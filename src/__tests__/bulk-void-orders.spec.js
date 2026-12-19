@@ -213,14 +213,15 @@ describe('cashier summary: void selected only', () => {
 
 describe('cashier summary: review follow-ups', () => {
   it('always offers every supported order type the panel review lists', () => {
-    expect(cashier).toMatch(/ORDER_TYPE_FILTERS = \['dine_in', 'room_service', 'delivery', 'no_charge', 'takeaway'\]/)
+    expect(cashier).toMatch(/ORDER_TYPE_FILTERS = \['dine_in', 'at_bar', 'room_service', 'delivery', 'no_charge', 'takeaway'\]/)
     expect(cashier).toMatch(/cashier\.orderTypes\.dineIn/)
+    expect(cashier).toMatch(/cashier\.orderTypes\.atBar/)
     expect(cashier).toMatch(/cashier\.orderTypes\.takeAway/)
   })
 
-  it('excludes At Bar orders from summary filters/options', () => {
-    expect(cashier).toMatch(/visibleOrders = computed\(\(\) => orders\.value\.filter\(\(order\) => order\.order_type !== 'at_bar'\)\)/)
-    expect(cashier).toMatch(/type && type !== 'at_bar'/)
+  it('includes At Bar orders in summary filters/options', () => {
+    expect(cashier).toMatch(/const visibleOrders = computed\(\(\) => orders\.value\)/)
+    expect(cashier).toMatch(/\.filter\(Boolean\)/)
   })
 
   it('shows the void reason on the voided order row', () => {

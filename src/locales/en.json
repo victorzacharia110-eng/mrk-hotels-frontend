@@ -5763,6 +5763,7 @@
     },
     "orderTypes": {
       "dineIn": "In House",
+      "atBar": "At Bar",
       "takeAway": "Take Out",
       "roomService": "Room Service",
       "delivery": "Delivery",

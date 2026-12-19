@@ -662,15 +662,15 @@ const NON_PLACEABLE_TYPES = ['takeaway', 'delivery']
 const canMoveBill = (order) =>
   !!order && !['cancelled', 'merged'].includes(order.status) && !NON_PLACEABLE_TYPES.includes(order.order_type)
 
-const ORDER_TYPE_FILTERS = ['dine_in', 'room_service', 'delivery', 'no_charge', 'takeaway']
+const ORDER_TYPE_FILTERS = ['dine_in', 'at_bar', 'room_service', 'delivery', 'no_charge', 'takeaway']
 const orderTypeOptions = computed(() => {
   const present = orders.value
     .map((order) => order.order_type)
-    .filter((type) => type && type !== 'at_bar')
+    .filter(Boolean)
   return [...new Set([...ORDER_TYPE_FILTERS, ...present])]
 })
 
-const visibleOrders = computed(() => orders.value.filter((order) => order.order_type !== 'at_bar'))
+const visibleOrders = computed(() => orders.value)
 
 const filteredOrders = computed(() => {
   const term = search.value.trim().toLowerCase()
@@ -720,6 +720,7 @@ function statusLabel(order) {
 
 const TYPE_LABEL_KEYS = {
   dine_in: 'cashier.orderTypes.dineIn',
+  at_bar: 'cashier.orderTypes.atBar',
   takeaway: 'cashier.orderTypes.takeAway',
   room_service: 'cashier.orderTypes.roomService',
   delivery: 'cashier.orderTypes.delivery',
