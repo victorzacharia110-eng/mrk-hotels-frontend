@@ -749,6 +749,7 @@ const drawerMode = ref('pages')
 const activeDepartment = ref('')
 const homeOptionSelected = ref(false)
 const keepDrawerOpen = ref(false)
+const keepDrawerAccordionOpen = ref(false)
 const showNotifDropdown = ref(false)
 
 function allowedDepartmentKeysForRole() {
@@ -838,8 +839,12 @@ function openDepartmentPages() {
   openSubAcc.value = ''
   drawerMode.value = 'pages'
   sideOpen.value = !sideOpen.value
-  if (sideOpen.value && !isManagement.value) {
-    openDrawerAccordionForPath(route.path)
+  if (sideOpen.value) {
+    if (isManagement.value) {
+      openMainAccordionForPath(route.path)
+    } else {
+      openDrawerAccordionForPath(route.path)
+    }
   }
 }
 
@@ -867,10 +872,13 @@ function selectDepartment(department) {
   openSubAcc.value = ''
   drawerMode.value = 'pages'
   sideOpen.value = true
+  const target = department.to || route.path
   if (department.to && route.path !== department.to) {
     keepDrawerOpen.value = true
+    keepDrawerAccordionOpen.value = true
     router.push(department.to)
   }
+  openMainAccordionForPath(target)
 }
 
 /** Infers the active department from a route so the hamburger stays scoped. */
@@ -937,6 +945,31 @@ function openDrawerAccordionForPath(path) {
       }
     }
   }
+}
+
+function openMainAccordionForPath(path) {
+  const candidates = isManagement.value ? drawerModules.value : visibleModules.value
+  for (const item of candidates) {
+    if (!item.children) continue
+    for (const child of item.children) {
+      if (child.children) {
+        for (const gchild of child.children) {
+          if (gchild.to && (path === gchild.to || path.startsWith(gchild.to))) {
+            openAcc.value = item.key
+            openSubAcc.value = ''
+            return
+          }
+        }
+      } else if (child.to && (path === child.to || path.startsWith(child.to))) {
+        openAcc.value = item.key
+        openSubAcc.value = ''
+        return
+      }
+    }
+  }
+  const first = candidates.find((item) => item.children?.length)
+  openAcc.value = first?.key || ''
+  openSubAcc.value = ''
 }
 // Return cue for the Back Office browser: its editors are separate routes, so
 // after clicking Open there was no obvious way back. The chip shows once the
@@ -1781,6 +1814,10 @@ watch(
   (path) => {
     if (!isAppMode.value) return
     if (isManagement.value) {
+      if (keepDrawerAccordionOpen.value) {
+        keepDrawerAccordionOpen.value = false
+        return
+      }
       openAcc.value = ''
       openSubAcc.value = ''
       return
