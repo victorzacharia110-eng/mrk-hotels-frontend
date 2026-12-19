@@ -33,8 +33,11 @@ const workingDateStore = useWorkingDateStore()
 // open, showing the very business date the popup is complaining about.
 const onDayClosePage = computed(() => route.path.endsWith('/day-close'))
 
+const allowedRoles = ['cashier', 'bartender', 'hotel_admin', 'manager', 'accountant', 'owner', 'superadmin']
+const roleAllowed = computed(() => allowedRoles.includes(props.role))
+
 const visible = computed(
-  () => workingDateStore.dayCloseReminderVisible && !onDayClosePage.value,
+  () => roleAllowed.value && workingDateStore.dayCloseReminderVisible && !onDayClosePage.value,
 )
 
 // The popup states the date new orders are filed under: the OPEN business

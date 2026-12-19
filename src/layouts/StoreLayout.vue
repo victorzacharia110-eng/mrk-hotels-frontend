@@ -612,7 +612,7 @@
             <i class="fas fa-chevron-right outlet-gate-arrow" aria-hidden="true"></i>
           </button>
           <p v-if="!outlets.length" class="outlet-gate-empty">{{ $t('outlet.gateEmpty') }}</p>
-          <button type="button" class="outlet-gate-create" :disabled="gateBusy" @click="startCreateStore">
+          <button v-if="canCreateStore" type="button" class="outlet-gate-create" :disabled="gateBusy" @click="startCreateStore">
             <i class="fas fa-plus" aria-hidden="true"></i> {{ $t('outlet.gateCreateStore') }}
           </button>
         </div>
@@ -819,6 +819,8 @@ const departmentModuleKeys = {
 }
 
 function openDepartments() {
+  openAcc.value = ''
+  openSubAcc.value = ''
   drawerMode.value = 'departments'
   sideOpen.value = true
 }
@@ -829,9 +831,22 @@ function openDepartmentPages() {
     sideOpen.value = true
     return
   }
-  if (!isManagement.value) activeDepartment.value = ''
+  if (!isManagement.value) {
+    activeDepartment.value = ''
+  }
   drawerMode.value = 'pages'
   sideOpen.value = !sideOpen.value
+  if (sideOpen.value) {
+    if (isManagement.value) {
+      openAcc.value = activeDepartment.value || inferDepartment(route.path)
+      openSubAcc.value = ''
+    } else {
+      openDrawerAccordionForPath(route.path)
+    }
+  } else {
+    openAcc.value = ''
+    openSubAcc.value = ''
+  }
 }
 
 function selectDepartment(department) {
@@ -862,9 +877,9 @@ function selectDepartment(department) {
   if (department.to && route.path !== department.to) {
     keepDrawerAccordion.value = true
     router.push(department.to)
-    return
+  } else {
+    openDrawerAccordionForPath(department.to || route.path)
   }
-  openDrawerAccordionForPath(department.to || route.path)
 }
 
 /** Infers the active department from a route so the hamburger stays scoped. */
@@ -900,6 +915,10 @@ function syncActiveDepartment() {
   if (!route.path.startsWith('/app')) return
   if (isManagement.value) {
     activeDepartment.value = inferDepartment(route.path)
+    if (!homeOptionSelected.value) {
+      openAcc.value = ''
+      openSubAcc.value = ''
+    }
     return
   }
   if (activeDepartment.value) return
@@ -1335,6 +1354,7 @@ const isWaiter = computed(() => authStore.user?.user_role === 'waiter')
 const isManagement = computed(() =>
   ['hotel_admin', 'manager', 'accountant'].includes(authStore.user?.user_role)
 )
+const canCreateStore = computed(() => ['store_manager', 'procurement_officer'].includes(authStore.user?.user_role))
 
 /** Builds a collapsible accordion group for the staff drawer. */
 function accordionGroup(key, icon, labelKey, children) {

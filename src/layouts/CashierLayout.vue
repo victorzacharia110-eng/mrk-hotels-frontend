@@ -302,7 +302,7 @@
             <p>{{ $t('cashier.outletGate.noCounters') }}</p>
           </div>
 
-          <button type="button" class="gate-create-link" @click="startCreate">
+          <button v-if="canCreateSellingPoint" type="button" class="gate-create-link" @click="startCreate">
             <i class="fas fa-plus" aria-hidden="true"></i>
             {{ $t('cashier.outletGate.createSellingPoint') }}
           </button>
@@ -1002,6 +1002,7 @@ async function handleLogout() {
 // Roles the review lets walk from the reminder into Day Close: the cashier,
 // the bar tender and the panels above them. A waiter may only CONFIRM.
 const DAY_CLOSE_ROLES = ['cashier', 'bartender', 'waiter', 'store_manager', 'hotel_admin', 'manager']
+const canCreateSellingPoint = computed(() => ['store_manager', 'procurement_officer'].includes(authStore.user?.user_role))
 
 onMounted(() => {
   loadOutlets()
