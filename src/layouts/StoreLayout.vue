@@ -821,7 +821,7 @@ const departmentModuleKeys = {
 
 function openDepartments() {
   openAcc.value = ''
-  openSubAcc.value = ''
+  openSubAccs.value = new Set()
   drawerMode.value = 'departments'
   sideOpen.value = true
 }
@@ -836,7 +836,7 @@ function openDepartmentPages() {
     activeDepartment.value = ''
   }
   openAcc.value = ''
-  openSubAcc.value = ''
+  openSubAccs.value = new Set()
   drawerMode.value = 'pages'
   sideOpen.value = !sideOpen.value
   if (sideOpen.value) {
@@ -852,14 +852,16 @@ function selectDepartment(department) {
   if (!isManagement.value) {
     activeDepartment.value = department.key
     homeOptionSelected.value = true
-    openSubAcc.value = ''
+    openSubAccs.value = new Set()
     if (department.hasChildren) {
       openAcc.value = department.key
+      openSubAccs.value = new Set(subAccordionKeys(department.key, departmentModuleKeys[department.key] || []))
       drawerMode.value = 'pages'
       sideOpen.value = true
       return
     }
     openAcc.value = ''
+    openSubAccs.value = new Set()
     drawerMode.value = 'pages'
     sideOpen.value = false
     router.push(department.to)
@@ -869,7 +871,7 @@ function selectDepartment(department) {
   activeDepartment.value = department.key
   homeOptionSelected.value = true
   openAcc.value = ''
-  openSubAcc.value = ''
+  openSubAccs.value = new Set()
   drawerMode.value = 'pages'
   sideOpen.value = true
   const target = department.to || route.path
@@ -925,6 +927,17 @@ function syncActiveDepartment() {
   activeDepartment.value = current?.key || ''
 }
 
+/** Opens every sub accordion under a main accordion. */
+function subAccordionKeys(mainKey, childKeys = []) {
+  return childKeys.map((key) => subAccordionKey(mainKey, key))
+}
+
+function allSubAccordionKeys(item) {
+  return (item?.children || [])
+    .filter((child) => child.children?.length)
+    .map((child) => subAccordionKey(item.key, child.key))
+}
+
 /** Opens the main and sub accordion that contain the given route. */
 function openDrawerAccordionForPath(path) {
   for (const item of visibleModules.value) {
@@ -934,13 +947,13 @@ function openDrawerAccordionForPath(path) {
         for (const gchild of child.children) {
           if (gchild.to && (path === gchild.to || path.startsWith(gchild.to))) {
             openAcc.value = item.key
-            openSubAcc.value = subAccordionKey(item.key, child.key)
+            openSubAccs.value = new Set([subAccordionKey(item.key, child.key)])
             return
           }
         }
       } else if (child.to && (path === child.to || path.startsWith(child.to))) {
         openAcc.value = item.key
-        openSubAcc.value = ''
+        openSubAccs.value = new Set()
         return
       }
     }
@@ -949,27 +962,29 @@ function openDrawerAccordionForPath(path) {
 
 function openMainAccordionForPath(path) {
   const candidates = isManagement.value ? drawerModules.value : visibleModules.value
+  let fallback = null
   for (const item of candidates) {
     if (!item.children) continue
+    if (!fallback) fallback = item
+    const keys = allSubAccordionKeys(item)
     for (const child of item.children) {
       if (child.children) {
         for (const gchild of child.children) {
           if (gchild.to && (path === gchild.to || path.startsWith(gchild.to))) {
             openAcc.value = item.key
-            openSubAcc.value = ''
+            openSubAccs.value = new Set(keys)
             return
           }
         }
       } else if (child.to && (path === child.to || path.startsWith(child.to))) {
         openAcc.value = item.key
-        openSubAcc.value = ''
+        openSubAccs.value = new Set(keys)
         return
       }
     }
   }
-  const first = candidates.find((item) => item.children?.length)
-  openAcc.value = first?.key || ''
-  openSubAcc.value = ''
+  openAcc.value = fallback?.key || ''
+  openSubAccs.value = new Set(fallback ? allSubAccordionKeys(fallback) : [])
 }
 // Return cue for the Back Office browser: its editors are separate routes, so
 // after clicking Open there was no obvious way back. The chip shows once the
@@ -1015,7 +1030,7 @@ const searchQuery = ref(Array.isArray(route.query.search) ? route.query.search[0
 // empty string means the level is fully closed). Sub keys use the
 // "mainKey::subKey" composite form.
 const openAcc = ref('')
-const openSubAcc = ref('')
+const openSubAccs = ref(new Set())
 
 // Mode detection: whether the header renders the hotel app (/app) or the
 // public directory, and which root the logo should link to.
@@ -1763,19 +1778,23 @@ function accOpen(key) {
 
 /** Whether the sub accordion nested under `mainKey` is the expanded one. */
 function subAccOpen(mainKey, subKey) {
-  return openSubAcc.value === subAccordionKey(mainKey, subKey)
+  return openSubAccs.value.has(subAccordionKey(mainKey, subKey))
 }
 
-/** Toggle a main accordion group; opening it closes every other group and its subs. */
+/** Toggle a main accordion group; opening it closes every other group. */
 function toggleAccordion(key) {
-  openAcc.value = openAcc.value === key ? '' : key
-  openSubAcc.value = ''
+  const opening = openAcc.value !== key
+  openAcc.value = opening ? key : ''
+  openSubAccs.value = opening ? new Set(allSubAccordionKeys(drawerModules.value.find((item) => item.key === key))) : new Set()
 }
 
-/** Toggle a sub accordion; opening one closes the other subs under its group. */
+/** Toggle a sub accordion. */
 function toggleSubAccordion(mainKey, subKey) {
   const key = subAccordionKey(mainKey, subKey)
-  openSubAcc.value = openSubAcc.value === key ? '' : key
+  const next = new Set(openSubAccs.value)
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  openSubAccs.value = next
 }
 
 /** Runs a non-route accordion action (e.g. opening the Auto Stopsell drawer). */
@@ -1819,7 +1838,7 @@ watch(
         return
       }
       openAcc.value = ''
-      openSubAcc.value = ''
+      openSubAccs.value = new Set()
       return
     }
     openDrawerAccordionForPath(path)
