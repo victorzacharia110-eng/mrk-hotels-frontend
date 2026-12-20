@@ -769,21 +769,35 @@ async function load() {
   try {
     const base = { per_page: 100, outlet_id: selectedOutlet.value?.outlet_id || undefined }
 
-    if (date.value) base.date = date.value
+    const fetchAll = async (params) => {
+      const all = []
+      let pageNo = 1
+      for (;;) {
+        const { data } = await orderApi.index({ ...params, page: pageNo })
+        const rows = data.data || []
+        all.push(...rows)
+        const info = data.meta || data.pagination || {}
+        const last = Number(info.last_page) || (rows.length === params.per_page ? pageNo + 1 : pageNo)
+        if (pageNo >= last) break
+        pageNo += 1
+      }
+      return all
+    }
 
-    const all = []
-    let pageNo = 1
-    let last = 1
-    do {
-      const { data } = await orderApi.index({ ...base, page: pageNo })
-      const rows = data.data || []
-      all.push(...rows)
-      const info = data.meta || data.pagination || {}
-      last = Number(info.last_page) || (rows.length === base.per_page ? pageNo + 1 : pageNo)
-      pageNo += 1
-    } while (pageNo <= last)
-
-    orders.value = all
+    const dated = date.value ? await fetchAll({ ...base, date: date.value }) : await fetchAll(base)
+    // Carry-over running tickets from other dates must stay visible so occupied
+    // dine-in tables (including billed-to-room/unpaid) can be found and handled.
+    const [unpaid, billedToRoom] = await Promise.all([
+      fetchAll({ ...base, payment_status: 'unpaid' }),
+      fetchAll({ ...base, payment_status: 'billed_to_room' }),
+    ])
+    const byId = new Map()
+    for (const o of [...dated, ...unpaid, ...billedToRoom]) byId.set(o.order_id, o)
+    orders.value = [...byId.values()].sort((a, b) => {
+      const da = new Date(a.created_at || a.order_date || 0).getTime()
+      const db = new Date(b.created_at || b.order_date || 0).getTime()
+      return db - da
+    })
     // Drop any ticked ids that are no longer on the board (the checkboxes now
     // drive every action, not just void, so any listed status stays tickable).
     selected.value = selected.value.filter((id) =>
@@ -791,6 +805,7 @@ async function load() {
     )
   } catch (err) {
     error.value = err.response?.data?.message || t('common.loadError')
+    orders.value = []
   } finally {
     loading.value = false
   }
