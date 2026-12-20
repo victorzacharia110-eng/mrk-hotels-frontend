@@ -2323,7 +2323,9 @@
     "statusComplete": "Complete",
     "countForDate": "{count} requisition(s) on {date}",
     "answerForward": "Answer & forward",
-    "outOfStockSince": "Out of stock since {date}"
+    "outOfStockSince": "Out of stock since {date}",
+    "sourceShelf": "Source shelf",
+    "autoSourceShelf": "Auto (store/staff shelf)"
   },
   "purchaseOrders": {
     "title": "Purchase Orders",

@@ -165,6 +165,13 @@
         <div class="rq-modal-body">
           <p class="rq-hint">{{ $t('requisitionPanel.answerHint') }}</p>
           <div v-if="err" class="rq-banner bad">{{ err }}</div>
+          <label class="rq-fld">
+            <span>{{ $t('requisitionPanel.sourceShelf') }}</span>
+            <select v-model="supplySourceDepartmentId" class="rq-input">
+              <option value="">{{ $t('requisitionPanel.autoSourceShelf') }}</option>
+              <option v-for="d in sourceDepartmentOptions" :key="d.department_id" :value="d.department_id">{{ d.name }}</option>
+            </select>
+          </label>
           <div class="rq-table-scroll">
             <table class="rq-table">
               <thead>
@@ -495,6 +502,7 @@ const itemsError = ref('')
 let itemsRequest = 0
 const form = reactive({ department_id: null, notes: '', lines: [{ item_id: null, quantity: 1 }] })
 const supplyLines = ref([])
+const supplySourceDepartmentId = ref('')
 
 const allStatuses = ['draft', 'pending', 'forwarded', 'approved', 'fulfilled', 'rejected', 'voided']
 const completeStatuses = ['forwarded', 'approved', 'fulfilled', 'rejected', 'voided']
@@ -521,6 +529,9 @@ const statusKeyMap = {
 }
 const departmentOptions = computed(() =>
   departments.value.map((d) => ({ value: d.department_id, label: d.name })),
+)
+const sourceDepartmentOptions = computed(() =>
+  departments.value.filter((d) => d.department_id !== editing.value?.department_id),
 )
 
 const availableItems = computed(() => items.value)
@@ -859,6 +870,7 @@ async function recall(indent) {
 function openSupply(indent) {
   err.value = ''
   editing.value = indent
+  supplySourceDepartmentId.value = indent.source_department_id || ''
   supplyLines.value = (indent.items || []).map((l) => ({
     indent_item_id: l.indent_item_id,
     item_name: l.item_name,
@@ -888,11 +900,14 @@ async function submitSupply() {
   }
   saving.value = true
   try {
-    await inventoryOpsApi.supplyIndent(editing.value.indent_id, supplyLines.value.map((l) => ({
-      indent_item_id: l.indent_item_id,
-      quantity_available: l.available,
-      quantity_supplied: l.supplied,
-    })))
+    await inventoryOpsApi.supplyIndent(editing.value.indent_id, {
+      source_department_id: supplySourceDepartmentId.value || null,
+      lines: supplyLines.value.map((l) => ({
+        indent_item_id: l.indent_item_id,
+        quantity_available: l.available,
+        quantity_supplied: l.supplied,
+      })),
+    })
     notice.value = t('requisitionPanel.suppliedMsg')
     modal.value = null
     await load()

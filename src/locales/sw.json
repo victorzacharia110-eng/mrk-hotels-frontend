@@ -2323,7 +2323,9 @@
     "statusComplete": "Zilizokamilika",
     "countForDate": "Maombi {count} tarehe {date}",
     "answerForward": "Jibu na urudishe",
-    "outOfStockSince": "Imeisha tangu {date}"
+    "outOfStockSince": "Imeisha tangu {date}",
+    "sourceShelf": "Rafu chanzo",
+    "autoSourceShelf": "Otomatiki (stoo/rafu ya mhusika)"
   },
   "purchaseOrders": {
     "title": "Oda za Ununuzi",
