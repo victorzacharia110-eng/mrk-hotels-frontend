@@ -620,12 +620,13 @@
         <div v-else-if="gateStep === 'point'" class="outlet-gate-list">
           <button v-for="o in gateOutlets" :key="o.outlet_id" type="button" class="outlet-gate-option"
             @click="chooseOutlet(o)">
-            <i :class="gateTypeIcon" aria-hidden="true"></i>
+            <i :class="gateTitleIcon" aria-hidden="true"></i>
             <span class="outlet-gate-copy">
               <strong>{{ o.name }}</strong>
               <small>{{ o.stock_department?.name || $t('outlet.gateNoShelf') }}</small>
             </span>
           </button>
+          <p v-if="!gateOutlets.length" class="outlet-gate-empty">{{ $t('outlet.gateEmpty') }}</p>
         </div>
 
         <div v-else-if="gateStep === 'store'" class="outlet-gate-list">
@@ -653,6 +654,7 @@
             </span>
             <i class="fas fa-chevron-right outlet-gate-arrow" aria-hidden="true"></i>
           </button>
+          <p v-if="!selectedStore && !gateStoreList.length" class="outlet-gate-empty">{{ $t('outlet.gateEmpty') }}</p>
         </div>
 
         <div v-else class="outlet-gate-form">
@@ -848,7 +850,23 @@ function openDepartmentPages() {
   }
 }
 
-function selectDepartment(department) {
+function applyManagementDepartment(department) {
+  activeDepartment.value = department.key
+  homeOptionSelected.value = true
+  openAcc.value = ''
+  openSubAccs.value = new Set()
+  drawerMode.value = 'pages'
+  sideOpen.value = true
+  const target = department.to || route.path
+  if (department.to && route.path !== department.to) {
+    keepDrawerOpen.value = true
+    keepDrawerAccordionOpen.value = true
+    router.push(department.to)
+  }
+  openMainAccordionForPath(target)
+}
+
+async function selectDepartment(department) {
   if (!isManagement.value) {
     activeDepartment.value = department.key
     homeOptionSelected.value = true
@@ -868,19 +886,12 @@ function selectDepartment(department) {
     return
   }
 
-  activeDepartment.value = department.key
-  homeOptionSelected.value = true
-  openAcc.value = ''
-  openSubAccs.value = new Set()
-  drawerMode.value = 'pages'
-  sideOpen.value = true
-  const target = department.to || route.path
-  if (department.to && route.path !== department.to) {
-    keepDrawerOpen.value = true
-    keepDrawerAccordionOpen.value = true
-    router.push(department.to)
+  if (department.key === 'restaurant-bar' || department.key === 'inventory-procurement') {
+    await openDepartmentOutletGate(department)
+    return
   }
-  openMainAccordionForPath(target)
+
+  applyManagementDepartment(department)
 }
 
 /** Infers the active department from a route so the hamburger stays scoped. */
@@ -1072,6 +1083,8 @@ const showStorePicker = computed(
 const outletGateOpen = ref(false)
 const gateStep = ref('type')
 const gateType = ref('')
+const gateMode = ref('')
+const pendingDepartment = ref(null)
 const newStoreName = ref('')
 const gateError = ref('')
 const gateBusy = ref(false)
@@ -1128,9 +1141,13 @@ const outletTypeGroups = computed(() => {
     .sort((a, b) => a.label.localeCompare(b.label))
 })
 
-const gateOutlets = computed(
-  () => outletTypeGroups.value.find((group) => group.type === gateType.value)?.outlets || [],
-)
+const gateOutlets = computed(() => {
+  if (gateMode.value === 'restaurant-bar') {
+    const types = ['bar', 'restaurant']
+    return roleOutlets.value.filter((outlet) => types.includes(String(outlet.type || '').toLowerCase()))
+  }
+  return outletTypeGroups.value.find((group) => group.type === gateType.value)?.outlets || []
+})
 const gateStoreList = computed(
   () => storeOutlets.value.filter((store) => store.outlet_id !== selectedStore.value?.outlet_id),
 )
@@ -1138,16 +1155,20 @@ function isMainStore(store) {
   return !!store?.outlet_id && store.outlet_id === mainStore.value?.outlet_id
 }
 const gateTypeIcon = computed(() => outletTypeMeta(gateType.value).icon)
-const gateTitle = computed(() => (
-  gateStep.value === 'create'
+const gateTitle = computed(() => {
+  if (gateMode.value === 'restaurant-bar') return t('outlet.gateChooseRestaurantBar')
+  if (gateMode.value === 'inventory-procurement') return t('outlet.gateChooseStore')
+  return gateStep.value === 'create'
     ? t('outlet.gateCreateStore')
     : gateStep.value === 'store'
       ? t('outlet.gateChooseStore')
       : gateStep.value === 'point'
         ? t('outlet.gateChoosePoint', { type: outletTypeMeta(gateType.value).label || '' })
         : t('outlet.gateChooseType')
-))
+})
 const gateTitleIcon = computed(() => {
+  if (gateMode.value === 'restaurant-bar') return 'fas fa-utensils'
+  if (gateMode.value === 'inventory-procurement') return 'fas fa-warehouse'
   if (gateStep.value === 'create') return 'fas fa-plus'
   if (gateStep.value === 'store') return 'fas fa-warehouse'
   if (gateStep.value === 'point') return gateTypeIcon.value
@@ -1169,6 +1190,8 @@ function sellingPointModalEnabled() {
 
 /** Opens the picker when the role may choose and there is a real choice. */
 async function openOutletGateIfNeeded() {
+  gateMode.value = ''
+  pendingDepartment.value = null
   await loadOutletList({ autoSelectSingle: true })
   if (!authStore.isAuthenticated || !roleNeedsOutletGate(authStore.user?.user_role)) {
     outletGateOpen.value = false
@@ -1224,11 +1247,47 @@ function goBackToTypes() {
 
 function goBackFromGate() {
   gateError.value = ''
+  if (gateMode.value) {
+    cancelDepartmentGate()
+    return
+  }
   if (gateStep.value === 'store') {
     gateStep.value = gateType.value ? 'point' : 'type'
     return
   }
   goBackToTypes()
+}
+
+async function openDepartmentOutletGate(department) {
+  await loadOutletList({ autoSelectSingle: true })
+  pendingDepartment.value = department
+  gateMode.value = department.key
+  gateStep.value = department.key === 'restaurant-bar' ? 'point' : 'store'
+  gateType.value = ''
+  gateError.value = ''
+  outletGateOpen.value = true
+}
+
+function cancelDepartmentGate() {
+  gateMode.value = ''
+  pendingDepartment.value = null
+  gateStep.value = 'type'
+  gateType.value = ''
+  gateError.value = ''
+  outletGateOpen.value = false
+  drawerMode.value = 'departments'
+  sideOpen.value = true
+}
+
+function completeDepartmentGate() {
+  const department = pendingDepartment.value
+  gateMode.value = ''
+  pendingDepartment.value = null
+  gateStep.value = 'type'
+  gateType.value = ''
+  gateError.value = ''
+  outletGateOpen.value = false
+  if (department) applyManagementDepartment(department)
 }
 
 function rememberOutlet(outlet) {
@@ -1243,6 +1302,10 @@ function rememberOutlet(outlet) {
 /** Confirms the outlet, then asks which store supplies its stock. */
 function chooseOutlet(outlet) {
   selectOutlet(outlet)
+  if (gateMode.value === 'restaurant-bar') {
+    completeDepartmentGate()
+    return
+  }
   if (needsStoreStep(outlet)) {
     if (!sellingPointModalEnabled()) {
       const fallbackStore = selectedStore.value || mainStore.value || storeOutlets.value[0] || null
@@ -1261,6 +1324,10 @@ function chooseOutlet(outlet) {
 /** Confirms the warehouse/store whose shelf the panel should use. */
 function chooseStore(store) {
   selectStore(store)
+  if (gateMode.value === 'inventory-procurement') {
+    completeDepartmentGate()
+    return
+  }
   outletGateOpen.value = false
 }
 
@@ -1918,6 +1985,8 @@ watch(
 async function handleLogout() {
   navOpen.value = false
   outletGateOpen.value = false
+  gateMode.value = ''
+  pendingDepartment.value = null
   sideOpen.value = false
   homeOptionSelected.value = false
   activeDepartment.value = ''

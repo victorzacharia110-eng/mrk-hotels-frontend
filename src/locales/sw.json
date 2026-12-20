@@ -6801,6 +6801,7 @@
     "gateEmpty": "Hakuna vituo vilivyopo bado. Muulize meneja kuunda duka au kaunta kwanza.",
     "gateChooseType": "Chagua aina ya kituo",
     "gateChoosePoint": "Chagua {type} ipi?",
+    "gateChooseRestaurantBar": "Chagua mgahawa au baa gani?",
     "gateChooseStore": "Unafanya kazi na duka gani?",
     "gateChooseDepartment": "Unafanya kazi na idara gani?",
     "gateDepartmentHint": "Hisa za {store} zitachujwa kulingana na idara utakayochagua.",
