@@ -1061,6 +1061,7 @@ const showOutletPicker = computed(() => {
 })
 const showStorePicker = computed(
   () => showOutletPicker.value
+    && ['hotel_admin', 'manager', 'accountant', 'owner'].includes(authStore.user?.user_role)
     && storeOutlets.value.length > 0
     && String(selectedOutlet.value?.type || '').toLowerCase() !== 'store',
 )

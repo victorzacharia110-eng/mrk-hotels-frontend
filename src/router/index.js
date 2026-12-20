@@ -465,6 +465,12 @@ const routes = [
         meta: { titleKey: 'cashier.nav.accountLookup' },
       },
       {
+        path: 'profile',
+        name: 'cashier-profile',
+        component: () => import('@/pages/profile/ProfilePage.vue'),
+        meta: { titleKey: 'profile.title' },
+      },
+      {
         path: 'requisitions',
         name: 'cashier-requisitions',
         component: () => import('@/pages/requisitions/RequisitionPage.vue'),
@@ -732,7 +738,7 @@ const routes = [
       {
         path: 'profile',
         name: 'store-profile',
-        component: () => import('@/pages/superadmin/ProfilePage.vue'),
+        component: () => import('@/pages/profile/ProfilePage.vue'),
         meta: { titleKey: 'storeManager.nav.profile' },
       },
       // The F&B business day close, shared with the cashier/bar panels: the

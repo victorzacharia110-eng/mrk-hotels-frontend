@@ -208,11 +208,6 @@
           <h1 class="pos-page-title">{{ pageTitle }}</h1>
         </div>
         <div class="pos-topbar-sub">
-          <button v-if="selectedOutlet" class="pos-outlet-select" @click="switchOutlet"
-            :title="$t('cashier.topbar.switchOutlet')">
-            <i class="fas fa-store" aria-hidden="true"></i> {{ selectedOutlet.name }}
-            <i class="fas fa-chevron-down" aria-hidden="true"></i>
-          </button>
           <div class="sm-user" style="position: relative;">
             <button type="button" class="sm-user-trigger" @click="toggleProfile" aria-haspopup="true"
               :aria-expanded="profileOpen">
@@ -512,7 +507,7 @@ function goToUserManual() {
 
 function goToProfile() {
   closeProfile()
-  router.push({ name: 'hotel-profile' })
+  router.push({ name: 'cashier-profile' })
 }
 
 function toggleDarkMode() {
