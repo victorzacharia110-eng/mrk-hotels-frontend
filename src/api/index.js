@@ -2156,8 +2156,8 @@ export const cashierApi = {
    * accessible to cashiers/staff without the management inventory endpoint.
    * @returns {Promise} Axios response with the item list.
    */
-  inventoryItems() {
-    return api.get(`${v1}/cashier/inventory-items`);
+  inventoryItems(params = {}) {
+    return api.get(`${v1}/cashier/inventory-items`, { params });
   },
   /**
    * Lists every frozen (transaction-locked) order for the manager's screen.

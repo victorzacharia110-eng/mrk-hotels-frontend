@@ -166,6 +166,7 @@ import '@/pages/cashier/cashier-shared.css'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { menuItemApi, cashierApi, menuItemIngredientApi } from '@/api/index.js'
+import { selectedOutlet } from '@/pages/cashier/outlet-context'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
@@ -260,13 +261,15 @@ async function loadMenuItems() {
   try {
     // The API caps a page at 100 rows, so walk every page instead of asking for
     // a size it rejects. The tree must contain the whole menu, not just page 1.
-    const { data } = await menuItemApi.index({ per_page: 100 })
+    const base = { per_page: 100 }
+    if (selectedOutlet.value?.outlet_id) base.outlet_id = selectedOutlet.value.outlet_id
+    const { data } = await menuItemApi.index(base)
     const rows = [...(data.data || data)]
     const lastPage = Number(data.meta?.last_page || 1)
     if (lastPage > 1) {
       const pages = await Promise.all(
         Array.from({ length: lastPage - 1 }, (_, index) =>
-          menuItemApi.index({ per_page: 100, page: index + 2 }).then((response) => response.data.data || response.data),
+          menuItemApi.index({ ...base, page: index + 2 }).then((response) => response.data.data || response.data),
         ),
       )
       pages.forEach((pageRows) => rows.push(...pageRows))
@@ -303,8 +306,10 @@ async function selectItem(item) {
 }
 
 async function loadInventory() {
-  const { data } = await cashierApi.inventoryItems()
-  inventoryItems.value = data.items || []
+  const params = {}
+  if (selectedOutlet.value?.outlet_id) params.outlet_id = selectedOutlet.value.outlet_id
+  const { data } = await cashierApi.inventoryItems(params)
+  inventoryItems.value = data.items || data.data || []
 }
 
 // The add-ingredient picker lists the whole inventory (searchable), not just

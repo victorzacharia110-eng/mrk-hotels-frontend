@@ -355,11 +355,13 @@ const hasMore = computed(() => menu.value.length < menuTotal.value)
 async function loadMenu(page = 1) {
   deptLoading.value = true
   try {
-    const { data } = await menuItemApi.index({
+    const params = {
       department: dept.value,
       per_page: menuPerPage,
       page,
-    })
+    }
+    if (selectedOutlet.value?.outlet_id) params.outlet_id = selectedOutlet.value.outlet_id
+    const { data } = await menuItemApi.index(params)
     const rows = data.data || data
     menu.value = page === 1 ? rows : [...menu.value, ...rows]
     menuTotal.value = data.total ?? rows.length
