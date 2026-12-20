@@ -359,10 +359,11 @@ async function loadMenu(page = 1) {
       department: dept.value,
       per_page: menuPerPage,
       page,
+      is_available: 1,
     }
     if (selectedOutlet.value?.outlet_id) params.outlet_id = selectedOutlet.value.outlet_id
     const { data } = await menuItemApi.index(params)
-    const rows = data.data || data
+    const rows = (data.data || data).filter((item) => item.is_available !== false)
     menu.value = page === 1 ? rows : [...menu.value, ...rows]
     menuTotal.value = data.total ?? rows.length
     menuPage.value = page
@@ -496,8 +497,9 @@ const filteredMenu = computed(() => {
 })
 
 function isBlocked(item) {
+  if (item.is_available === false) return true
   if (allowsUnavailable.value) return false
-  return item.is_available === false || item.is_in_stock === false
+  return item.is_in_stock === false
 }
 
 function addItem(item) {

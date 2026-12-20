@@ -261,10 +261,10 @@ async function loadMenuItems() {
   try {
     // The API caps a page at 100 rows, so walk every page instead of asking for
     // a size it rejects. The tree must contain the whole menu, not just page 1.
-    const base = { per_page: 100 }
+    const base = { per_page: 100, is_available: 1 }
     if (selectedOutlet.value?.outlet_id) base.outlet_id = selectedOutlet.value.outlet_id
     const { data } = await menuItemApi.index(base)
-    const rows = [...(data.data || data)]
+    const rows = [...(data.data || data)].filter((item) => item.is_available !== false)
     const lastPage = Number(data.meta?.last_page || 1)
     if (lastPage > 1) {
       const pages = await Promise.all(
@@ -272,7 +272,7 @@ async function loadMenuItems() {
           menuItemApi.index({ ...base, page: index + 2 }).then((response) => response.data.data || response.data),
         ),
       )
-      pages.forEach((pageRows) => rows.push(...pageRows))
+      pages.forEach((pageRows) => rows.push(...(pageRows || []).filter((item) => item.is_available !== false)))
     }
     // Backend ships the ingredient line count per item, so the tree renders
     // badges without one extra request per menu item.

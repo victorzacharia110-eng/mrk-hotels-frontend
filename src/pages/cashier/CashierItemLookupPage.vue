@@ -165,16 +165,17 @@ function money(value) {
 async function load() {
   loading.value = true
   try {
-    const { data } = await menuItemApi.index({ per_page: 100 })
-    const rows = [...(data.data || data)]
+    const base = { per_page: 100, is_available: 1 }
+    const { data } = await menuItemApi.index(base)
+    const rows = [...(data.data || data)].filter((item) => item.is_available !== false)
     const totalPages = Number(data.meta?.last_page || 1)
     if (totalPages > 1) {
       const pages = await Promise.all(
         Array.from({ length: totalPages - 1 }, (_, index) =>
-          menuItemApi.index({ per_page: 100, page: index + 2 }).then((response) => response.data.data || response.data),
+          menuItemApi.index({ ...base, page: index + 2 }).then((response) => response.data.data || response.data),
         ),
       )
-      pages.forEach((pageRows) => rows.push(...pageRows))
+      pages.forEach((pageRows) => rows.push(...(pageRows || []).filter((item) => item.is_available !== false)))
     }
     items.value = rows
   } finally {
