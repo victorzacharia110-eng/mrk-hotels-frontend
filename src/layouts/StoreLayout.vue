@@ -1360,11 +1360,12 @@ async function createStore() {
 function onOutletChange(outletId) {
   const outlet = outlets.value.find((o) => o.outlet_id === outletId) || null
   selectOutlet(outlet)
-  if (needsStoreStep(outlet)) {
-    gateType.value = ''
-    gateStep.value = 'store'
-    outletGateOpen.value = true
-  }
+  gateMode.value = ''
+  pendingDepartment.value = null
+  gateStep.value = 'type'
+  gateType.value = ''
+  gateError.value = ''
+  outletGateOpen.value = false
 }
 
 /** Switches the warehouse/store without changing the operating outlet. */
