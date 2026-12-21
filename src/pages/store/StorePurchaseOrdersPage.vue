@@ -31,8 +31,6 @@
               <th>{{ $t('goodsReceived.supplier') }}</th>
               <th>{{ $t('requisitions.items') }}</th>
               <th>{{ $t('purchaseOrders.total') }}</th>
-              <th>{{ $t('purchaseOrders.date') }}</th>
-              <th>{{ $t('purchaseOrders.deliveryDate') }}</th>
               <th>{{ $t('common.status') }}</th>
               <th>{{ $t('common.actions') }}</th>
             </tr>
@@ -43,8 +41,6 @@
               <td>{{ po.supplier?.supplier_name || '-' }}</td>
               <td>{{ (po.items || []).length }}</td>
               <td>{{ curCode() }} {{ Number(po.total_amount || 0).toLocaleString() }}</td>
-              <td>{{ formatDate(po.business_date || po.created_at) }}</td>
-              <td>{{ formatDate(po.delivery_date) }}</td>
               <td><span class="chip" :class="po.status">{{ poStatusLabel(po.status) }}</span></td>
               <td>
                 <div class="row-actions">
@@ -87,7 +83,7 @@
                 <option v-for="r in approvedReqs" :key="r.requisition_id" :value="r.requisition_id">{{ r.requisition_number }}</option>
               </select>
             </div>
-            <div class="form-field"><label>{{ $t('purchaseOrders.deliveryDate') }}</label><CalendarInput v-model="form.delivery_date" :min="todayStr()" :clearable="false" /></div>
+
             <div class="form-field"><label>{{ $t('suppliers.paymentTerms') }}</label><input v-model="form.payment_terms" class="sm-input" placeholder="Net 30" /></div>
             <div class="form-field full"><label>{{ $t('purchaseOrders.deliveryAddress') }}</label><input v-model="form.delivery_address" class="sm-input" /></div>
             <div class="form-field full"><label>{{ $t('common.notes') }}</label><textarea v-model="form.notes" rows="2" class="sm-textarea"></textarea></div>
@@ -152,8 +148,7 @@
           <p v-if="detail.rejection_reason" class="void-note"><i class="fas fa-circle-info"></i> rejected: {{ detail.rejection_reason }}</p>
           <p><strong>{{ $t('goodsReceived.supplier') }}:</strong> {{ detail.supplier?.supplier_name || '-' }}</p>
           <p><strong>{{ $t('common.status') }}:</strong> <span class="chip" :class="detail.status">{{ poStatusLabel(detail.status) }}</span></p>
-          <p v-if="detail.business_date || detail.created_at"><strong>{{ $t('purchaseOrders.date') }}:</strong> {{ formatDate(detail.business_date || detail.created_at) }}</p>
-          <p v-if="detail.delivery_date"><strong>{{ $t('purchaseOrders.deliveryDate') }}:</strong> {{ formatDate(detail.delivery_date) }}</p>
+
           <p v-if="detail.delivery_address"><strong>{{ $t('purchaseOrders.deliveryAddress') }}:</strong> {{ detail.delivery_address }}</p>
           <p v-if="detail.notes"><strong>{{ $t('common.notes') }}:</strong> {{ detail.notes }}</p>
           <div class="table-scroll">
@@ -200,8 +195,7 @@
       <table class="print-meta">
         <tbody>
           <tr><td><strong>{{ $t('goodsReceived.supplier') }}</strong></td><td>{{ printData.supplier?.supplier_name || '-' }}</td></tr>
-          <tr><td><strong>{{ $t('purchaseOrders.date') }}</strong></td><td>{{ formatDate(printData.business_date || printData.created_at) }}</td></tr>
-          <tr><td><strong>{{ $t('purchaseOrders.deliveryDate') }}</strong></td><td>{{ formatDate(printData.delivery_date) }}</td></tr>
+
           <tr v-if="printData.delivery_address"><td><strong>{{ $t('purchaseOrders.deliveryAddress') }}</strong></td><td>{{ printData.delivery_address }}</td></tr>
           <tr><td><strong>{{ $t('common.status') }}</strong></td><td>{{ poStatusLabel(printData.status) }}</td></tr>
         </tbody>
@@ -273,12 +267,7 @@ function todayStr() {
   return workingDateStore.workingDate
 }
 
-// Delivery dates may never be in the past; clamp any stale value up to today.
-function clampMinToday(d) {
-  return d && d < todayStr() ? todayStr() : d
-}
-
-const form = reactive({ supplier_id: '', pr_id: '', delivery_date: todayStr(), payment_terms: '', delivery_address: '', notes: '', items: [emptyItem()] })
+const form = reactive({ supplier_id: '', pr_id: '', payment_terms: '', delivery_address: '', notes: '', items: [emptyItem()] })
 
 function emptyItem() {
   return { item_id: '', item_name: '', description: '', quantity: null, unit: '', si_units: [], si_factors: {}, base_unit: '', base_cost: 0, unit_price: null }
@@ -434,10 +423,7 @@ async function primeForm() {
 
 async function openCreate() {
   editingId.value = null
-  Object.assign(form, { supplier_id: '', pr_id: '', delivery_date: todayStr(), payment_terms: '', delivery_address: '', notes: '', items: [emptyItem()] })
-  // The delivery date must never be in the past; the calendar blocks picking
-  // one, and this clamp keeps programmatic resets on/after today too.
-  form.delivery_date = clampMinToday(form.delivery_date)
+  Object.assign(form, { supplier_id: '', pr_id: '', payment_terms: '', delivery_address: '', notes: '', items: [emptyItem()] })
   formError.value = ''
   showForm.value = true
   await primeForm()
@@ -453,7 +439,6 @@ async function startEdit() {
   Object.assign(form, {
     supplier_id: po.supplier_id || '',
     pr_id: po.pr_id || '',
-    delivery_date: clampMinToday(po.delivery_date || todayStr()),
     payment_terms: po.payment_terms || '',
     delivery_address: po.delivery_address || '',
     notes: po.notes || '',
@@ -496,17 +481,12 @@ async function save() {
     formError.value = t('inventory.selectItem')
     return
   }
-  if (form.delivery_date && form.delivery_date < todayStr()) {
-    formError.value = t('purchaseOrders.deliveryDatePast')
-    return
-  }
   saving.value = true
   formError.value = ''
   const payload = {
     supplier_id: form.supplier_id,
     outlet_id: outletId.value,
     pr_id: form.pr_id || undefined,
-    delivery_date: form.delivery_date || undefined,
     payment_terms: form.payment_terms || undefined,
     delivery_address: form.delivery_address || undefined,
     notes: form.notes || undefined,
