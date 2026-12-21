@@ -4004,7 +4004,7 @@ const bookingGrid = computed(() => {
     { label: t('reservations.adultsLabel'), value: show(src.num_adults ?? '') },
     { label: t('reservations.childrenLabel'), value: show(src.num_children ?? '') },
     { label: t('stayview.total'), value: `${curCode()} ${fmtNum(src.total_amount ?? src.total ?? 0, 2)}` },
-    { label: t('stayview.balance'), value: `${curCode()} ${fmtNum(src.balance_due ?? src.balance ?? 0, 2)}` },
+    { label: t('stayview.balance'), value: folioRowBalanceText(activeBar.value) },
   ]
 })
 
