@@ -26,23 +26,18 @@
         <button v-if="canOperate" class="btn btn-primary" @click="openCreate">
           <i class="fas fa-plus"></i> {{ $t('orders.newOrder') }}
         </button>
-        <TableExportButton
-          filename="orders"
-          :load-all="loadAllOrders"
-          :title="$t('orders.title')"
-          :columns="[
-            { key: 'order_number', label: $t('orders.tableOrder') },
-            { key: 'department', label: $t('orders.tableLocation') },
-            { key: 'guest_name', label: $t('orders.tableGuestTable') },
-            { key: 'table_number', label: 'Table' },
-            { key: 'room_number', label: 'Room' },
-            { key: 'waiter_name', label: $t('orders.waiter') },
-            { key: 'order_type', label: $t('orders.orderType') },
-            { key: 'total_amount', label: $t('orders.total') },
-            { key: 'status', label: $t('common.status') },
-            { key: 'payment_status', label: $t('orders.payment') },
-          ]"
-        />
+        <TableExportButton filename="orders" :load-all="loadAllOrders" :title="$t('orders.title')" :columns="[
+          { key: 'order_number', label: $t('orders.tableOrder') },
+          { key: 'department', label: $t('orders.tableLocation') },
+          { key: 'guest_name', label: $t('orders.tableGuestTable') },
+          { key: 'table_number', label: 'Table' },
+          { key: 'room_number', label: 'Room' },
+          { key: 'waiter_name', label: $t('orders.waiter') },
+          { key: 'order_type', label: $t('orders.orderType') },
+          { key: 'total_amount', label: $t('orders.total') },
+          { key: 'status', label: $t('common.status') },
+          { key: 'payment_status', label: $t('orders.payment') },
+        ]" />
       </div>
     </div>
 
@@ -55,39 +50,23 @@
       <div class="filter-grid">
         <div class="form-group">
           <label>{{ $t('common.department') }}</label>
-          <SearchableSelect
-            v-model="filters.department"
-            :options="departmentOptions"
-            :empty-label="$t('common.all')"
-            @change="load"
-          />
+          <SearchableSelect v-model="filters.department" :options="departmentOptions" :empty-label="$t('common.all')"
+            @change="load" />
         </div>
         <div class="form-group">
           <label>{{ $t('common.status') }}</label>
-          <SearchableSelect
-            v-model="filters.status"
-            :options="statusOptions"
-            :empty-label="$t('common.all')"
-            @change="load"
-          />
+          <SearchableSelect v-model="filters.status" :options="statusOptions" :empty-label="$t('common.all')"
+            @change="load" />
         </div>
         <div class="form-group">
           <label>{{ $t('orders.orderType') }}</label>
-          <SearchableSelect
-            v-model="filters.order_type"
-            :options="orderTypeOptions"
-            :empty-label="$t('common.all')"
-            @change="load"
-          />
+          <SearchableSelect v-model="filters.order_type" :options="orderTypeOptions" :empty-label="$t('common.all')"
+            @change="load" />
         </div>
         <div class="form-group">
           <label>{{ $t('orders.payment') }}</label>
-          <SearchableSelect
-            v-model="filters.payment_status"
-            :options="paymentStatusOptions"
-            :empty-label="$t('common.all')"
-            @change="load"
-          />
+          <SearchableSelect v-model="filters.payment_status" :options="paymentStatusOptions"
+            :empty-label="$t('common.all')" @change="load" />
         </div>
         <div class="form-group">
           <label>{{ $t('common.date') }}</label>
@@ -125,13 +104,8 @@
         <tbody>
           <tr v-for="order in orders" :key="order.order_id">
             <td class="col-check">
-              <input
-                type="checkbox"
-                :value="order.order_id"
-                v-model="selected"
-                :disabled="!isVoidable(order)"
-                :aria-label="$t('orders.voidSelected')"
-              />
+              <input type="checkbox" :value="order.order_id" v-model="selected" :disabled="!isVoidable(order)"
+                :aria-label="$t('orders.voidSelected')" />
             </td>
             <td>
               <strong>{{ order.order_number }}</strong>
@@ -163,12 +137,12 @@
             <td>
               <span class="badge" :class="statusBadge(order.status)">{{
                 statusLabel(order.status)
-              }}</span>
+                }}</span>
             </td>
             <td>
               <span class="badge" :class="paymentBadge(order.payment_status)">{{
                 String(order.payment_status || 'unpaid').replace('_', ' ')
-              }}</span>
+                }}</span>
             </td>
             <td>
               <div class="actions">
@@ -198,36 +172,23 @@
                     {{ $t('orders.actionServed') }}
                   </button>
                 </template>
-                <button
-                  v-if="order.status === 'served'"
-                  class="btn btn-sm btn-success"
-                  @click="setStatus(order, 'completed')"
-                >
+                <button v-if="order.status === 'served'" class="btn btn-sm btn-success"
+                  @click="setStatus(order, 'completed')">
                   {{ $t('orders.actionComplete') }}
                 </button>
-                <button
-                  v-if="
-                    ['pending', 'in_progress', 'processing', 'preparing', 'ready'].includes(
-                      order.status,
-                    )
-                  "
-                  class="btn btn-sm btn-danger"
-                  @click="setStatus(order, 'cancelled')"
-                >
+                <button v-if="
+                  ['pending', 'in_progress', 'processing', 'preparing', 'ready'].includes(
+                    order.status,
+                  )
+                " class="btn btn-sm btn-danger" @click="setStatus(order, 'cancelled')">
                   {{ $t('common.cancel') }}
                 </button>
-                <button
-                  v-if="order.payment_status === 'unpaid' && canCollect"
-                  class="btn btn-sm btn-success"
-                  @click="openPay(order)"
-                >
+                <button v-if="order.payment_status === 'unpaid' && canCollect" class="btn btn-sm btn-success"
+                  @click="openPay(order)">
                   <i class="fas fa-money-bill-wave"></i> {{ $t('orders.actionCollect') }}
                 </button>
-                <button
-                  v-if="order.payment_status === 'unpaid' && order.room_number && canCollect"
-                  class="btn btn-sm btn-secondary"
-                  @click="billToRoom(order)"
-                >
+                <button v-if="order.payment_status === 'unpaid' && order.room_number && canCollect"
+                  class="btn btn-sm btn-secondary" @click="billToRoom(order)">
                   {{ $t('orders.actionBillToRoom') }}
                 </button>
               </div>
@@ -242,21 +203,13 @@
 
     <!-- Server-side pagination controls -->
     <div v-if="meta.total > meta.per_page" class="pagination">
-      <button
-        class="btn btn-sm btn-secondary"
-        :disabled="!meta.prev_page_url"
-        @click="goPage(meta.current_page - 1)"
-      >
+      <button class="btn btn-sm btn-secondary" :disabled="!meta.prev_page_url" @click="goPage(meta.current_page - 1)">
         {{ $t('common.previous') }}
       </button>
       <span class="muted">{{
         $t('common.pageXOfY', { current: meta.current_page, total: meta.last_page })
-      }}</span>
-      <button
-        class="btn btn-sm btn-secondary"
-        :disabled="!meta.next_page_url"
-        @click="goPage(meta.current_page + 1)"
-      >
+        }}</span>
+      <button class="btn btn-sm btn-secondary" :disabled="!meta.next_page_url" @click="goPage(meta.current_page + 1)">
         {{ $t('common.next') }}
       </button>
     </div>
@@ -275,47 +228,26 @@
           <div class="form-grid">
             <div class="form-group">
               <label>{{ $t('common.department') }} *</label>
-              <SearchableSelect
-                v-model="form.department"
-                :options="departmentOptions"
-                required
-                @change="onDepartmentChange"
-              />
+              <SearchableSelect v-model="form.department" :options="departmentOptions" required
+                @change="onDepartmentChange" />
             </div>
             <div class="form-group">
               <label>{{ $t('orders.orderType') }} *</label>
-              <SearchableSelect
-                v-model="form.order_type"
-                :options="formOrderTypeOptions"
-                required
-              />
+              <SearchableSelect v-model="form.order_type" :options="formOrderTypeOptions" required />
             </div>
             <div class="form-group">
               <label>{{ $t('orders.waiterName') }} *</label>
-              <SearchableSelect
-                v-model="form.waiter_name"
-                :options="waiterOptions"
-                required
-                force-search
-              />
+              <SearchableSelect v-model="form.waiter_name" :options="waiterOptions" required force-search />
             </div>
             <div class="form-group form-full">
               <label>{{ $t('orders.inHouseGuest') }}</label>
-              <SearchableSelect
-                v-model="form.guest_id"
-                :options="inHouseGuestOptions"
-                :empty-label="$t('orders.walkIn')"
-                @change="fillGuest"
-              />
+              <SearchableSelect v-model="form.guest_id" :options="inHouseGuestOptions"
+                :empty-label="$t('orders.walkIn')" @change="fillGuest" />
             </div>
             <div class="form-group">
               <label>{{ $t('orders.tableNumber') }}</label>
-              <SearchableSelect
-                v-model="form.table_number"
-                :options="tableOptions"
-                :empty-label="$t('orders.noTable')"
-                force-search
-              />
+              <SearchableSelect v-model="form.table_number" :options="tableOptions" :empty-label="$t('orders.noTable')"
+                force-search />
             </div>
             <div class="form-group">
               <label>{{ $t('orders.roomNumber') }}</label>
@@ -351,23 +283,12 @@
             <div class="item-grid">
               <div class="form-group">
                 <label>{{ $t('orders.menuItem') }}</label>
-                <SearchableSelect
-                  v-model="item.menu_item_id"
-                  :options="menuItemOptions"
-                  :empty-label="$t('orders.selectItem')"
-                  required
-                  @change="onMenuItemPicked(idx)"
-                />
+                <SearchableSelect v-model="item.menu_item_id" :options="menuItemOptions"
+                  :empty-label="$t('orders.selectItem')" required @change="onMenuItemPicked(idx)" />
               </div>
               <div class="form-group">
                 <label>{{ $t('orders.quantity') }}</label>
-                <input
-                  v-model.number="item.quantity"
-                  type="number"
-                  min="1"
-                  class="input"
-                  required
-                />
+                <input v-model.number="item.quantity" type="number" min="1" class="input" required />
               </div>
               <div class="form-group item-remove">
                 <button type="button" class="btn btn-sm btn-danger" @click="removeItem(idx)">
@@ -381,11 +302,7 @@
               <span>
                 {{ $t('orders.servedWith') }}: <strong>{{ accompanimentLabel(item.accompaniment) }}</strong>
               </span>
-              <button
-                type="button"
-                class="link-btn"
-                @click="openAccompaniment(idx)"
-              >
+              <button type="button" class="link-btn" @click="openAccompaniment(idx)">
                 {{ $t('orders.accompChange') }}
               </button>
             </div>
@@ -405,24 +322,17 @@
     </div>
 
     <!-- "Served with" modal: pick a side dish for grill mains (e.g. Beef Mshikaki → Wali/Ugali/Chips) -->
-    <div v-if="showAccomp" class="modal-overlay" @click.self="chooseAccompaniment(form.items[accompIdx]?.accompaniment || '')">
+    <div v-if="showAccomp" class="modal-overlay"
+      @click.self="chooseAccompaniment(form.items[accompIdx]?.accompaniment || '')">
       <div class="modal modal-sm">
         <div class="modal-head">
           <h2><i class="fas fa-bowl-rice"></i> {{ $t('orders.servedWithTitle') }}</h2>
           <div class="modal-head-actions">
-            <button
-              v-if="canManageSides"
-              class="modal-close"
-              :title="$t('orders.manageSides')"
-              :aria-label="$t('orders.manageSides')"
-              @click="manageAccompaniments"
-            >
+            <button v-if="canManageSides" class="modal-close" :title="$t('orders.manageSides')"
+              :aria-label="$t('orders.manageSides')" @click="manageAccompaniments">
               <i class="fas fa-plus"></i>
             </button>
-            <button
-              class="modal-close"
-              @click="chooseAccompaniment(form.items[accompIdx]?.accompaniment || '')"
-            >
+            <button class="modal-close" @click="chooseAccompaniment(form.items[accompIdx]?.accompaniment || '')">
               <i class="fas fa-xmark"></i>
             </button>
           </div>
@@ -431,14 +341,9 @@
           {{ $t('orders.servedWithHint', { item: accompItemName }) }}
         </p>
         <div class="accomp-grid">
-          <button
-            v-for="option in accompanimentOptions"
-            :key="option.value"
-            type="button"
-            class="accomp-option"
+          <button v-for="option in accompanimentOptions" :key="option.value" type="button" class="accomp-option"
             :class="{ active: form.items[accompIdx]?.accompaniment === option.value }"
-            @click="chooseAccompaniment(option.value)"
-          >
+            @click="chooseAccompaniment(option.value)">
             {{ option.label }}
           </button>
         </div>
@@ -447,13 +352,8 @@
 
     <!-- Register "served with" sides from the prompt (cashier/bartender own
          side, admins/managers/kitchen either). -->
-    <AccompanimentManager
-      v-if="showAccompanimentManager"
-      :department="form.department"
-      :lock-department="isDeptLocked"
-      @close="showAccompanimentManager = false"
-      @changed="loadAccompaniments(true)"
-    />
+    <AccompanimentManager v-if="showAccompanimentManager" :department="form.department" :lock-department="isDeptLocked"
+      @close="showAccompanimentManager = false" @changed="loadAccompaniments(true)" />
 
     <!-- Collect payment modal for an unpaid order -->
     <div v-if="showPay" class="modal-overlay" @click.self="showPay = false">
@@ -531,23 +431,17 @@
                 <td>
                   <span class="badge" :class="itemStatusBadge(item.status)">{{
                     itemStatusLabel(item.status)
-                  }}</span>
+                    }}</span>
                 </td>
                 <td>
                   <div class="actions" v-if="canOperate">
                     <template v-if="isOrderOpen && canOperate">
-                      <button
-                        v-if="item.status === 'pending'"
-                        class="btn btn-sm btn-warning"
-                        @click="markItem(item, 'ready')"
-                      >
+                      <button v-if="item.status === 'pending'" class="btn btn-sm btn-warning"
+                        @click="markItem(item, 'ready')">
                         {{ $t('orders.itemReady') }}
                       </button>
-                      <button
-                        v-if="item.status === 'ready'"
-                        class="btn btn-sm btn-primary"
-                        @click="markItem(item, 'served')"
-                      >
+                      <button v-if="item.status === 'ready'" class="btn btn-sm btn-primary"
+                        @click="markItem(item, 'served')">
                         {{ $t('orders.itemServed') }}
                       </button>
                     </template>
@@ -595,23 +489,20 @@
 
         <div class="form-group">
           <label>{{ $t('orders.voidReason') }}</label>
-          <input
-            v-model.trim="voidReason"
-            type="text"
-            class="input"
-            maxlength="255"
-            :disabled="savingVoidSelected"
-            :placeholder="$t('orders.voidReasonPlaceholder')"
-          />
+          <input v-model.trim="voidReason" type="text" class="input" maxlength="255" :disabled="savingVoidSelected"
+            :placeholder="$t('orders.voidReasonPlaceholder')" />
         </div>
 
         <div class="modal-foot">
-          <button type="button" class="btn btn-secondary" :disabled="savingVoidSelected" @click="showVoidSelected = false">
+          <button type="button" class="btn btn-secondary" :disabled="savingVoidSelected"
+            @click="showVoidSelected = false">
             {{ $t('common.cancel') }}
           </button>
-          <button type="button" class="btn btn-danger" :disabled="savingVoidSelected || !voidReason" @click="confirmVoidSelected">
+          <button type="button" class="btn btn-danger" :disabled="savingVoidSelected || !voidReason"
+            @click="confirmVoidSelected">
             <i class="fas fa-ban"></i>
-            {{ savingVoidSelected ? $t('orders.processing') : $t('orders.voidConfirm', { count: selectedOrders.length }) }}
+            {{ savingVoidSelected ? $t('orders.processing') : $t('orders.voidConfirm', { count: selectedOrders.length })
+            }}
           </button>
         </div>
       </div>
@@ -1386,27 +1277,32 @@ onMounted(() => {
   width: 36px;
   text-align: center;
 }
+
 .col-check input {
   width: 16px;
   height: 16px;
   accent-color: #c0392b;
   cursor: pointer;
 }
+
 .col-check input:disabled {
   cursor: not-allowed;
   opacity: 0.4;
 }
+
 .void-selected-summary {
   margin: 8px 0 4px;
   font-weight: 600;
   color: #424242;
 }
+
 .void-order-list {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 4px;
 }
+
 .void-order-chip {
   font-size: 12px;
   font-weight: 700;
@@ -1593,6 +1489,7 @@ onMounted(() => {
    treatment below starts at 767px. Without this band a tablet drops
    straight from the full form to a single column. */
 @media (min-width: 768px) and (max-width: 1024px) {
+
   .filter-grid,
   .form-grid {
     grid-template-columns: 1fr 1fr;

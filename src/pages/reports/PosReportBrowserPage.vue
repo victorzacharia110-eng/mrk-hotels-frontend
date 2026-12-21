@@ -573,7 +573,7 @@ import { useI18n } from 'vue-i18n'
 import Swal from 'sweetalert2'
 import ReportBrowserLayout from '@/components/reports/ReportBrowserLayout.vue'
 import ReportCharts from '@/components/reports/ReportCharts.vue'
-import { reportApi, outletApi, departmentApi, hotelSettingsApi, supplierApi, inventoryApi } from '@/api'
+import { reportApi, outletApi, departmentApi, hotelSettingsApi, supplierApi } from '@/api'
 import { exportCSV } from '@/utils/export'
 import { useAuthStore } from '@/stores/auth'
 import { usePrintSettingsStore } from '@/stores/printSettings'
@@ -584,6 +584,7 @@ import { formatNumber, isIdentifierKey } from '@/utils/numbers'
 import { fmtLedgerMoney, fmtQty, unitSuffix, fmtLedgerDateTime, ledgerTypeLabel, buildLedgerGroups, INVENTORY_CATEGORIES } from '@/utils/ezeeLedger'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import { useWorkingDateStore } from '@/stores/workingDate'
+import { fetchAllInventoryItems } from '@/utils/inventoryItems'
 
 const props = defineProps({
   scope: { type: String, default: 'pos' },
@@ -1149,6 +1150,15 @@ function applySelectedVenue() {
   filterValues.terminal_id = ''
 }
 
+function applyReportVenue() {
+  if (isInventoryScope.value && usesDepartments.value) {
+    filterValues.outlet_id = []
+    filterValues.terminal_id = ''
+    return
+  }
+  applySelectedVenue()
+}
+
 const venueOptions = computed(() => {
   if (isInventoryScope.value) {
     return usesStoreOutletPicker.value ? storeVenueOptions.value : sellingVenueOptions.value
@@ -1364,9 +1374,9 @@ function selectReport(key) {
     customSource.value = 'menu-item-sales'
     customCols.value = []
   }
-  // Switching between F&B and inventory reports changes the meaning of the
-  // venue id, so re-apply the selected outlet in its new form before running.
-  if (wasDepartments !== usesDepartments.value) applySelectedVenue()
+  // Switching between F&B and stock reports changes the meaning of the
+  // venue id, so re-apply the report default in its new form before running.
+  if (wasDepartments !== usesDepartments.value) applyReportVenue()
   run()
 }
 
@@ -1384,7 +1394,7 @@ function syncDateRange(changed) {
 function resetFilters() {
   filterValues.from = todayIso()
   filterValues.to = todayIso()
-  applySelectedVenue()
+  applyReportVenue()
   filterValues.terminal_id = []
   filterValues.user_id = []
   filterValues.business_source = []
@@ -2014,16 +2024,13 @@ async function loadInventoryOptions() {
   try {
     const [supplierRes, itemRes] = await Promise.allSettled([
       supplierApi.index({ per_page: 100 }),
-      inventoryApi.index({ per_page: 100 }),
+      fetchAllInventoryItems(),
     ])
     const supplierRaw = supplierRes.status === 'fulfilled'
       ? (supplierRes.value.data?.data || supplierRes.value.data || [])
       : []
-    const itemRaw = itemRes.status === 'fulfilled'
-      ? (itemRes.value.data?.data || itemRes.value.data || [])
-      : []
     suppliers.value = Array.isArray(supplierRaw) ? supplierRaw : []
-    inventoryItems.value = Array.isArray(itemRaw) ? itemRaw : []
+    inventoryItems.value = itemRes.status === 'fulfilled' && Array.isArray(itemRes.value) ? itemRes.value : []
   } finally {
     inventoryOptionsLoading.value = false
   }
@@ -2043,16 +2050,16 @@ watch(activeReport, () => {
 })
 
 watch(usesDepartments, (now, before) => {
-  if (before !== undefined && now !== before) applySelectedVenue()
+  if (before !== undefined && now !== before) applyReportVenue()
 })
 
 watch(() => selectedOutlet.value?.outlet_id, () => {
-  applySelectedVenue()
+  applyReportVenue()
   run()
 })
 
 watch(outlets, () => {
-  if (isInventoryScope.value) applySelectedVenue()
+  if (isInventoryScope.value) applyReportVenue()
 })
 
 onMounted(async () => {
@@ -2064,7 +2071,7 @@ onMounted(async () => {
   if (isInventoryScope.value) {
     loadInventoryOptions()
     loadOutlets().then(() => {
-      applySelectedVenue()
+      applyReportVenue()
       run()
     })
   } else {
