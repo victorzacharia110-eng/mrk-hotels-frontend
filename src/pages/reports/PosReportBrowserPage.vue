@@ -67,6 +67,7 @@
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
+                  @update:modelValue="onFilterChange"
                 />
               </label>
               <label class="posr-field">
@@ -77,6 +78,7 @@
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
+                  @update:modelValue="onFilterChange"
                 />
               </label>
               <label class="posr-field">
@@ -87,6 +89,7 @@
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
+                  @update:modelValue="onFilterChange"
                 />
               </label>
             </template>
@@ -99,25 +102,26 @@
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
+                  @update:modelValue="onFilterChange"
                 />
               </label>
             </template>
             <template v-if="['cashier-sales-summary','cashier-sales-detail','cashier-sales-report-sheet'].includes(activeReport)">
               <label class="posr-field">
                 <span>{{ $t('posReports.tax') }}</span>
-                <input v-model="filterValues.tax" type="text" class="rb-input" placeholder="VAT" />
+                <input v-model="filterValues.tax" type="text" class="rb-input" placeholder="VAT" @input="onTextFilterInput" />
               </label>
               <label class="posr-field">
                 <span>{{ $t('posReports.discount') }}</span>
-                <input v-model="filterValues.discount" type="text" class="rb-input" placeholder="yes / no" />
+                <input v-model="filterValues.discount" type="text" class="rb-input" placeholder="yes / no" @input="onTextFilterInput" />
               </label>
               <label class="posr-field">
                 <span>{{ $t('posReports.payment') }}</span>
-                <input v-model="filterValues.payment" type="text" class="rb-input" placeholder="Cash / M-pesa" />
+                <input v-model="filterValues.payment" type="text" class="rb-input" placeholder="Cash / M-pesa" @input="onTextFilterInput" />
               </label>
               <label class="posr-field">
                 <span>{{ $t('posReports.waiterWiseSales') }}</span>
-                <input v-model="filterValues.waiter_wise_sales" type="text" class="rb-input" :placeholder="$t('posReports.user')" />
+                <input v-model="filterValues.waiter_wise_sales" type="text" class="rb-input" :placeholder="$t('posReports.user')" @input="onTextFilterInput" />
               </label>
             </template>
             <template v-if="activeReport === 'cashier-sales-report-sheet'">
@@ -125,7 +129,7 @@
                 <span>{{ $t('posReports.sheetSections') }}</span>
                 <div class="posr-sheet-checks">
                   <label v-for="opt in cashierSheetSectionOptions" :key="opt.key" class="posr-check posr-check-inline">
-                    <input type="checkbox" class="rb-check" :checked="filterValues[opt.key]" @change="filterValues[opt.key] = $event.target.checked" />
+                    <input type="checkbox" class="rb-check" :checked="filterValues[opt.key]" @change="filterValues[opt.key] = $event.target.checked; onFilterChange()" />
                     <span>{{ $t(opt.label) }}</span>
                   </label>
                 </div>
@@ -134,7 +138,7 @@
             <template v-if="activeReport === 'cashier-report' || activeReport === 'settlement-detail' || activeReport === 'settlement-summary'">
               <label class="posr-field">
                 <span>{{ $t('posReports.payment') }}</span>
-                <select v-model="filterValues.payment" class="rb-input rb-select">
+                <select v-model="filterValues.payment" class="rb-input rb-select" @change="onFilterChange">
                   <option value="">{{ $t('posReports.all') }}</option>
                   <option v-for="m in paymentOptions" :key="m" :value="m">{{ $t(`posReports.paymentMethods.${m}`) }}</option>
                 </select>
@@ -147,6 +151,7 @@
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
+                  @update:modelValue="onFilterChange"
                 />
               </label>
               <label v-if="activeReport !== 'cashier-report'" class="posr-field">
@@ -157,6 +162,7 @@
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
+                  @update:modelValue="onFilterChange"
                 />
               </label>
               <label v-if="activeReport !== 'cashier-report'" class="posr-field">
@@ -167,13 +173,14 @@
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
+                  @update:modelValue="onFilterChange"
                 />
               </label>
             </template>
             <template v-if="activeReport === 'cashier-report'">
               <label class="posr-field">
                 <span>{{ $t('posReports.expenseVoucher') }}</span>
-                <select v-model="filterValues.voucher" class="rb-input rb-select">
+                <select v-model="filterValues.voucher" class="rb-input rb-select" @change="onFilterChange">
                   <option value="">{{ $t('posReports.all') }}</option>
                   <option v-for="c in voucherOptions" :key="c" :value="c">{{ c }}</option>
                 </select>
@@ -192,7 +199,7 @@
             </label>
             <label v-if="usesShiftSession" class="posr-field">
               <span>{{ $t('posReports.shiftSession') }}</span>
-              <input v-model="filterValues.shift_session" type="text" class="rb-input" :placeholder="$t('posReports.shiftSession')" />
+              <input v-model="filterValues.shift_session" type="text" class="rb-input" :placeholder="$t('posReports.shiftSession')" @input="onTextFilterInput" />
             </label>
             <label v-if="usesSupplier" class="posr-field">
               <span>{{ $t('posReports.supplier') }}</span>
@@ -203,6 +210,7 @@
                 :disabled="inventoryOptionsLoading"
                 force-search
                 required
+                @update:modelValue="onFilterChange"
               />
             </label>
             <label v-if="usesVoidUser" class="posr-field">
@@ -227,7 +235,7 @@
             </label>
             <label v-if="usesAdjustmentType" class="posr-field">
               <span>{{ $t('posReports.adjustmentType') }}</span>
-              <select v-model="filterValues.adjustment_type" class="rb-input rb-select">
+              <select v-model="filterValues.adjustment_type" class="rb-input rb-select" @change="onFilterChange">
                 <option value="">{{ $t('posReports.all') }}</option>
                 <option v-for="type in adjustmentTypeOptions" :key="type.value" :value="type.value">{{ type.label }}</option>
               </select>
@@ -240,6 +248,7 @@
                 :empty-label="$t('posReports.all')"
                 :disabled="inventoryOptionsLoading"
                 force-search
+                @update:modelValue="onFilterChange"
               />
             </label>
             <label v-if="usesIgnoreZero" class="posr-field posr-check">
@@ -1017,12 +1026,8 @@ function firstFilterValue(value) {
   return value == null ? '' : String(value)
 }
 
-function hasFilterValue(value) {
-  if (Array.isArray(value)) return value.some((v) => hasFilterValue(v))
-  return value !== '' && value !== null && value !== undefined && value !== false
-}
-
 let runTimer = null
+let runRequest = 0
 function scheduleRun(delay = 350) {
   clearTimeout(runTimer)
   runTimer = setTimeout(() => run(), delay)
@@ -1238,19 +1243,6 @@ const categoryOptions = computed(() => {
   return engine.value?.filters?.menu_categories || []
 })
 
-watch(categoryOptions, (options) => {
-  const list = Array.isArray(options) ? options : []
-  if (!list.length) return
-  const allowed = new Set(list.map((option) => String(option.category_id)))
-  if (Array.isArray(filterValues.category_id)) {
-    const next = filterValues.category_id.filter((value) => allowed.has(String(value)))
-    if (next.length !== filterValues.category_id.length) filterValues.category_id = next
-    return
-  }
-  if (filterValues.category_id && !allowed.has(String(filterValues.category_id))) {
-    filterValues.category_id = ''
-  }
-})
 const searchableVenueOptions = computed(() => venueOptions.value.map((o) => ({ value: o.id, label: o.label })))
 const searchableCategoryOptions = computed(() => categoryOptions.value.map((c) => ({
   value: c.category_id,
@@ -1505,6 +1497,7 @@ async function run() {
     error.value = t('posReports.supplierRequired')
     return
   }
+  const request = ++runRequest
   loading.value = true
   error.value = ''
   engine.value = null
@@ -1570,8 +1563,10 @@ async function run() {
         to: params.to,
         category: category || undefined,
         department_id: departmentId || undefined,
+        item_id: isInventoryScope.value && filterValues.item_id ? filterValues.item_id : undefined,
         ignore_zero: filterValues.ignore_zero ? 1 : 0,
       })
+      if (request !== runRequest) return
       stockLedger.value = res.data
       const cats = []
       for (const item of res.data?.items || []) {
@@ -1589,15 +1584,16 @@ async function run() {
       if (customCols.value.length) params.cols = customCols.value.join(',')
     }
     res = await reportApi.wired(isCustom ? 'custom' : activeReport.value, params)
+    if (request !== runRequest) return
     engine.value = res.data.data
     applyColumnTemplate(activeReport.value, res.data.data?.columns || [])
     if (isCustom && res.data.data?.columns?.length) {
       customCols.value = res.data.data.columns.map((c) => c.key)
     }
   } catch (err) {
-    error.value = err.response?.data?.message || t('common.loadError')
+    if (request === runRequest) error.value = err.response?.data?.message || t('common.loadError')
   } finally {
-    loading.value = false
+    if (request === runRequest) loading.value = false
   }
 }
 
