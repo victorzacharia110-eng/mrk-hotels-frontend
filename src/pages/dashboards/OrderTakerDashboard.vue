@@ -347,10 +347,10 @@
             <section class="dash-card">
               <header class="dash-card-head">
                 <strong><i class="fas fa-arrow-trend-up" aria-hidden="true"></i> {{ $t('staffDashboard.fastMovingTitle')
-                }}</strong>
+                  }}</strong>
               </header>
               <p v-if="!(dashboard.fast_moving || []).length" class="cat-empty">{{ $t('staffDashboard.fastMovingEmpty')
-              }}</p>
+                }}</p>
               <div v-else class="table-scroll">
                 <table class="lines-table dash-table">
                   <thead>
@@ -376,7 +376,7 @@
           <section v-if="role !== 'waiter'" class="dash-card">
             <header class="dash-card-head">
               <strong><i class="fas fa-file-signature" aria-hidden="true"></i> {{ $t('staffDashboard.requisitionsTitle')
-              }}</strong>
+                }}</strong>
               <router-link to="/cashier/requisitions" class="summary-link req-link">
                 <i class="fas fa-arrow-right" aria-hidden="true"></i> {{ $t('staffDashboard.viewRequisitions') }}
               </router-link>
@@ -556,15 +556,15 @@
               :class="{ 'item-done': item.status === 'served' }">
               <span class="item-line-text">
                 {{ item.quantity }}× {{ dishName(item) }}<template v-if="item.accompaniment"> · {{ item.accompaniment
-                }}</template>
+                  }}</template>
               </span>
               <span class="item-line-price">{{ curCode() }} {{ money(item.unit_price) }}</span>
               <span class="item-line-amount">{{ curCode() }} {{ money(item.subtotal ?? item.unit_price * item.quantity)
-              }}</span>
+                }}</span>
             </li>
           </ul>
           <p class="open-total">{{ $t('orderTaker.orderTotal') }}: <strong>{{ curCode() }} {{ money(order.total_amount)
-          }}</strong>
+              }}</strong>
             · <span :class="order.payment_status === 'unpaid' ? 'pay-unpaid' : 'pay-ok'">{{
               paymentLabel(order.payment_status) }}</span>
             <span v-if="order.settlement_mode" class="settle-tag" :title="$t('waiterPanel.settlementMode')">
@@ -579,7 +579,7 @@
     <div v-else class="summary-panel">
       <div class="open-head">
         <h2><i class="fas fa-chart-simple" aria-hidden="true"></i> {{ $t('orderTaker.summaryTitle') }} · {{ summaryDate
-        }}
+          }}
         </h2>
         <div class="sb-date-row">
           <CalendarInput v-model="summaryDate" :clearable="false" :placeholder="$t('orderTaker.summaryTitle')"
@@ -807,7 +807,7 @@
             </header>
             <p v-if="billError" class="send-error">{{ billError }}</p>
             <p class="accomp-hint">{{ billMode === 'split' ? $t('orderTaker.splitHint') : $t('orderTaker.transferHint')
-            }}
+              }}
             </p>
 
             <!-- Folio-split style: current bill on the left, destination on
@@ -817,7 +817,7 @@
                 <div class="bill-side-head">
                   <strong>{{ $t('orderTaker.billFrom') }} · {{ billModeOrder?.table_number ||
                     billModeOrder?.order_number
-                  }}</strong>
+                    }}</strong>
                   <label class="bill-all">
                     <input type="checkbox" :checked="billAllSelected"
                       :disabled="billSaving || !(billModeOrder?.items || []).length" @change="toggleAllBillLines" />
@@ -832,7 +832,7 @@
                       <span class="split-desc">{{ line.quantity }}× {{ line.item_name }}<template
                           v-if="line.accompaniment"> · {{ line.accompaniment }}</template></span>
                       <span class="split-amt">{{ curCode() }} {{ money(line.subtotal ?? line.unit_price * line.quantity)
-                      }}</span>
+                        }}</span>
                     </label>
                   </li>
                 </ul>
