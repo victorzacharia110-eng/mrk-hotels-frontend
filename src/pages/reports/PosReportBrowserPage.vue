@@ -33,11 +33,11 @@
           <div class="posr-grid">
             <label class="posr-field">
               <span>{{ $t('posReports.fromDate') }}</span>
-              <input v-model="filterValues.from" type="date" class="rb-input" @change="syncDateRange('from')" />
+              <input v-model="filterValues.from" type="date" class="rb-input" @change="onDateFilterChange('from')" />
             </label>
             <label class="posr-field">
               <span>{{ $t('posReports.toDate') }}</span>
-              <input v-model="filterValues.to" type="date" class="rb-input" @change="syncDateRange('to')" />
+              <input v-model="filterValues.to" type="date" class="rb-input" @change="onDateFilterChange('to')" />
             </label>
             <label class="posr-field">
               <span>{{ $t('posReports.outlet') }}</span>
@@ -47,6 +47,7 @@
                 :empty-label="$t('posReports.all')"
                 :multiple="!isInventoryScope"
                 force-search
+                @update:modelValue="onVenueFilterChange"
               />
             </label>
           </div>
@@ -186,6 +187,7 @@
                 :empty-label="$t('posReports.all')"
                 :multiple="true"
                 force-search
+                @update:modelValue="onFilterChange"
               />
             </label>
             <label v-if="usesShiftSession" class="posr-field">
@@ -210,6 +212,7 @@
                 :options="voidUserOptions"
                 :empty-label="$t('posReports.all')"
                 force-search
+                @update:modelValue="onFilterChange"
               />
             </label>
             <label v-if="usesOutletTo" class="posr-field">
@@ -219,6 +222,7 @@
                 :options="searchableVenueOptions"
                 :empty-label="$t('posReports.all')"
                 force-search
+                @update:modelValue="onFilterChange"
               />
             </label>
             <label v-if="usesAdjustmentType" class="posr-field">
@@ -240,15 +244,16 @@
             </label>
             <label v-if="usesIgnoreZero" class="posr-field posr-check">
               <span>{{ $t('posReports.ignoreZero') }}</span>
-              <input v-model="filterValues.ignore_zero" type="checkbox" class="rb-check" />
+              <input v-model="filterValues.ignore_zero" type="checkbox" class="rb-check" @change="onFilterChange" />
             </label>
-            <label v-if="isInventoryScope && usesDepartments" class="posr-field">
+            <label v-if="usesDepartments" class="posr-field">
               <span>{{ $t('posReports.category') }}</span>
               <SearchableSelect
                 v-model="filterValues.category_id"
                 :options="searchableCategoryOptions"
                 :empty-label="$t('posReports.all')"
                 force-search
+                @update:modelValue="onFilterChange"
               />
             </label>
             <label v-else class="posr-field">
@@ -259,11 +264,12 @@
                 :empty-label="$t('posReports.all')"
                 :multiple="true"
                 force-search
+                @update:modelValue="onFilterChange"
               />
             </label>
             <label v-if="usesDepartmentFilter" class="posr-field">
               <span>{{ $t('posReports.department') }}</span>
-              <select v-model="filterValues.department" class="rb-input rb-select">
+              <select v-model="filterValues.department" class="rb-input rb-select" @change="onFilterChange">
                 <option value="">{{ $t('posReports.all') }}</option>
                 <option v-for="d in departmentOptions" :key="d" :value="d">{{ departmentLabel(d) }}</option>
               </select>
@@ -277,15 +283,16 @@
                   :empty-label="$t('posReports.all')"
                   :multiple="true"
                   force-search
+                  @update:modelValue="onFilterChange"
                 />
               </label>
               <label v-if="showIncludeNoCharge" class="posr-field posr-check">
                 <span>{{ $t('posReports.includeNoCharge') }}</span>
-                <input v-model="filterValues.include_no_charge" type="checkbox" class="rb-check" />
+                <input v-model="filterValues.include_no_charge" type="checkbox" class="rb-check" @change="onFilterChange" />
               </label>
               <label v-if="usesMetric" class="posr-field">
                 <span>{{ $t('posReports.metric') }}</span>
-                <select v-model="filterValues.metric" class="rb-input rb-select">
+                <select v-model="filterValues.metric" class="rb-input rb-select" @change="onFilterChange">
                   <option value="qty">{{ $t('posReports.byQuantity') }}</option>
                   <option value="amount">{{ $t('posReports.byValue') }}</option>
                 </select>
@@ -1005,6 +1012,54 @@ const filterValues = reactive({
   metric: 'qty',
 })
 
+function firstFilterValue(value) {
+  if (Array.isArray(value)) return value.length ? String(value[0] || '') : ''
+  return value == null ? '' : String(value)
+}
+
+function hasFilterValue(value) {
+  if (Array.isArray(value)) return value.some((v) => hasFilterValue(v))
+  return value !== '' && value !== null && value !== undefined && value !== false
+}
+
+let runTimer = null
+function scheduleRun(delay = 350) {
+  clearTimeout(runTimer)
+  runTimer = setTimeout(() => run(), delay)
+}
+function cancelScheduledRun() {
+  clearTimeout(runTimer)
+  runTimer = null
+}
+function runNow() {
+  cancelScheduledRun()
+  run()
+}
+function onDateFilterChange(changed) {
+  syncDateRange(changed)
+  runNow()
+}
+function normalizeCategoryFilter() {
+  if (usesDepartments.value) {
+    const first = firstFilterValue(filterValues.category_id)
+    filterValues.category_id = first || ''
+    return
+  }
+  if (!Array.isArray(filterValues.category_id)) {
+    filterValues.category_id = filterValues.category_id ? [String(filterValues.category_id)] : []
+  }
+}
+function onVenueFilterChange() {
+  runNow()
+}
+function onFilterChange() {
+  normalizeCategoryFilter()
+  runNow()
+}
+function onTextFilterInput() {
+  scheduleRun(450)
+}
+
 const activeLabel = computed(() => {
   for (const category of browserCategories.value) {
     const match = category.reports.find((r) => r.key === activeReport.value)
@@ -1181,6 +1236,20 @@ const categoryOptions = computed(() => {
     }))
   }
   return engine.value?.filters?.menu_categories || []
+})
+
+watch(categoryOptions, (options) => {
+  const list = Array.isArray(options) ? options : []
+  if (!list.length) return
+  const allowed = new Set(list.map((option) => String(option.category_id)))
+  if (Array.isArray(filterValues.category_id)) {
+    const next = filterValues.category_id.filter((value) => allowed.has(String(value)))
+    if (next.length !== filterValues.category_id.length) filterValues.category_id = next
+    return
+  }
+  if (filterValues.category_id && !allowed.has(String(filterValues.category_id))) {
+    filterValues.category_id = ''
+  }
 })
 const searchableVenueOptions = computed(() => venueOptions.value.map((o) => ({ value: o.id, label: o.label })))
 const searchableCategoryOptions = computed(() => categoryOptions.value.map((c) => ({
@@ -1377,6 +1446,7 @@ function selectReport(key) {
   // Switching between F&B and stock reports changes the meaning of the
   // venue id, so re-apply the report default in its new form before running.
   if (wasDepartments !== usesDepartments.value) applyReportVenue()
+  normalizeCategoryFilter()
   run()
 }
 
@@ -1481,26 +1551,36 @@ async function run() {
       sheet_user_wise_sales: filterValues.sheet_user_wise_sales ? '1' : '0',
       sheet_include_no_charge: filterValues.sheet_include_no_charge ? '1' : '0',
     }
+    if (usesDepartments.value) {
+      const normalizedCategory = firstFilterValue(filterValues.category_id).trim().toLowerCase()
+      if (normalizedCategory) params.category = normalizedCategory
+      params.department_id = firstFilterValue(filterValues.outlet_id) || undefined
+    }
     const isCustom = activeReport.value === 'custom'
     let res
     if (isStockLedger.value) {
       // The browser's stock-ledger entry prints the same Ezee ledger as the
       // classic Reports → Stock Ledger: the detailed per-movement payload.
-      const departmentId = Array.isArray(filterValues.outlet_id) ? filterValues.outlet_id[0] : filterValues.outlet_id
+      const departmentId = firstFilterValue(filterValues.outlet_id)
+      const rawCategory = firstFilterValue(filterValues.category_id)
+      const normalizedCategory = rawCategory.trim().toLowerCase()
+      const category = INVENTORY_CATEGORIES.has(normalizedCategory) ? normalizedCategory : (rawCategory || undefined)
       res = await reportApi.stockLedger({
         from: params.from,
         to: params.to,
-        category: INVENTORY_CATEGORIES.has(filterValues.category_id) ? filterValues.category_id : undefined,
-        department_id: isInventoryScope.value ? (departmentId || undefined) : undefined,
-        ignore_zero: isInventoryScope.value && filterValues.ignore_zero ? 1 : 0,
+        category: category || undefined,
+        department_id: departmentId || undefined,
+        ignore_zero: filterValues.ignore_zero ? 1 : 0,
       })
       stockLedger.value = res.data
       const cats = []
       for (const item of res.data?.items || []) {
         const c = String(item.category || '').trim()
-        if (c && INVENTORY_CATEGORIES.has(c) && !cats.includes(c)) cats.push(c)
+        if (c && !cats.includes(c)) cats.push(c)
       }
-      engine.value = { filters: { categories: cats, users: [] } }
+      const previousCats = engine.value?.filters?.categories || []
+      const nextCats = cats.length ? cats : previousCats
+      engine.value = { filters: { categories: nextCats, users: engine.value?.filters?.users || [] } }
       return
     }
     stockLedger.value = null
@@ -2047,6 +2127,7 @@ watch(activeReport, () => {
   filterValues.supplier_id = ''
   filterValues.outlet_to = ''
   filterValues.adjustment_type = ''
+  normalizeCategoryFilter()
 })
 
 watch(usesDepartments, (now, before) => {
