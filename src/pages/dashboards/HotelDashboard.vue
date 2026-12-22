@@ -2584,7 +2584,6 @@ import {
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
   providersFor,
-  rememberMobileProvider,
   requiresProvider,
 } from '@/utils/payments'
 
@@ -4788,7 +4787,7 @@ const paymentProviderOptions = computed(() =>
   dedupeMobileAliases(
     providersFor(paymentEditForm.value.payment_method, authStore.user?.tenant?.payment_accounts),
     paymentEditForm.value.payment_method,
-    paymentEditForm.value.payment_provider,
+    { selected: paymentEditForm.value.payment_provider, accounts: authStore.user?.tenant?.payment_accounts },
   ).map((p) => ({
     value: p,
     label: accountLabel(p, authStore.user?.tenant?.payment_accounts) || t(`paymentFields.providers.${p}`),
@@ -7100,7 +7099,7 @@ const bookingAdvanceProviderOptions = computed(() =>
   dedupeMobileAliases(
     providersFor(bookingForm.value.advance_payment_method, authStore.user?.tenant?.payment_accounts),
     bookingForm.value.advance_payment_method,
-    bookingForm.value.advance_payment_provider,
+    { selected: bookingForm.value.advance_payment_provider, accounts: authStore.user?.tenant?.payment_accounts },
   ).map((provider) => ({
     value: provider,
     label: accountLabel(provider, authStore.user?.tenant?.payment_accounts) || paymentProviderLabel(provider),

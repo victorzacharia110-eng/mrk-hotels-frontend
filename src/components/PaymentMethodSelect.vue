@@ -64,7 +64,6 @@ import {
   isAutoPaid,
   providerLabel as paymentProviderLabel,
   providersFor,
-  rememberMobileProvider,
   requiresConfirmation,
 } from '@/utils/payments'
 import { useAuthStore } from '@/stores/auth'
@@ -99,7 +98,7 @@ function translatedMethodLabel(value) {
   const key = `paymentFields.methods.${value}`
   return te(key) ? t(key) : String(value || '').replace(/_/g, ' ')
 }
-const providers = computed(() => dedupeMobileAliases(providersFor(props.method, accounts.value), props.method, props.provider))
+const providers = computed(() => dedupeMobileAliases(providersFor(props.method, accounts.value), props.method, { selected: props.provider, accounts: accounts.value }))
 
 watch(providers, (list) => {
   if (!list.length) return
@@ -164,7 +163,6 @@ function onMethodChange(value) {
 }
 
 function onProviderChange(value) {
-  rememberMobileProvider(value)
   emit('update:provider', value)
   emit('update:account', accountLabel(value, accounts.value))
 }
