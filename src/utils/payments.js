@@ -144,6 +144,34 @@ export function providersFor(method, accounts) {
   return []
 }
 
+const LAST_MOBILE_PROVIDER_KEY = 'mrk:last-mobile-money-provider'
+
+export function rememberMobileProvider(provider) {
+  if (!provider || !MOBILE_MONEY_PROVIDERS.includes(provider)) return
+  try { localStorage.setItem(LAST_MOBILE_PROVIDER_KEY, provider) } catch { /* ignore */ }
+}
+
+export function preferredMobileProvider() {
+  try {
+    const value = localStorage.getItem(LAST_MOBILE_PROVIDER_KEY)
+    return MOBILE_MONEY_PROVIDERS.includes(value) ? value : ''
+  } catch {
+    return ''
+  }
+}
+
+export function dedupeMobileAliases(providers, method, selected = '') {
+  if (method !== METHOD_MOBILE_MONEY) return providers
+  const hasMixx = providers.includes('mixx_by_yas')
+  const hasMpesa = providers.includes('mpesa')
+  if (!(hasMixx && hasMpesa)) return providers
+  const preferred = (selected === 'mpesa' || selected === 'mixx_by_yas') ? selected : preferredMobileProvider()
+  if (preferred === 'mpesa' || preferred === 'mixx_by_yas') {
+    return providers.filter((p) => p !== (preferred === 'mpesa' ? 'mixx_by_yas' : 'mpesa'))
+  }
+  return providers.filter((p) => p !== 'mpesa')
+}
+
 export function registeredProviders(accounts, method = null) {
   if (!accounts || typeof accounts !== 'object') return []
   const known =

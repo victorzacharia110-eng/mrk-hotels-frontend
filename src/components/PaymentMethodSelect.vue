@@ -52,17 +52,19 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   PAYMENT_METHODS,
   METHOD_BANK,
   METHOD_CRYPTO_WALLET,
   accountLabel,
+  dedupeMobileAliases,
   effectivePaymentMethods,
   isAutoPaid,
   providerLabel as paymentProviderLabel,
   providersFor,
+  rememberMobileProvider,
   requiresConfirmation,
 } from '@/utils/payments'
 import { useAuthStore } from '@/stores/auth'
@@ -97,7 +99,15 @@ function translatedMethodLabel(value) {
   const key = `paymentFields.methods.${value}`
   return te(key) ? t(key) : String(value || '').replace(/_/g, ' ')
 }
-const providers = computed(() => providersFor(props.method, accounts.value))
+const providers = computed(() => dedupeMobileAliases(providersFor(props.method, accounts.value), props.method, props.provider))
+
+watch(providers, (list) => {
+  if (!list.length) return
+  if (props.provider && list.includes(props.provider)) return
+  const next = list[0]
+  emit('update:provider', next)
+  emit('update:account', accountLabel(next, accounts.value))
+}, { immediate: true })
 const selectedAccountLabel = computed(() => props.account || accountLabel(props.provider, accounts.value))
 
 const methodOptions = computed(() => {
@@ -154,6 +164,7 @@ function onMethodChange(value) {
 }
 
 function onProviderChange(value) {
+  rememberMobileProvider(value)
   emit('update:provider', value)
   emit('update:account', accountLabel(value, accounts.value))
 }

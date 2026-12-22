@@ -2579,11 +2579,13 @@ import PhoneInput from '@/components/PhoneInput.vue'
 import CountryCitySelect from '@/components/CountryCitySelect.vue'
 import {
   accountLabel,
-  requiresProvider,
-  providersFor,
+  dedupeMobileAliases,
+  effectivePaymentMethods,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
-  effectivePaymentMethods,
+  providersFor,
+  rememberMobileProvider,
+  requiresProvider,
 } from '@/utils/payments'
 
 import { folioBreakdown, isFolioRefundEntry } from '@/utils/folio'
@@ -4783,7 +4785,11 @@ const paymentMethodOptions = computed(() =>
   })),
 )
 const paymentProviderOptions = computed(() =>
-  providersFor(paymentEditForm.value.payment_method, authStore.user?.tenant?.payment_accounts).map((p) => ({
+  dedupeMobileAliases(
+    providersFor(paymentEditForm.value.payment_method, authStore.user?.tenant?.payment_accounts),
+    paymentEditForm.value.payment_method,
+    paymentEditForm.value.payment_provider,
+  ).map((p) => ({
     value: p,
     label: accountLabel(p, authStore.user?.tenant?.payment_accounts) || t(`paymentFields.providers.${p}`),
   })),
@@ -7091,7 +7097,11 @@ function bookingSnapshotKeys(form) {
 
 /** Providers (M-Pesa, CRDB, …) valid for the selected advance method. */
 const bookingAdvanceProviderOptions = computed(() =>
-  providersFor(bookingForm.value.advance_payment_method, authStore.user?.tenant?.payment_accounts).map((provider) => ({
+  dedupeMobileAliases(
+    providersFor(bookingForm.value.advance_payment_method, authStore.user?.tenant?.payment_accounts),
+    bookingForm.value.advance_payment_method,
+    bookingForm.value.advance_payment_provider,
+  ).map((provider) => ({
     value: provider,
     label: accountLabel(provider, authStore.user?.tenant?.payment_accounts) || paymentProviderLabel(provider),
   })),
