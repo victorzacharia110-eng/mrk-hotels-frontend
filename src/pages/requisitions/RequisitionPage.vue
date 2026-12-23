@@ -284,6 +284,41 @@
       </div>
     </div>
 
+    <!-- Accept confirmation modal -->
+    <div v-if="modal === 'acceptConfirm'" class="rq-overlay" @click.self="modal = null">
+      <div class="rq-modal">
+        <div class="rq-modal-head">
+          <h3><i class="fas fa-hand-holding"></i> {{ $t('requisitionPanel.accept') }}</h3>
+          <button class="rq-x" @click="modal = null">×</button>
+        </div>
+        <div class="rq-modal-body">
+          <div v-if="err" class="rq-banner bad">{{ err }}</div>
+          <p class="rq-result-text">{{ $t('requisitionPanel.confirmAccept', { ref: editing?.indent_number }) }}</p>
+        </div>
+        <div class="rq-modal-foot">
+          <button class="rq-btn ghost" @click="modal = null">{{ $t('common.cancel') }}</button>
+          <button class="rq-btn primary" :disabled="saving" @click="confirmAccept">
+            <i class="fas fa-hand-holding"></i> {{ saving ? $t('common.saving') : $t('requisitionPanel.accept') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acceptance / rejection result modal -->
+    <div v-if="resultModal" class="rq-overlay top" @click.self="resultModal = null">
+      <div class="rq-modal rq-result">
+        <div class="rq-result-icon" :class="resultModal.kind">
+          <i :class="resultModal.kind === 'accept' ? 'fas fa-circle-check' : 'fas fa-circle-xmark'"></i>
+        </div>
+        <h3>{{ resultModal.title }}</h3>
+        <p class="rq-result-text">{{ resultModal.message }}</p>
+        <p v-if="resultModal.ref" class="rq-result-ref">{{ resultModal.ref }}</p>
+        <div class="rq-modal-foot center">
+          <button class="rq-btn primary" @click="resultModal = null">{{ $t('common.modal.ok') }}</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Detail modal (read-only + print) -->
     <div v-if="modal === 'detail'" class="rq-overlay" @click.self="modal = null">
       <div class="rq-modal wide" id="rq-print">
@@ -457,6 +492,7 @@ const modal = ref(null)
 const editing = ref(null)
 const editingAction = ref(null)
 const reasonText = ref('')
+const resultModal = ref(null)
 
 // Notify (send by e-mail / SMS / both) — a requisition can be pushed to a
 // recipient on demand. `notifyIndent` is the requisition being sent, and
@@ -950,13 +986,25 @@ async function submitSupply() {
   } catch (e) { err.value = loadMessage(e) } finally { saving.value = false }
 }
 
-async function accept(indent) {
-  if (!window.confirm(t('requisitionPanel.confirmAccept', { ref: indent.indent_number }))) return
+function accept(indent) {
+  editing.value = indent
+  err.value = ''
+  modal.value = 'acceptConfirm'
+}
+
+async function confirmAccept() {
   saving.value = true
   err.value = ''
   try {
-    await inventoryOpsApi.acceptIndent(indent.indent_id)
-    notice.value = t('requisitionPanel.acceptedMsg')
+    await inventoryOpsApi.acceptIndent(editing.value.indent_id)
+    const ref = editing.value.indent_number
+    modal.value = null
+    resultModal.value = {
+      kind: 'accept',
+      title: t('requisitionPanel.acceptedTitle'),
+      message: t('requisitionPanel.acceptedMsg'),
+      ref,
+    }
     await load()
     await loadItems()
   } catch (e) { err.value = loadMessage(e) } finally { saving.value = false }
@@ -985,7 +1033,12 @@ async function confirmReason() {
 
 async function reject(indent, reason) {
   await inventoryOpsApi.rejectIndent(indent.indent_id, reason)
-  notice.value = t('requisitionPanel.rejectedMsg')
+  resultModal.value = {
+    kind: 'reject',
+    title: t('requisitionPanel.rejectedTitle'),
+    message: t('requisitionPanel.rejectedMsg'),
+    ref: indent.indent_number,
+  }
   await load()
 }
 
@@ -1202,6 +1255,14 @@ watch(() => selectedOutlet.value?.outlet_id, loadItems)
 .rq-line-head span:nth-child(4) { width: 28px; }
 .rq-si-unit { width: 90px; font-size: 12px; color: #334155; font-weight: 600; }
 .rq-modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 18px; }
+.rq-modal-foot.center { justify-content: center; }
+.rq-result { max-width: 400px; text-align: center; }
+.rq-result-icon { font-size: 42px; line-height: 1; margin-bottom: 12px; }
+.rq-result-icon.accept { color: #15803d; }
+.rq-result-icon.reject { color: #b91c1c; }
+.rq-result h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #1f2937; }
+.rq-result-text { margin: 0; font-size: 14px; color: #475569; }
+.rq-result-ref { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #005eb8; }
 .rq-letterhead {
   display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
   padding-bottom: 14px; margin-bottom: 14px; border-bottom: 2px solid #0f172a;
