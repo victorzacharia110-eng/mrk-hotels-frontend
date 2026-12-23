@@ -179,6 +179,7 @@
                   <th>{{ $t('requisitionPanel.items') }}</th>
                   <th>{{ $t('requisitionPanel.requested') }}</th>
                   <th>{{ $t('requisitionPanel.inStock') }}</th>
+                  <th>{{ $t('requisitionPanel.available') }}</th>
                   <th>{{ $t('requisitionPanel.supplied') }}</th>
                 </tr>
               </thead>
@@ -187,6 +188,7 @@
                   <td><strong>{{ line.item_name }}</strong></td>
                   <td>{{ line.requested }}</td>
                   <td><strong :class="{ 'rq-low': Number(line.stock) <= 0 }">{{ line.stock }}</strong></td>
+                  <td><input v-model.number="line.available" type="number" min="0" step="any" class="rq-input slim" /></td>
                   <td><input v-model.number="line.supplied" type="number" min="0" step="any" class="rq-input slim" /></td>
                 </tr>
               </tbody>
@@ -503,6 +505,7 @@ let itemsRequest = 0
 const form = reactive({ department_id: null, notes: '', lines: [{ item_id: null, quantity: 1 }] })
 const supplyLines = ref([])
 const supplySourceDepartmentId = ref('')
+const supplyDefaultShelfId = ref('')
 
 const allStatuses = ['draft', 'pending', 'forwarded', 'approved', 'fulfilled', 'rejected', 'voided']
 const completeStatuses = ['forwarded', 'approved', 'fulfilled', 'rejected', 'voided']
@@ -867,20 +870,53 @@ async function recall(indent) {
   } catch (e) { err.value = loadMessage(e) } finally { saving.value = false }
 }
 
+function stockOnSupplyShelf(line, shelfId) {
+  if (!shelfId) return Number(line.global_stock ?? 0)
+  const shelves = line.shelf_quantities || {}
+  if (Object.keys(shelves).length) return Number(shelves[shelfId] ?? 0)
+  return Number(line.global_stock ?? 0)
+}
+
+function refreshSupplyStocks() {
+  const shelfId = supplySourceDepartmentId.value || supplyDefaultShelfId.value
+  for (const line of supplyLines.value) {
+    line.stock = stockOnSupplyShelf(line, shelfId || null)
+    line.available = Math.min(Number(line.available ?? 0), line.stock)
+    if (Number(line.supplied ?? 0) > line.available) line.supplied = line.available
+  }
+}
+
 function openSupply(indent) {
   err.value = ''
   editing.value = indent
-  supplySourceDepartmentId.value = indent.source_department_id || ''
-  supplyLines.value = (indent.items || []).map((l) => ({
-    indent_item_id: l.indent_item_id,
-    item_name: l.item_name,
-    requested: l.quantity,
-    stock: l.quantity_in_stock,
-    available: l.quantity_in_stock ?? (l.quantity_available || l.quantity),
-    supplied: l.quantity_supplied || 0,
-  }))
+  supplyDefaultShelfId.value = indent.default_source_shelf_id || ''
+  supplySourceDepartmentId.value = supplyDefaultShelfId.value
+  const shelfId = supplySourceDepartmentId.value || supplyDefaultShelfId.value
+  supplyLines.value = (indent.items || []).map((l) => {
+    const line = {
+      indent_item_id: l.indent_item_id,
+      item_name: l.item_name,
+      requested: l.quantity,
+      shelf_quantities: l.shelf_quantities || {},
+      global_stock: Number(l.quantity_in_stock ?? 0),
+      stock: 0,
+      available: 0,
+      supplied: Number(l.quantity_supplied ?? 0),
+    }
+    line.stock = stockOnSupplyShelf(line, shelfId || null)
+    line.available = Math.min(
+      Number(l.quantity_available > 0 ? l.quantity_available : (l.quantity || 0)),
+      line.stock,
+    )
+    line.supplied = Math.min(line.supplied, line.available)
+    return line
+  })
   modal.value = 'supply'
 }
+
+watch(supplySourceDepartmentId, () => {
+  if (modal.value === 'supply') refreshSupplyStocks()
+})
 
 async function submitSupply() {
   err.value = ''

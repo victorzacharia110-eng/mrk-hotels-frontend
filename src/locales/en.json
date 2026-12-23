@@ -5535,7 +5535,7 @@
       "emailSent": "Stock adjustment e-mailed.",
       "hintWastage": "Wastage removes damaged or spoiled stock from the shelf.",
       "hintConsumption": "Consumption removes stock that was used but never synced to the stock sheet.",
-      "hintAdjustment": "Adjustment resets each item to the new stock level you enter."
+      "hintAdjustment": "Adjustment sets each item to the new stock level you enter — enter a higher level than current stock to increase stock, or a lower one to reduce it."
     }
   },
   "posReports": {

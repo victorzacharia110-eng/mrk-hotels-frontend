@@ -157,6 +157,9 @@
             <div class="fld selected-stock" v-if="selectedItem">
               <span>{{ $t('storeManager.adjustments.currentLevel') }}</span>
               <strong>{{ selectedStock }} {{ selectedItem.unit }}</strong>
+              <small v-if="draftDelta !== null" :class="{ 'delta-up': draftDelta > 0, 'delta-down': draftDelta < 0 }">
+                {{ draftDelta > 0 ? '+' : '' }}{{ draftDelta }} {{ selectedItem.unit }}
+              </small>
             </div>
             <button type="button" class="sm-btn add-line" :disabled="!canAddLine" @click="addLine">
               <i class="fas fa-plus"></i> {{ $t('storeManager.adjustments.addLine') }}
@@ -374,6 +377,11 @@ const draftUnitFactor = computed(() => {
 })
 const draftBaseQuantity = computed(
   () => Math.round(Number(draft.quantity || 0) * draftUnitFactor.value * 100) / 100,
+)
+const draftDelta = computed(() =>
+  isReset.value && draft.item_id
+    ? Math.round((draftBaseQuantity.value - selectedStock.value) * 100) / 100
+    : null,
 )
 const canAddLine = computed(() => {
   if (!draft.item_id || form.lines.some((line) => line.item_id === draft.item_id)) return false
@@ -700,6 +708,9 @@ onMounted(async () => {
 .line-picker .grow { flex: 1; min-width: 220px; }
 .qty-fld { width: 220px; }
 .selected-stock { width: 130px; }
+.selected-stock small { font-size: 11px; font-weight: 700; }
+.delta-up { color: #15803d; }
+.delta-down { color: #b91c1c; }
 .add-line { margin-bottom: 0; }
 .sheet-table { min-width: 880px; }
 .line-note { display: block; color: #64748b; font-size: 11px; margin-top: 2px; }
