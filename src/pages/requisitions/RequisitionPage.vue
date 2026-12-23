@@ -20,7 +20,7 @@
       </div>
       <div class="rq-head-actions">
         <button class="rq-btn ghost" @click="load"><i class="fas fa-rotate"></i> {{ $t('requisitionPanel.refresh') }}</button>
-        <button v-if="!isStoreManager && (!restricted || availableItems.length)" class="rq-btn primary" @click="openCreate">
+        <button v-if="!isStoreManager" class="rq-btn primary" @click="openCreate">
           <i class="fas fa-plus"></i> {{ $t('requisitionPanel.new') }}
         </button>
       </div>
