@@ -117,6 +117,22 @@
         <input type="checkbox" v-model="settingsRef.printOnVoid" />
       </label>
 
+      <label class="toggle-row">
+        <div>
+          <strong>{{ $t('cashier.printSettings.printFoodTicketOnOrder') }}</strong>
+          <small>{{ $t('cashier.printSettings.printFoodTicketOnOrderDetail') }}</small>
+        </div>
+        <input type="checkbox" v-model="settingsRef.printFoodTicketOnOrder" />
+      </label>
+
+      <label class="toggle-row">
+        <div>
+          <strong>{{ $t('cashier.printSettings.printFoodTicketOnItemAdded') }}</strong>
+          <small>{{ $t('cashier.printSettings.printFoodTicketOnItemAddedDetail') }}</small>
+        </div>
+        <input type="checkbox" v-model="settingsRef.printFoodTicketOnItemAdded" />
+      </label>
+
       <div class="save-row">
         <button class="btn btn-primary" @click="save"><i class="fas fa-check"></i> {{ $t('common.save') }}</button>
         <button class="btn btn-secondary" @click="doReset">{{ $t('cashier.printSettings.reset') }}</button>

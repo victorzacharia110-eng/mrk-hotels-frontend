@@ -231,6 +231,43 @@ describe('food ticket on order — cashier new-order modal', () => {
     expect(printedRow(0, 'KITCHEN ORDER TICKET')).toBe(true)
     expect(printedRow(1, 'KITCHEN ORDER TICKET')).toBe(false)
   })
+
+  it('prints the added lines and updated guest check when appending to an existing order', async () => {
+    const existing = ORDER({
+      order_id: 'o-live',
+      items: [{ menu_item_id: 9, item_name: 'Pizza', quantity: 1, unit_price: 8000, subtotal: 8000 }],
+    })
+    api.addItems.mockResolvedValue({
+      data: {
+        order: ORDER({
+          items: [
+            ...existing.items,
+            { menu_item_id: 1, item_name: 'Ugali', quantity: 1, unit_price: 3000, subtotal: 3000 },
+          ],
+        }),
+      },
+    })
+
+    const wrapper = mount(NewOrderModal, {
+      props: { mode: 'dine_in', title: 'Edit Order', tableNumber: '4', existingOrder: existing },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+    document.body.querySelector('.cat-item').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await nextTick()
+    document.body.querySelector('.submit-btn').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+    wrapper.unmount()
+    document.body.innerHTML = ''
+
+    expect(api.addItems).toHaveBeenCalledTimes(1)
+    expect(printToPrinter).toHaveBeenCalledTimes(2)
+    expect(printedText(0)).toContain('1 x Ugali')
+    expect(printedText(0)).not.toContain('Pizza')
+    expect(printedText(1)).not.toContain('KITCHEN ORDER TICKET')
+    expect(printedText(1)).toContain('Pizza')
+    expect(printedText(1)).toContain('1 x Ugali')
+  })
 })
 
 describe('food ticket on the waiter order-taker panel', () => {
@@ -241,8 +278,8 @@ describe('food ticket on the waiter order-taker panel', () => {
    * waiter's name, which is what puts the panel into "continue this order"
    * mode so the item-added trigger is exercised.
    */
-  async function sendTicket({ ownLiveOrder = null, isVip = false, notes = '' } = {}) {
-    useAuthStore().user = { full_name: 'LYDIA MANASE', user_role: 'waiter' }
+  async function sendTicket({ ownLiveOrder = null, isVip = false, notes = '', role = 'waiter' } = {}) {
+    useAuthStore().user = { full_name: 'LYDIA MANASE', user_role: role }
     api.index.mockResolvedValue({ data: { data: ownLiveOrder ? [ownLiveOrder] : [] } })
 
     const wrapper = mount(OrderTakerDashboard, { global: { plugins: [i18n] } })
@@ -333,7 +370,6 @@ describe('food ticket on the waiter order-taker panel', () => {
 
   it('prints only the newly added lines when items go onto a live ticket', async () => {
     const store = usePrintSettingsStore()
-    // Off by default: most kitchens reprint the whole ticket.
     store.saveSettings({ printFoodTicketOnItemAdded: true })
     api.addItems.mockResolvedValue({
       data: {
@@ -362,7 +398,7 @@ describe('food ticket on the waiter order-taker panel', () => {
     expect(text).not.toContain('Pizza')
   })
 
-  it('stays silent on item-added while the flag is off (the default)', async () => {
+  it('prints added lines on item-added by default', async () => {
     api.addItems.mockResolvedValue({ data: { order: ORDER() } })
 
     await sendTicket({
@@ -373,7 +409,38 @@ describe('food ticket on the waiter order-taker panel', () => {
     })
 
     expect(api.addItems).toHaveBeenCalledTimes(1)
-    expect(printToPrinter).not.toHaveBeenCalled()
+    expect(printToPrinter).toHaveBeenCalledTimes(1)
+    expect(printedText()).toContain('1 x Ugali')
+    expect(printedText()).not.toContain('Pizza')
+  })
+
+  it('prints the updated guest check when the cashier appends to an order', async () => {
+    api.addItems.mockResolvedValue({
+      data: {
+        order: ORDER({
+          items: [
+            { menu_item_id: 9, item_name: 'Pizza', quantity: 1, unit_price: 8000, subtotal: 8000 },
+            { menu_item_id: 1, item_name: 'Ugali', quantity: 2, unit_price: 3000, subtotal: 6000 },
+          ],
+        }),
+      },
+    })
+
+    await sendTicket({
+      role: 'cashier',
+      ownLiveOrder: ORDER({
+        order_id: 'o-live',
+        items: [{ menu_item_id: 9, item_name: 'Pizza', quantity: 1, unit_price: 8000, subtotal: 8000 }],
+      }),
+    })
+
+    expect(api.addItems).toHaveBeenCalledTimes(1)
+    expect(printToPrinter).toHaveBeenCalledTimes(2)
+    expect(printedText(0)).toContain('1 x Ugali')
+    expect(printedText(0)).not.toContain('Pizza')
+    expect(printedText(1)).not.toContain('KITCHEN ORDER TICKET')
+    expect(printedText(1)).toContain('2 x Ugali')
+    expect(printedText(1)).toContain('Pizza')
   })
 
   it('skips the first food ticket when the menu item is set not to print', async () => {

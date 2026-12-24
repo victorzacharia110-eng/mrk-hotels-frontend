@@ -2091,11 +2091,20 @@ function ownLiveOrderForTable(name) {
  *  `sent_quantity` records what is already with the kitchen so only the extra
  *  units are ever sent and printed again. */
 function orderLinesFromOrder(order) {
-  return (order?.items || []).map((item) => {
+  const lines = new Map()
+  for (const item of order?.items || []) {
     const quantity = Number(item.quantity) || 1
     const unitPrice = Number(item.unit_price) || 0
-    return {
-      key: `${item.menu_item_id}|${item.accompaniment || ''}`,
+    const key = `${item.menu_item_id}|${item.accompaniment || ''}`
+    const existing = lines.get(key)
+    if (existing) {
+      existing.quantity += quantity
+      existing.sent_quantity += quantity
+      existing.subtotal += Number(item.subtotal) || unitPrice * quantity
+      continue
+    }
+    lines.set(key, {
+      key,
       menu_item_id: item.menu_item_id,
       item_name: item.item_name,
       accompaniment: item.accompaniment || '',
@@ -2106,8 +2115,9 @@ function orderLinesFromOrder(order) {
       sent_quantity: quantity,
       print_on_order: item.print_on_order !== false,
       printer_station: item.printer_station || 'kitchen',
-    }
-  })
+    })
+  }
+  return [...lines.values()]
 }
 
 /** Resolves the waiter's own live ticket on a table.
@@ -2634,21 +2644,27 @@ async function printNewOrderTicket(order) {
 /**
  * Sends a food ticket for items appended to an order that is already with the
  * kitchen, carrying ONLY the new lines.
- *
- * Off by default: most kitchens reprint the whole ticket instead, and a
- * per-item ticket on a busy service is noise rather than help.
  */
 async function printAddedItemsTicket(order, addedLines, notes = '') {
-  if (!order || !printStore.printFoodTicketOnItemAdded) return
-  if (!addedLines.length) return
-  // Only this round's comment belongs on its additional-items ticket. The API
-  // append contract accepts item lines, so pass the note straight to printing.
+  if (!order || !addedLines.length) return
+  const wantFoodTicket = printStore.printFoodTicketOnOrder || printStore.printFoodTicketOnItemAdded
+  const wantGuestCheck = role.value !== 'waiter' && (printStore.printOnSave || printStore.printGuestCheckWhenUnsettled)
+  if (!wantFoodTicket && !wantGuestCheck) return
   const added = { ...order, items: addedLines, notes: String(notes || '').trim() }
-  await printStore.printFoodTicketsByStation(
-    (station) => orderPrintLines(added, 'kot', { station }),
-    order.department || department.value,
-    { hasLinesFor: (station) => hasPrintableLines(added, 'kot', { station }) },
-  )
+  let ticketFailed = false
+  if (wantFoodTicket) {
+    const { failed } = await printStore.printFoodTicketsByStation(
+      (station) => orderPrintLines(added, 'kot', { station }),
+      order.department || department.value,
+      { hasLinesFor: (station) => hasPrintableLines(added, 'kot', { station }) },
+    )
+    ticketFailed = failed.length > 0
+  }
+  let checkSent = true
+  if (wantGuestCheck) {
+    checkSent = await printStore.print(await orderPrintLines(order, 'receipt', {}))
+  }
+  if (ticketFailed || !checkSent) toast(t('orderTaker.noPrinter'), 'error')
 }
 
 /** Sends the ticket to the kitchen/bar. For a fresh order it creates one; for

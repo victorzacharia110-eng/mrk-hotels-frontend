@@ -624,6 +624,7 @@ async function submit() {
       if (itemLines.length) {
         const { data } = await orderApi.addItems(existing.value.order_id, { items: itemLines })
         order = data.order || order
+        await printAddedOrder(order, itemLines, lines.value)
       }
       emit('created', order)
       emit('close')
@@ -707,6 +708,54 @@ async function printNewOrder(order) {
   // A food ticket that never printed means the kitchen never heard about the
   // order, so that failure is the one worth shouting about; a missed guest
   // check is an annoyance by comparison.
+  if (ticketFailed || !checkSent) toast(t('orderTaker.noPrinter'), 'error')
+}
+
+async function printAddedOrder(order, itemLines, modalLines) {
+  if (!order) return
+  const wantFoodTicket = printStore.printFoodTicketOnOrder || printStore.printFoodTicketOnItemAdded
+  const wantGuestCheck = printStore.printOnSave || printStore.printGuestCheckWhenUnsettled
+  if (!wantFoodTicket && !wantGuestCheck) return
+
+  const addedLines = itemLines.map((line) => {
+    const catalog = menu.value.find((m) => String(m.menu_item_id) === String(line.menu_item_id)) || {}
+    const ordered = (order.items || []).find(
+      (i) =>
+        String(i.menu_item_id) === String(line.menu_item_id) &&
+        (i.accompaniment || null) === line.accompaniment,
+    ) || {}
+    const modalLine = (modalLines || []).find(
+      (l) => String(l.menu_item_id) === String(line.menu_item_id) && (l.accompaniment || null) === line.accompaniment,
+    ) || {}
+    const unitPrice = Number(ordered.unit_price ?? catalog.price ?? 0)
+    return {
+      menu_item_id: line.menu_item_id,
+      item_name: ordered.item_name || catalog.item_name || modalLine.name || '',
+      accompaniment: line.accompaniment || '',
+      quantity: line.quantity,
+      unit_price: unitPrice,
+      subtotal: unitPrice * line.quantity,
+      print_on_order: catalog.print_on_order !== false,
+      printer_station: catalog.printer_station || 'kitchen',
+    }
+  })
+
+  let ticketFailed = false
+  if (wantFoodTicket) {
+    const added = { ...order, items: addedLines }
+    const { failed } = await printStore.printFoodTicketsByStation(
+      (station) => orderPrintLines(added, 'kot', { station }),
+      order.department || dept.value,
+      { hasLinesFor: (station) => hasPrintableLines(added, 'kot', { station }) },
+    )
+    ticketFailed = failed.length > 0
+  }
+
+  let checkSent = true
+  if (wantGuestCheck) {
+    checkSent = await printStore.print(await orderPrintLines(order, 'receipt', {}))
+  }
+
   if (ticketFailed || !checkSent) toast(t('orderTaker.noPrinter'), 'error')
 }
 

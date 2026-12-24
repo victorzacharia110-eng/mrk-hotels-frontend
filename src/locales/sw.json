@@ -6397,6 +6397,10 @@
       "printOnSettleDetail": "Chapisha risiti iliyolipwa wakati malipo yanachukuliwa.",
       "printOnVoid": "Chapisha Risiti kwenye oda ya Void",
       "printOnVoidDetail": "Chapisha nakala ya risiti wakati oda inafutwa.",
+      "printFoodTicketOnOrder": "Chapisha tiketi ya chakula agizo linapowasilishwa",
+      "printFoodTicketOnOrderDetail": "Tuma tiketi jikoni na baa agizo linapofika",
+      "printFoodTicketOnItemAdded": "Chapisha tiketi ya chakula vitu vinapoongezwa",
+      "printFoodTicketOnItemAddedDetail": "Tuma tu mistari mipya au iliyoongezwa jikoni na baa",
       "saved": "Mipangilio imehifadhiwa.",
       "reset": "Rudisha"
     },
