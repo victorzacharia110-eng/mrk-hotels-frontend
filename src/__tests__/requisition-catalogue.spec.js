@@ -22,10 +22,10 @@ const api = vi.hoisted(() => {
         },
       },
     )
-  return { inventoryOpsApi: mk() }
+  return { inventoryOpsApi: mk(), outletApi: mk() }
 })
 
-vi.mock('@/api', () => ({ inventoryOpsApi: api.inventoryOpsApi }))
+vi.mock('@/api', () => ({ inventoryOpsApi: api.inventoryOpsApi, outletApi: api.outletApi }))
 
 vi.mock('@/stores/auth', () => ({
   useAuthStore: () => ({
@@ -219,5 +219,60 @@ describe('RequisitionPage catalogue', () => {
       i18n.global.t('requisitionPanel.costValue'),
     ])
     expect(wrapper.find('.rq-count').exists()).toBe(true)
+  })
+
+  it('reads stock from the supplying store shelf for the selected store', async () => {
+    api.outletApi.index.mockResolvedValue({
+      data: {
+        outlets: [
+          {
+            outlet_id: 'store-1',
+            name: 'Main Store',
+            type: 'store',
+            stock_department: { department_id: 'shelf-main', name: 'Main Store' },
+          },
+          {
+            outlet_id: 'store-2',
+            name: 'Annex Store',
+            type: 'store',
+            stock_department: { department_id: 'shelf-annex', name: 'Annex Store' },
+          },
+        ],
+      },
+    })
+    api.inventoryOpsApi.requisitionItems.mockResolvedValue({
+      data: {
+        data: [{
+          item_id: 'vodka-1',
+          item_name: 'Vodka',
+          unit: 'BTL',
+          quantity_in_stock: 18,
+          shelf_quantity_in_stock: 13,
+          department_id: 'bar-1',
+          departments: [{ department_id: 'bar-1', name: 'Bar' }],
+        }],
+        last_page: 1,
+      },
+    })
+    api.inventoryOpsApi.departments.mockResolvedValue({ data: { departments: [] } })
+    api.inventoryOpsApi.indents.mockResolvedValue({ data: { indents: [], meta: { total: 0, last_page: 1 } } })
+    api.inventoryOpsApi.storeIndent.mockResolvedValue({ data: { indent: { indent_id: 'i-1' } } })
+
+    const wrapper = mountPage()
+    await flushPromises()
+
+    expect(api.inventoryOpsApi.requisitionItems).toHaveBeenCalledWith(
+      expect.objectContaining({ source_department_id: 'shelf-annex' }),
+    )
+    expect(wrapper.vm.itemOptions[0].quantity).toBe(13)
+    expect(wrapper.vm.supplyStoreName).toBe('Annex Store')
+
+    wrapper.vm.form.source_department_id = 'shelf-main'
+    await flushPromises()
+
+    expect(api.inventoryOpsApi.requisitionItems).toHaveBeenLastCalledWith(
+      expect.objectContaining({ source_department_id: 'shelf-main' }),
+    )
+    expect(wrapper.vm.supplyStoreName).toBe('Main Store')
   })
 })

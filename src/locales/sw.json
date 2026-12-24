@@ -2257,6 +2257,8 @@
     "supplied": "Zilizotolewa",
     "received": "Zilizopokelewa",
     "inStock": "Kwenye ghala",
+    "requestFromStore": "Omba kutoka ghala",
+    "storeStockHint": "Kwenye ghala inaonyesha kile {store} inaweza kutoa. Ukikubali, bidhaa zitaongezwa kwenye rafu ya idara yako.",
     "unit": "Kipimo",
     "notes": "Maelezo",
     "addLine": "Ongeza bidhaa",

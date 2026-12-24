@@ -106,6 +106,13 @@
             <span>{{ $t('requisitionPanel.department') }}</span>
             <SearchableSelect v-model="form.department_id" :options="departmentOptions" :force-search="true" />
           </label>
+          <label v-if="supplyStoreOptions.length" class="rq-fld">
+            <span>{{ $t('requisitionPanel.requestFromStore') }}</span>
+            <select v-model="form.source_department_id" class="rq-input">
+              <option v-for="option in supplyStoreOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+          </label>
+          <p v-if="supplyStoreName" class="rq-hint">{{ $t('requisitionPanel.storeStockHint', { store: supplyStoreName }) }}</p>
           <div class="rq-fld">
             <span>{{ $t('requisitionPanel.items') }}</span>
             <p v-if="restricted && !availableItems.length" class="rq-hint">{{ itemEmptyLabel }}</p>
@@ -420,7 +427,7 @@ import { useWorkingDateStore } from '@/stores/workingDate'
 import { usePrintSettingsStore } from '@/stores/printSettings'
 import { printElementSilently } from '@/utils/reportPrint'
 import { getOfficialHeader } from '@/utils/officialHeader'
-import { selectedOutlet, outlets, useOutletContext } from '@/composables/useOutletContext'
+import { selectedOutlet, selectedStore, storeOutlets, mainStore, outlets, useOutletContext } from '@/composables/useOutletContext'
 import { formatMoney } from '@/utils/currency'
 
 const { t } = useI18n()
@@ -538,7 +545,17 @@ const items = ref([])
 const itemsLoading = ref(false)
 const itemsError = ref('')
 let itemsRequest = 0
-const form = reactive({ department_id: null, notes: '', lines: [{ item_id: null, quantity: 1 }] })
+const form = reactive({ department_id: null, source_department_id: '', notes: '', lines: [{ item_id: null, quantity: 1 }] })
+const supplyStoreOptions = computed(() => storeOutlets.value
+  .map((outlet) => ({
+    value: outlet.stock_department?.department_id || '',
+    label: outlet.name || '—',
+  }))
+  .filter((option) => option.value))
+const supplyStoreName = computed(() => {
+  const id = form.source_department_id || supplyStoreOptions.value[0]?.value || ''
+  return supplyStoreOptions.value.find((option) => option.value === id)?.label || ''
+})
 const supplyLines = ref([])
 const supplySourceDepartmentId = ref('')
 const supplyDefaultShelfId = ref('')
@@ -596,9 +613,6 @@ function formatStockDate(value) {
   return d.toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
-/** Registered stock items, searchable, showing the current stock level. A bar or
- *  restaurant requester sees THEIR shelf balance (shelf_quantity_in_stock), not
- *  the whole-store figure, and the status badge follows that same shelf. */
 const itemOptions = computed(() =>
   availableItems.value.map((i) => {
     const quantity = Number(i.shelf_quantity_in_stock ?? i.quantity_in_stock ?? 0)
@@ -695,13 +709,9 @@ async function loadItems() {
     const all = []
     let itemPage = 1
     let last = 1
-    // "Each outlet has its own requisition", so the request is raised against
-    // the outlet the user picked: the picker then reads that outlet's own shelf
-    // quantities rather than the shelf on the staff record, which is what makes
-    // two bar counters ask for stock separately.
-    const outletId = selectedOutlet.value?.outlet_id || undefined
+    const sourceDepartmentId = form.source_department_id || supplyStoreOptions.value[0]?.value || undefined
     do {
-      const res = await inventoryOpsApi.requisitionItems({ per_page: 100, page: itemPage, outlet_id: outletId })
+      const res = await inventoryOpsApi.requisitionItems({ per_page: 100, page: itemPage, source_department_id: sourceDepartmentId })
       const pageItems = res.data?.data || res.data || []
       if (Array.isArray(pageItems)) all.push(...pageItems)
       last = res.data?.last_page ?? 1
@@ -783,11 +793,13 @@ function openCreate() {
   err.value = ''
   Object.assign(form, {
     department_id: restricted.value ? myDepartmentId.value : (departments.value[0]?.department_id || null),
+    source_department_id: form.source_department_id || selectedStore.value?.stock_department?.department_id || mainStore.value?.stock_department?.department_id || '',
     notes: '',
     lines: [{ item_id: null, quantity: 1 }],
   })
   editing.value = null
   modal.value = 'create'
+  loadItems()
 }
 
 function openEdit(indent) {
@@ -796,22 +808,21 @@ function openEdit(indent) {
   const lines = (indent.items || []).map((l) => ({ item_id: l.item_id, quantity: l.quantity }))
   Object.assign(form, {
     department_id: indent.department_id || myDepartmentId.value,
+    source_department_id: indent.source_department_id || selectedStore.value?.stock_department?.department_id || mainStore.value?.stock_department?.department_id || '',
     notes: indent.notes || '',
     lines: lines.length ? lines : [{ item_id: null, quantity: 1 }],
   })
   modal.value = 'edit'
+  loadItems()
 }
 
 async function save(forStatus) {
   const payloadStatus = forStatus || null
   const isEdit = modal.value === 'edit' && editing.value
   const payload = {
-    // A new request is raised against the outlet its lines were read from, so
-    // it does not land on a different outlet's stock. An edit keeps the shelf
-    // it already has: re-sending the current outlet would drag an old request
-    // onto whichever outlet happens to be selected now.
     outlet_id: isEdit ? null : (selectedOutlet.value?.outlet_id || null),
     department_id: form.department_id,
+    source_department_id: form.source_department_id || undefined,
     notes: form.notes,
     items: form.lines.filter((l) => l.item_id && l.quantity > 0),
   }
@@ -1132,6 +1143,9 @@ async function submitNotify() {
 onMounted(async () => {
   await Promise.all([workingDateStore.ensureLoaded(), loadOutlets()])
   getOfficialHeader().then((header) => { hotelHeader.value = header })
+  form.source_department_id = selectedStore.value?.stock_department?.department_id
+    || mainStore.value?.stock_department?.department_id
+    || ''
   businessDate.value = workingDateStore.workingDate
   // Guard against the auth user hydrating after setup: snap onto a real tab.
   if (!tabs.value.some((tb) => tb.key === tab.value)) {
@@ -1142,11 +1156,10 @@ onMounted(async () => {
   loadDepartments()
 })
 
-// Switching outlet changes which shelf this page is asking about, so the item
-// list has to be re-read. Otherwise the numbers on screen would still be the
-// outlet the user just left, which is how two bars end up requisitioning from
-// each other's stock without anybody noticing.
-watch(() => selectedOutlet.value?.outlet_id, loadItems)
+watch(() => form.source_department_id, loadItems)
+watch(() => selectedStore.value?.stock_department?.department_id, (shelfId) => {
+  if (shelfId && !form.source_department_id) form.source_department_id = shelfId
+})
 </script>
 
 <style scoped>
