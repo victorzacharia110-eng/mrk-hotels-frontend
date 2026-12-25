@@ -2593,6 +2593,7 @@ import { roomOccupiedToday } from '@/utils/roomOccupancy'
 import { getCountryName } from '@/utils/locations'
 import { toast } from '@/utils/toast'
 import { formatDateDMY, formatDateTime } from '@/utils/dates'
+import { humanizeValue } from '@/utils/numbers'
 import { formatPhoneGaps, formatPhoneNational, validatePhoneNumber } from '@/utils/phone'
 import {
   after,
@@ -4025,7 +4026,7 @@ const guestGrid = computed(() => {
     { label: t('stayview.phone'), value: show(formatPhoneGaps(res.guest_phone || trustedGuest.phone || fallback.phone)) },
     { label: t('stayview.email'), value: show(res.guest_email || trustedGuest.email || res.guestEmail || fallback.guestEmail || '') },
     { label: t('guests.nationality'), value: show(res.nationality || res.country || trustedGuest.nationality || trustedGuest.country) },
-    { label: t('guests.idType'), value: show(res.id_type || trustedGuest.id_type) },
+    { label: t('guests.idType'), value: show(res.id_type || trustedGuest.id_type) === '—' ? '—' : humanizeValue(String(res.id_type || trustedGuest.id_type)) },
     { label: t('guests.idNumber'), value: show(res.id_number || trustedGuest.id_number) },
     { label: t('guests.vipStatus'), value: show((res.vip_status ?? trustedGuest.vip_status) ? t('guests.typeVip') : t('guests.typeRegular')) },
   ]

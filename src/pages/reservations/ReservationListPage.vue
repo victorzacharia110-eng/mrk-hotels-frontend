@@ -211,7 +211,7 @@
             </div>
             <div>
               <dt>{{ $t('guests.idType') }}</dt>
-              <dd>{{ (detail.guest?.id_type || '—').replace(/_/g, ' ') }}</dd>
+              <dd>{{ detail.guest?.id_type ? humanizeValue(detail.guest.id_type) : '—' }}</dd>
             </div>
             <div>
               <dt>{{ $t('guests.idNumber') }}</dt>
@@ -377,6 +377,7 @@ import { invoiceApi, reservationApi } from '@/api'
 import { displayBookingReference } from '@/utils/bookingReference'
 import { collectAllRows } from '@/utils/export'
 import { todayISO } from '@/utils/dates'
+import { humanizeValue } from '@/utils/numbers'
 import { useTenantCurrency } from '@/utils/currency'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import TableExportButton from '@/components/TableExportButton.vue'

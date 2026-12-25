@@ -7,6 +7,7 @@
  * handed to saveBlob() for the actual download.
  */
 
+import { humanizeValue } from '@/utils/numbers'
 import * as XLSX from 'xlsx'
 import { jsPDF } from 'jspdf'
 import * as autoTableModule from 'jspdf-autotable'
@@ -33,10 +34,8 @@ const ENUM_KEY_PATTERN = /(^|_)(status|payment_status|service|type|source)(_|$)/
  */
 function humanizeEnum(key, value) {
   if (!ENUM_KEY_PATTERN.test(key) || typeof value !== 'string') return readableCell(value)
-  return String(value)
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
+  const text = humanizeValue(value)
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text
 }
 
 /** Builds the official hotel header lines for the top of an export. */

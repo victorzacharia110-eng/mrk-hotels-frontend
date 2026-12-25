@@ -128,7 +128,7 @@
               <div>{{ guest.email || '-' }}</div>
               <div class="muted">{{ guest.phone || '-' }}</div>
             </td>
-            <td class="capitalize">{{ guest.id_type }} · {{ guest.id_number }}</td>
+            <td class="capitalize">{{ guest.id_type ? humanizeValue(guest.id_type) : '—' }} · {{ guest.id_number }}</td>
             <td>{{ guest.nationality || '-' }}</td>
             <td>
               <span class="badge" :class="guest.vip_status ? 'badge-yellow' : 'badge-gray'">
@@ -341,6 +341,7 @@ import PhoneInput from '@/components/PhoneInput.vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import TableExportButton from '@/components/TableExportButton.vue'
 import { todayISO } from '@/utils/dates'
+import { humanizeValue } from '@/utils/numbers'
 import { collectAllRows } from '@/utils/export'
 import { useListSearch } from '@/composables/useListSearch'
 import { findCountryCode } from '@/utils/locations'
