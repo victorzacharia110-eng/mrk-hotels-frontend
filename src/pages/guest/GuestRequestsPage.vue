@@ -51,8 +51,8 @@
       <ul v-else class="requests-list">
         <li v-for="r in requests" :key="r.id" class="request-item">
           <div class="request-head">
-            <span class="type-pill">{{ r.type.replace(/_/g, ' ') }}</span>
-            <span class="status-pill" :class="`status-pill--${r.status}`">{{ r.status.replace(/_/g, ' ') }}</span>
+            <span class="type-pill">{{ humanizeValue(r.type) }}</span>
+            <span class="status-pill" :class="`status-pill--${r.status}`">{{ humanizeValue(r.status) }}</span>
           </div>
           <p class="desc">{{ r.description }}</p>
           <time>{{ fmtDate(r.created_at) }}</time>
@@ -64,6 +64,7 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRouter } from 'vue-router'
 import { guestPortalApi } from '@/api'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'

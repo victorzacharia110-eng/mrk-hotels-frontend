@@ -23,7 +23,7 @@
           <tbody>
             <tr v-for="unit in filtered" :key="unit.unit">
               <td><strong>{{ unit.unit }}</strong></td>
-              <td><span class="chip">{{ unit.category }}</span></td>
+              <td><span class="chip">{{ humanizeValue(unit.category) }}</span></td>
               <td><span class="chip">{{ $t('common.active') }}</span></td>
             </tr>
           </tbody>
@@ -36,6 +36,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import '@/pages/store/store-shared.css'
 
 const SI_UNITS = [

@@ -111,7 +111,7 @@
               <strong>{{ order.order_number }}</strong>
               <div class="muted">{{ order.order_id }}</div>
             </td>
-            <td class="capitalize">{{ order.department }}</td>
+            <td class="capitalize">{{ humanizeValue(order.department) }}</td>
             <td>
               <div>{{ order.guest_name || '-' }}</div>
               <div class="muted">
@@ -141,7 +141,7 @@
             </td>
             <td>
               <span class="badge" :class="paymentBadge(order.payment_status)">{{
-                String(order.payment_status || 'unpaid').replace('_', ' ')
+                humanizeValue(order.payment_status || 'unpaid')
                 }}</span>
             </td>
             <td>
@@ -395,7 +395,7 @@
           </button>
         </div>
         <p class="muted">
-          {{ detail?.department }} · {{ detail?.guest_name || '-' }} ·
+          {{ humanizeValue(detail?.department) }} · {{ detail?.guest_name || '-' }} ·
           {{ $t('orders.tableN', { number: detail?.table_number || '-' }) }} /
           {{ $t('orders.roomN', { number: detail?.room_number || '-' }) }}
           <template v-if="detail?.prepared_user?.full_name">
@@ -512,6 +512,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, nextTick } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { orderApi, menuItemApi, tableApi } from '@/api'
@@ -631,7 +632,7 @@ const paymentStatusOptions = [
 
 function translatedMethodLabel(value) {
   const key = `paymentFields.methods.${value}`
-  return te(key) ? t(key) : String(value || '').replace(/_/g, ' ')
+  return te(key) ? t(key) : humanizeValue(String(value || '')).replace(/_/g, ' ')
 }
 
 const paymentMethodOptions = computed(() =>

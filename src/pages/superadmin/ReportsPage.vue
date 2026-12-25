@@ -150,11 +150,11 @@
                   <div class="muted">{{ tenant.city || tenant.subdomain }}</div>
                 </td>
                 <td><span class="plan-pill" :class="'plan-' + tenant.subscription_plan">{{ tenant.subscription_plan }}</span></td>
-                <td><span class="badge" :class="statusBadge(tenant.status)">{{ tenant.status }}</span></td>
+                <td><span class="badge" :class="statusBadge(tenant.status)">{{ humanizeValue(tenant.status) }}</span></td>
                 <td class="num-cell">{{ formatNum(tenant.staff_count ?? '-') }}</td>
                 <td class="num-cell">{{ formatNum(tenant.room_count ?? '-') }}</td>
                 <td>
-                  <span class="muted">{{ tenant.subscription_status || '—' }}</span>
+                  <span class="muted">{{ humanizeValue(tenant.subscription_status || '—') }}</span>
                 </td>
               </tr>
             </tbody>
@@ -193,6 +193,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { superadminReportApi, tenantApi } from '@/api'
 

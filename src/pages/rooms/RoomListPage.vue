@@ -84,7 +84,7 @@
               </thead>
               <tbody>
                 <tr v-for="row in invRows" :key="row.room_type">
-                  <td class="inv-type">{{ row.room_type }}</td>
+                  <td class="inv-type">{{ humanizeValue(row.room_type) }}</td>
                   <td class="inv-rooms">
                     <span v-for="n in row.availableRooms" :key="n" class="room-pill room-pill--free">{{ n }}</span>
                     <span v-if="!row.availableRooms.length" class="muted">—</span>
@@ -298,7 +298,7 @@
               <tr v-for="r in calRooms" :key="r.room_id">
                 <td class="cal-room-col">
                   <strong>{{ r.room_number }}</strong>
-                  <span class="muted">{{ r.room_type }}</span>
+                  <span class="muted">{{ humanizeValue(r.room_type) }}</span>
                 </td>
                 <td
                   v-for="d in calDays"
@@ -340,7 +340,7 @@
             <tr v-for="b in blocks" :key="b.stop_sell_id">
               <td>
                 <strong>{{ b.room_number || $t('rooms.stopSellWholeType', { type: b.room_type }) }}</strong>
-                <span class="muted">{{ b.room_type }}</span>
+                <span class="muted">{{ humanizeValue(b.room_type) }}</span>
               </td>
               <td>{{ b.stop_date }}</td>
               <td>
@@ -451,14 +451,14 @@
                 >
               </div>
             </td>
-            <td class="capitalize">{{ room.room_type }}</td>
+            <td class="capitalize">{{ humanizeValue(room.room_type) }}</td>
             <td>{{ $t('rooms.floor') }} {{ room.floor ?? '-' }}</td>
             <td>
               <span class="price">{{ curCode() }} {{ Number(room.price_per_night).toLocaleString() }}</span>
             </td>
             <td>{{ room.max_occupancy ?? 1 }}</td>
             <td>
-              <span class="badge" :class="statusBadge(room.status)">{{ room.status }}</span>
+              <span class="badge" :class="statusBadge(room.status)">{{ humanizeValue(room.status) }}</span>
             </td>
             <td class="actions-col">
               <div class="actions">
@@ -647,6 +647,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useBusinessDateStore } from '@/stores/businessDate'

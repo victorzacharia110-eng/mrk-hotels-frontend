@@ -21,7 +21,7 @@
         <div class="current-plan-meta">
           <div class="meta-item">
             <span class="meta-label">Status</span>
-            <span class="meta-value"><span class="status-dot" :class="`status-dot--${tenant?.subscription_status}`"></span>{{ tenant?.subscription_status }}</span>
+            <span class="meta-value"><span class="status-dot" :class="`status-dot--${tenant?.subscription_status}`"></span>{{ humanizeValue(tenant?.subscription_status) }}</span>
           </div>
           <div v-if="tenant?.subscription_status === 'trial'" class="meta-item">
             <span class="meta-label">Trial Ends</span>
@@ -87,6 +87,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useAuthStore } from '@/stores/auth'
 import { planApi, portalSubscriptionApi } from '@/api'
 

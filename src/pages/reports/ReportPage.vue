@@ -449,7 +449,7 @@
             <div v-if="roomStatus.by_type" class="type-breakdown">
               <h3>{{ $t('reports.byRoomType') }}</h3>
               <div class="type-row" v-for="(count, type) in roomStatus.by_type" :key="type">
-                <span class="capitalize">{{ type }}</span>
+                <span class="capitalize">{{ humanizeValue(type) }}</span>
                 <div class="bar">
                   <div class="bar-fill" :style="{ width: typeBar(type) + '%' }"></div>
                 </div>
@@ -464,7 +464,7 @@
             </div>
             <div v-if="revenue.by_method && Object.keys(revenue.by_method).length" class="method-list">
               <div v-for="(amount, method) in revenue.by_method" :key="method" class="method-row">
-                <span class="capitalize">{{ method.replace('_', ' ') }}</span>
+                <span class="capitalize">{{ humanizeValue(method) }}</span>
                 <span class="price">{{ curCode() }} {{ Number(amount).toLocaleString() }}</span>
               </div>
             </div>
@@ -477,7 +477,7 @@
             </div>
             <div v-if="revenue.by_provider && Object.keys(revenue.by_provider).length" class="method-list">
               <div v-for="(amount, provider) in revenue.by_provider" :key="provider" class="method-row">
-                <span class="capitalize">{{ String(provider).replace(/_/g, ' ') }}</span>
+                <span class="capitalize">{{ humanizeValue(String(provider)) }}</span>
                 <span class="price">{{ curCode() }} {{ Number(amount).toLocaleString() }}</span>
               </div>
             </div>
@@ -599,6 +599,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { reportApi, hotelSettingsApi } from '@/api'
 import CalendarInput from '@/components/CalendarInput.vue'
@@ -703,7 +704,7 @@ const ledgerGroups = computed(() => buildLedgerGroups(stockData.value.items))
 const costMethodLabel = computed(() =>
   stockData.value.cost_method === 'configured_purchase_rate' || !stockData.value.cost_method
     ? t('reports.configuredPurchaseRate')
-    : String(stockData.value.cost_method).replace(/_/g, ' '),
+    : humanizeValue(String(stockData.value.cost_method)),
 )
 
 /** Prints the ledger silently via QZ Tray when a till printer is set up;
@@ -1057,7 +1058,7 @@ const invTotalsText = computed(() => {
   return (invConfig.value?.totals || [])
     .filter((key) => totals[key] !== undefined)
     .map((key) => ({
-      label: String(key).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+      label: humanizeValue(String(key)),
       value: moneyKeys.has(key) || !countKeys.includes(key) ? fmtMoney(totals[key]) : String(totals[key]),
     }))
 })

@@ -27,7 +27,7 @@
         <div class="card">
           <h2 class="card-title"><i class="fas fa-credit-card"></i> Revenue by method</h2>
           <div class="rows">
-            <div v-for="(value, method) in data.by_method || {}" :key="method" class="kv"><span>{{ method }}</span><strong>{{ money(value) }}</strong></div>
+            <div v-for="(value, method) in data.by_method || {}" :key="method" class="kv"><span>{{ humanizeValue(method) }}</span><strong>{{ money(value) }}</strong></div>
             <p v-if="!Object.keys(data.by_method||{}).length" class="muted">{{ $t('owner.noData') }}</p>
           </div>
         </div>
@@ -46,6 +46,7 @@
 </template>
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { ownerApi } from '@/api'
 import { useTenantCurrency } from '@/utils/currency'
 const { moneyAs: money } = useTenantCurrency()

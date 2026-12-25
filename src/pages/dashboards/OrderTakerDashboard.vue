@@ -1001,6 +1001,7 @@
 </template>
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -1282,7 +1283,7 @@ const canBillToRoom = computed(() => authStore.can(60) && authStore.canOperate)
 
 function translatedMethodLabel(value) {
   const key = `paymentFields.methods.${value}`
-  return te(key) ? t(key) : String(value || '').replace(/_/g, ' ')
+  return te(key) ? t(key) : humanizeValue(String(value || '')).replace(/_/g, ' ')
 }
 
 const paymentMethodOptions = computed(() =>

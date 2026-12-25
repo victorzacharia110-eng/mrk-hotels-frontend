@@ -298,7 +298,7 @@
             <div class="sv-popover-main">
               <strong>{{ r.guest_name }}</strong>
               <span v-if="r.guest_phone" class="sv-popover-sub">{{ r.guest_phone }}</span>
-              <span v-if="r.room" class="sv-popover-sub">{{ $t('reservations.room') }} {{ r.room.room_number }} · {{ r.room_type || r.room.room_type }}</span>
+              <span v-if="r.room" class="sv-popover-sub">{{ $t('reservations.room') }} {{ r.room.room_number }} · {{ humanizeValue(r.room_type || r.room.room_type) }}</span>
               <span class="sv-popover-sub">{{ formatDate(r.arrival_date) }} → {{ formatDate(r.departure_date) }} · {{ r.num_days || r.nights }} {{ $t('reservations.nights') }}</span>
               <span class="sv-popover-sub" :class="{ due: Number(r.balance) > 0 }">{{ curCode() }} {{ Number(r.balance).toLocaleString() }}</span>
             </div>
@@ -311,9 +311,9 @@
             <div class="sv-popover-main">
               <strong>{{ r.guest_name }}</strong>
               <span class="sv-popover-sub">{{ $t('reservations.room') }} {{ r.room?.room_number || '—' }} · {{ formatDate(r.arrival_date) }} · {{ r.num_days || r.nights }} {{ $t('reservations.nights') }}</span>
-              <span class="sv-popover-sub">{{ r.status.replace('_', ' ') }}</span>
+              <span class="sv-popover-sub">{{ humanizeValue(r.status) }}</span>
             </div>
-            <span class="badge badge-yellow">{{ r.status.replace('_', ' ') }}</span>
+            <span class="badge badge-yellow">{{ humanizeValue(r.status) }}</span>
           </div>
         </template>
 
@@ -358,6 +358,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'

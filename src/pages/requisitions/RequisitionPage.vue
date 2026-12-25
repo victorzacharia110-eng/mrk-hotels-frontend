@@ -75,7 +75,7 @@
               <td>
                 <button class="rq-ref" @click.stop="openDetail(indent)">{{ indent.indent_number }}</button>
               </td>
-              <td>{{ indent.department_name || indent.department || '—' }}</td>
+              <td>{{ humanizeValue(indent.department_name || indent.department || '—') }}</td>
               <td>{{ indent.outlet_name || '—' }}</td>
               <td><strong>{{ money(costValue(indent)) }}</strong></td>
             </tr>
@@ -418,6 +418,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { inventoryOpsApi } from '@/api'

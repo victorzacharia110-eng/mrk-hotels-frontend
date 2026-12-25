@@ -79,7 +79,7 @@
                 @change="onPickItem(line, $event)"
               >
                 <template #option="{ option }">
-                  <span>{{ option.label }} <small class="muted">{{ option.category }} · {{ option.stock }} {{ option.unit }} · {{ curCode() }} {{ Number(option.unit_cost || 0).toLocaleString() }}</small></span>
+                  <span>{{ option.label }} <small class="muted">{{ humanizeValue(option.category) }} · {{ option.stock }} {{ option.unit }} · {{ curCode() }} {{ Number(option.unit_cost || 0).toLocaleString() }}</small></span>
                 </template>
               </SearchableSelect>
               <input v-model.number="line.quantity" type="number" min="0.01" step="0.01" class="sm-input" :placeholder="$t('storeManager.sales.qty')" required />
@@ -262,6 +262,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { inventoryOpsApi } from '../../api'
 import CalendarInput from '@/components/CalendarInput.vue'

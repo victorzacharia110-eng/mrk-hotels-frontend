@@ -131,6 +131,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
@@ -309,7 +310,7 @@ const barsByRoom = computed(() => {
       ? Math.max(halfEnd, halfStart + 1)
       : halfEnd
     const name = `${r.guest_name || ''}`.trim() || `#${r.reservation_id}`
-    const statusLabel = (r.status || '').replace('_', ' ')
+    const statusLabel = humanizeValue(r.status || '')
     ;(map[roomId] ||= []).push({
       id: r.reservation_id,
       arrivalIso: isoKey(arrival),

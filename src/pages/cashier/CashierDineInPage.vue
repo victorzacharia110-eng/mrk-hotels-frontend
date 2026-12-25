@@ -193,7 +193,7 @@
               <td>{{ order.order_number }}</td>
               <td>{{ dateTimeOf(order) }}</td>
               <td>{{ money(order.total_amount) }}</td>
-              <td><span class="chip pending">{{ order.status }}</span></td>
+              <td><span class="chip pending">{{ humanizeValue(order.status) }}</span></td>
               <td>
                 <div class="row-actions">
                   <button v-if="!order.is_frozen" class="sm-btn sm" @click="freeze(order)">
@@ -256,6 +256,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { cashierApi, orderApi, tableApi } from '@/api'

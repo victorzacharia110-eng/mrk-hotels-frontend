@@ -84,7 +84,7 @@
           </div>
           <div v-if="groupedIntegrations.length">
             <div v-for="group in groupedIntegrations" :key="group.category" class="mrk-integration-group">
-              <h3>{{ group.category }}</h3>
+              <h3>{{ humanizeValue(group.category) }}</h3>
               <div class="mrk-grid mrk-grid-3">
                 <article v-for="item in group.items" :key="item.id || item.slug" class="mrk-card">
                   <h3>{{ item.name }}</h3>
@@ -209,14 +209,14 @@
           <div v-if="teamList.length" class="mrk-grid mrk-team-grid" style="margin-top:20px;">
             <article v-for="member in teamList" :key="member.id || member.name" class="mrk-card">
               <h3>{{ member.name }}</h3>
-              <p class="mrk-pill" style="margin-bottom:10px;">{{ member.role }}</p>
+              <p class="mrk-pill" style="margin-bottom:10px;">{{ humanizeValue(member.role) }}</p>
               <p v-if="member.bio">{{ member.bio }}</p>
             </article>
           </div>
           <div v-else-if="leadershipMembers(section).length" class="mrk-grid mrk-team-grid" style="margin-top:20px;">
             <article v-for="member in leadershipMembers(section)" :key="member.name + member.role" class="mrk-card">
               <h3>{{ member.name }}</h3>
-              <p class="mrk-pill">{{ member.role }}</p>
+              <p class="mrk-pill">{{ humanizeValue(member.role) }}</p>
             </article>
           </div>
           <div v-else class="mrk-empty" style="margin-top:20px;">{{ $t('marketingCopy.noTeamMembers') }}</div>
@@ -236,6 +236,7 @@
 
 <script setup>
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { publicMarketingApi } from '@/api'
 import { translateMarketing } from '@/composables/useMarketingContent'

@@ -96,7 +96,7 @@
             <td>
               <strong>{{ pr.pr_number }}</strong>
             </td>
-            <td class="capitalize">{{ pr.department }}</td>
+            <td class="capitalize">{{ humanizeValue(pr.department) }}</td>
             <td>{{ pr.requester?.full_name || '-' }}</td>
             <td>
               <button class="link-btn" @click="openDetail(pr)">
@@ -111,10 +111,10 @@
               <span class="price">{{ curCode() }} {{ Number(pr.total_amount).toLocaleString() }}</span>
             </td>
             <td>
-              <span class="badge" :class="priorityBadge(pr.priority)">{{ pr.priority }}</span>
+              <span class="badge" :class="priorityBadge(pr.priority)">{{ humanizeValue(pr.priority) }}</span>
             </td>
             <td>
-              <span class="badge" :class="statusBadge(pr.status)">{{ pr.status }}</span>
+              <span class="badge" :class="statusBadge(pr.status)">{{ humanizeValue(pr.status) }}</span>
             </td>
             <td>
               <!-- Approve/reject/cancel actions, visible only for pending records with the right permission -->
@@ -224,7 +224,7 @@
                   @change="onPickItem(idx, $event)"
                 >
                   <template #option="{ option }">
-                    <span>{{ option.label }} <small class="muted">{{ option.category }}</small></span>
+                    <span>{{ option.label }} <small class="muted">{{ humanizeValue(option.category) }}</small></span>
                   </template>
                 </SearchableSelect>
               </div>
@@ -332,7 +332,7 @@
           </button>
         </div>
         <p class="muted">
-          {{ detail?.department }} · {{ detail?.priority }} ·
+          {{ humanizeValue(detail?.department) }} · {{ humanizeValue(detail?.priority) }} ·
           {{ $t('requisitions.requestedByLabel') }} {{ detail?.requester?.full_name || '-' }}
           <span v-if="detail?.justification"> · {{ detail.justification }}</span>
         </p>
@@ -370,6 +370,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useAuthStore } from '@/stores/auth'
 import { inventoryOpsApi, purchaseRequisitionApi } from '@/api'
 import { useI18n } from 'vue-i18n'

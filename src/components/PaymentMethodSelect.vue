@@ -53,6 +53,7 @@
 
 <script setup>
 import { computed, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import {
   PAYMENT_METHODS,
@@ -96,7 +97,7 @@ const accounts = computed(() => props.accounts || authStore.user?.tenant?.paymen
 
 function translatedMethodLabel(value) {
   const key = `paymentFields.methods.${value}`
-  return te(key) ? t(key) : String(value || '').replace(/_/g, ' ')
+  return te(key) ? t(key) : humanizeValue(String(value || ''))
 }
 const providers = computed(() => dedupeMobileAliases(providersFor(props.method, accounts.value), props.method, { selected: props.provider, accounts: accounts.value }))
 

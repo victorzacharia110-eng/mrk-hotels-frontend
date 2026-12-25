@@ -28,7 +28,7 @@
           </button>
         </div>
       </div>
-      <span class="badge" :class="statusBadge(tenant.status)">{{ tenant.status }}</span>
+      <span class="badge" :class="statusBadge(tenant.status)">{{ humanizeValue(tenant.status) }}</span>
     </div>
 
     <div class="head-actions" style="margin-bottom: 1rem;">
@@ -106,7 +106,7 @@
       <h2 class="card-title">{{ $t('superadmin.subscription') }}</h2>
       <p class="muted">
         {{ $t('superadmin.plan') }}: <strong>{{ tenant.subscription_plan }}</strong> &middot; {{ $t('superadmin.subscriptionStatus') }}:
-        <strong>{{ tenant.subscription_status }}</strong>
+        <strong>{{ humanizeValue(tenant.subscription_status) }}</strong>
         <template v-if="tenant.trial_ends_at"> &middot; {{ $t('superadmin.trialEnds') }}: {{ new Date(tenant.trial_ends_at).toLocaleDateString() }}</template>
       </p>
       <form @submit.prevent="updateSubscription" class="sub-form">
@@ -355,6 +355,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { tenantApi, superadminReportApi, planApi } from '@/api'

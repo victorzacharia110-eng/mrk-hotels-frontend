@@ -139,8 +139,8 @@
                 {{ $t('menu.syncedTo') }} {{ item.linked_item_name }}
               </div>
             </td>
-            <td>{{ item.category || '-' }}</td>
-            <td class="capitalize">{{ item.department }}</td>
+            <td>{{ humanizeValue(item.category || '-') }}</td>
+            <td class="capitalize">{{ humanizeValue(item.department) }}</td>
             <td>
               <span class="price">{{ curCode() }} {{ Number(item.price).toLocaleString() }}</span>
             </td>
@@ -615,6 +615,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { menuItemApi, menuCategoryApi, menuSubCategoryApi, inventoryApi } from '@/api'

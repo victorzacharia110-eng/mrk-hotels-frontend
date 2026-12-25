@@ -109,7 +109,7 @@
               <tr v-for="(act, idx) in row.actions" :key="idx">
                 <td>{{ act.time }}</td>
                 <td>{{ act.user }}</td>
-                <td class="capitalize">{{ act.role.replace('_', ' ') }}</td>
+                <td class="capitalize">{{ humanizeValue(act.role) }}</td>
                 <td>
                   <span class="badge" :class="actionBadge(act.action)">{{ act.action }}</span>
                 </td>

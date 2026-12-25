@@ -80,7 +80,7 @@
             <td>{{ log.user_name || '—' }}</td>
             <td>
               <span class="status-badge" :class="`status-badge--${String(log.status || '').toLowerCase()}`">
-                {{ log.status || '—' }}
+                {{ humanizeValue(log.status || '—') }}
               </span>
             </td>
           </tr>
@@ -105,6 +105,7 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { distributionApi } from '@/api'
 import { useDistribution } from '@/composables/useDistribution'

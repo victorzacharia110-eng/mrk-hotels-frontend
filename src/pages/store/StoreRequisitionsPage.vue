@@ -38,10 +38,10 @@
           <tbody>
             <tr v-for="req in paged" :key="req.requisition_id">
               <td><strong>{{ req.requisition_number }}</strong></td>
-              <td>{{ req.department }}</td>
-              <td><span class="chip" :class="req.priority === 'urgent' ? 'failed' : ''">{{ req.priority }}</span></td>
+              <td>{{ humanizeValue(req.department) }}</td>
+              <td><span class="chip" :class="req.priority === 'urgent' ? 'failed' : ''">{{ humanizeValue(req.priority) }}</span></td>
               <td>{{ (req.items || []).length }}</td>
-              <td><span class="chip" :class="req.status">{{ req.status }}</span></td>
+              <td><span class="chip" :class="req.status">{{ humanizeValue(req.status) }}</span></td>
               <td>{{ formatDate(req.created_at) }}</td>
               <td>
                 <div class="row-actions">
@@ -103,7 +103,7 @@
                 @change="onPickItem(item, $event)"
               >
                 <template #option="{ option }">
-                  <span>{{ option.label }} <small class="muted">{{ option.category }} · {{ option.stock }} {{ option.unit }}</small></span>
+                  <span>{{ option.label }} <small class="muted">{{ humanizeValue(option.category) }} · {{ option.stock }} {{ option.unit }}</small></span>
                 </template>
               </SearchableSelect>
               <input v-model.number="item.quantity" type="number" min="1" class="sm-input" :placeholder="$t('inventory.quantity')" required />
@@ -147,8 +147,8 @@
           <button class="sm-modal-close" @click="detail = null"><i class="fas fa-xmark"></i></button>
         </div>
         <div class="sm-modal-body">
-          <p><strong>{{ $t('requisitions.department') }}:</strong> {{ detail.department }}</p>
-          <p><strong>{{ $t('common.status') }}:</strong> <span class="chip" :class="detail.status">{{ detail.status }}</span></p>
+          <p><strong>{{ $t('requisitions.department') }}:</strong> {{ humanizeValue(detail.department) }}</p>
+          <p><strong>{{ $t('common.status') }}:</strong> <span class="chip" :class="detail.status">{{ humanizeValue(detail.status) }}</span></p>
           <p v-if="detail.justification"><strong>{{ $t('requisitions.justification') }}:</strong> {{ detail.justification }}</p>
           <p v-if="detail.rejection_reason"><strong>{{ $t('requisitions.rejectReason') }}:</strong> {{ detail.rejection_reason }}</p>
           <div class="table-scroll">
@@ -172,6 +172,7 @@
 <script setup>
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { inventoryOpsApi, purchaseRequisitionApi } from '@/api'

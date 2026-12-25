@@ -63,7 +63,7 @@
                   <span v-if="field.required" class="badge badge--required">{{ $t('import.required') }}</span>
                   <span v-else class="badge badge--soft">{{ $t('import.optional') }}</span>
                 </td>
-                <td>{{ field.type }}</td>
+                <td>{{ humanizeValue(field.type) }}</td>
                 <td class="muted">{{ field.aliases.join(', ') }}</td>
                 <td>
                   <span v-if="field.allowed.length">{{ field.allowed.join(' | ') }}</span>
@@ -172,6 +172,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { importApi } from '@/api'

@@ -17,7 +17,7 @@
 
     <template v-else-if="booking">
       <div class="status-banner" :class="`status-banner--${booking.status}`">
-        Booking {{ booking.status }}
+        Booking {{ humanizeValue(booking.status) }}
       </div>
 
       <div class="content-grid">
@@ -26,7 +26,7 @@
           <h2>Stay Details</h2>
           <dl class="details-list">
             <div class="detail"><dt>Room</dt><dd>{{ booking.room_number }}</dd></div>
-            <div class="detail"><dt>Room Type</dt><dd>{{ booking.room_type }}</dd></div>
+            <div class="detail"><dt>Room Type</dt><dd>{{ humanizeValue(booking.room_type) }}</dd></div>
             <div class="detail"><dt>Check-in</dt><dd>{{ fmtDate(booking.check_in_date) }}</dd></div>
             <div class="detail"><dt>Check-out</dt><dd>{{ fmtDate(booking.check_out_date) }}</dd></div>
             <div v-if="booking.nights" class="detail"><dt>Nights</dt><dd>{{ booking.nights }}</dd></div>
@@ -64,6 +64,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRouter } from 'vue-router'
 import { guestPortalApi } from '@/api'
 import { displayBookingReference } from '@/utils/bookingReference'

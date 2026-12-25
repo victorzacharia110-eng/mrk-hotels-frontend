@@ -973,7 +973,7 @@ const ledgerGroups = computed(() => buildLedgerGroups(stockLedger.value?.items))
 const stockLedgerCostMethod = computed(() =>
   !stockLedger.value?.cost_method || stockLedger.value.cost_method === 'configured_purchase_rate'
     ? t('reports.configuredPurchaseRate')
-    : String(stockLedger.value.cost_method).replace(/_/g, ' '),
+    : humanizeValue(String(stockLedger.value.cost_method)),
 )
 const stockLedgerRowCount = computed(() => {
   let count = 0

@@ -104,7 +104,7 @@
             </td>
             <td>{{ [tenant.city, tenant.country].filter(Boolean).join(', ') || '-' }}</td>
             <td>
-              <span class="badge" :class="statusBadge(tenant.status)">{{ tenant.status }}</span>
+              <span class="badge" :class="statusBadge(tenant.status)">{{ humanizeValue(tenant.status) }}</span>
             </td>
             <td>
               {{ tenant.subscription_plan }}
@@ -244,6 +244,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { tenantApi, planApi } from '@/api'
 import PhoneInput from '@/components/PhoneInput.vue'

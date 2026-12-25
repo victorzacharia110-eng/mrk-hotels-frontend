@@ -5,8 +5,8 @@
     <div v-if="loading" class="loading-spinner"><div class="spinner"></div></div>
     <template v-else-if="data">
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-icon" :class="data.app?.status==='ok'?'ok':'bad'"><i class="fas fa-server"></i></div><div><span class="stat-value">{{ data.app?.status || '—' }}</span><span class="stat-label">Application</span></div></div>
-        <div class="stat-card"><div class="stat-icon" :class="data.database?.status==='ok'?'ok':'bad'"><i class="fas fa-database"></i></div><div><span class="stat-value">{{ data.database?.status || '—' }}</span><span class="stat-label">Database {{ data.database?.latency_ms != null ? `(${data.database.latency_ms}ms)` : '' }}</span></div></div>
+        <div class="stat-card"><div class="stat-icon" :class="data.app?.status==='ok'?'ok':'bad'"><i class="fas fa-server"></i></div><div><span class="stat-value">{{ humanizeValue(data.app?.status || '—') }}</span><span class="stat-label">Application</span></div></div>
+        <div class="stat-card"><div class="stat-icon" :class="data.database?.status==='ok'?'ok':'bad'"><i class="fas fa-database"></i></div><div><span class="stat-value">{{ humanizeValue(data.database?.status || '—') }}</span><span class="stat-label">Database {{ data.database?.latency_ms != null ? `(${data.database.latency_ms}ms)` : '' }}</span></div></div>
         <div class="stat-card"><div class="stat-icon"><i class="fas fa-layer-group"></i></div><div><span class="stat-value">{{ data.queue?.pending_jobs ?? '—' }}</span><span class="stat-label">Pending jobs</span></div></div>
         <div class="stat-card"><div class="stat-icon" :class="(data.queue?.failed_jobs||0)>0?'bad':'ok'"><i class="fas fa-triangle-exclamation"></i></div><div><span class="stat-value">{{ data.queue?.failed_jobs ?? '—' }}</span><span class="stat-label">Failed jobs</span></div></div>
       </div>
@@ -41,6 +41,7 @@
 </template>
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { ownerApi } from '@/api'
 const loading=ref(false); const error=ref(''); const data=ref(null)
 const diskPct=computed(()=>{ const f=data.value?.storage?.disk_free_mb; const t=data.value?.storage?.disk_total_mb; if(!f||!t) return '—'; return (((t-f)/t)*100).toFixed(1)+'%' })

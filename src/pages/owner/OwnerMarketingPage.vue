@@ -142,7 +142,7 @@
       <div v-for="request in requests" :key="request.id" class="request-item">
         <div class="request-head">
           <strong>#{{ request.id }}</strong>
-          <span class="status-badge" :class="`status-${request.status}`">{{ request.status }}</span>
+          <span class="status-badge" :class="`status-${request.status}`">{{ humanizeValue(request.status) }}</span>
           <span><i class="fas fa-hotel"></i> {{ request.hotel_name || '—' }}</span>
           <span><i class="fas fa-user"></i> {{ request.requester_name || request.requested_by || '—' }}</span>
           <span><i class="fas fa-clock"></i> {{ formatDate(request.created_at) }}</span>
@@ -186,6 +186,7 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { ownerApi, ownerMarketingApi } from '@/api'
 

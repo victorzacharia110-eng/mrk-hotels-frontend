@@ -140,7 +140,7 @@
               }}</span>
             </td>
             <td class="capitalize">
-              {{ u.department ? $t(`common.departments.${u.department}`, u.department.replace(/_/g, ' ')) : '-' }}
+              {{ u.department ? $t(`common.departments.${u.department}`, humanizeValue(u.department)) : '-' }}
             </td>
             <td class="capitalize">{{ u.position || '-' }}</td>
             <td>{{ formatDate(u.last_login) }}</td>
@@ -504,6 +504,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { userApi, outletApi, departmentApi } from '@/api'
@@ -561,12 +562,12 @@ const departmentOptions = computed(() => {
     const value = String(raw || '').trim().toLowerCase().replace(/\s+/g, '_')
     if (!value || seen.has(value)) continue
     seen.add(value)
-    options.push({ value, label: typeof department === 'string' ? t(`common.departments.${department}`, department.replace(/_/g, ' ')) : (department?.name || value.replace(/_/g, ' ')) })
+    options.push({ value, label: typeof department === 'string' ? t(`common.departments.${department}`, humanizeValue(department)) : (department?.name || humanizeValue(value)) })
   }
   for (const department of FALLBACK_DEPARTMENTS) {
     if (seen.has(department)) continue
     seen.add(department)
-    options.push({ value: department, label: t(`common.departments.${department}`, department.replace(/_/g, ' ')) })
+    options.push({ value: department, label: t(`common.departments.${department}`, humanizeValue(department)) })
   }
   return options
 })
@@ -580,7 +581,7 @@ const outletOptions = computed(() =>
 )
 
 const positionOptions = computed(() =>
-  POSITIONS.map((position) => ({ value: position, label: position.replace('_', ' ') })),
+  POSITIONS.map((position) => ({ value: position, label: humanizeValue(position) })),
 )
 
 const staffStatusOptions = computed(() => [

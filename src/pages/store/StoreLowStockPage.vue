@@ -32,7 +32,7 @@
               <td class="pick-col"><input type="checkbox" :checked="selected.includes(a.item_id)" @change="toggle(a.item_id)" /></td>
               <td><strong>{{ a.item_name }}</strong></td>
               <td>{{ a.unit || '—' }}</td>
-              <td><span class="chip">{{ a.category }}</span></td>
+              <td><span class="chip">{{ humanizeValue(a.category) }}</span></td>
               <td><span class="stock-low">{{ Number(a.quantity_in_stock || 0) }}</span></td>
               <td>{{ Number(a.reorder_level || 0) }}</td>
               <!-- The QTY above is the hotel-wide truth; this traces it back to
@@ -58,6 +58,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRouter } from 'vue-router'
 import { storeApi } from '../../api'
 import { shelfId } from '@/composables/useOutletContext'

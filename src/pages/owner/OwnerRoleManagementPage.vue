@@ -13,7 +13,7 @@
         <div class="card">
           <h2 class="card-title"><i class="fas fa-user-shield"></i> Roles</h2>
           <div class="rows">
-            <div v-for="r in data.roles || []" :key="r.role" class="kv"><span>{{ r.role }}</span><strong>{{ r.count }}</strong></div>
+            <div v-for="r in data.roles || []" :key="r.role" class="kv"><span>{{ humanizeValue(r.role) }}</span><strong>{{ r.count }}</strong></div>
             <p v-if="!(data.roles||[]).length" class="muted">{{ $t('owner.noData') }}</p>
           </div>
         </div>
@@ -30,7 +30,7 @@
         <div class="table-scroll"><table class="table"><thead><tr><th>Name</th><th>{{ $t('owner.hotel') }}</th><th>Role</th><th>{{ $t('owner.status') }}</th><th>{{ $t('owner.email') }}</th><th>{{ $t('owner.actions') }}</th></tr></thead>
         <tbody>
           <tr v-for="u in filtered" :key="u.id">
-            <td>{{ u.name || '—' }}</td><td>{{ u.hotel_name || '—' }}</td><td class="mono">{{ u.role || '—' }}</td>
+            <td>{{ u.name || '—' }}</td><td>{{ u.hotel_name || '—' }}</td><td class="mono">{{ humanizeValue(u.role || '—') }}</td>
             <td><span class="badge" :class="u.is_active?'badge-green':'badge-gray'">{{ u.is_active ? 'Active':'Inactive' }}</span></td>
             <td>{{ u.email || '—' }}</td>
             <td><button class="btn btn-sm btn-secondary" @click="openEdit(u)">{{ $t('common.edit') }}</button></td>
@@ -57,6 +57,7 @@
 </template>
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { ownerApi } from '@/api'
 const loading=ref(false); const error=ref(''); const data=ref(null); const q=ref(''); const role=ref('')
 const edit=ref(null); const form=ref({}); const saving=ref(false); const saveError=ref('')

@@ -49,7 +49,7 @@
             <tr v-for="item in lowStock" :key="item.item_id">
               <td><strong>{{ item.item_name }}</strong></td>
               <td>{{ item.unit || '—' }}</td>
-              <td><span class="chip">{{ item.category }}</span></td>
+              <td><span class="chip">{{ humanizeValue(item.category) }}</span></td>
               <td><span class="stock-low">{{ Number(item.quantity_in_stock || 0) }}</span></td>
               <td>{{ Number(item.reorder_level || 0) }}</td>
             </tr>
@@ -72,7 +72,7 @@
           <tbody>
             <tr v-for="req in pendingReqs" :key="req.requisition_id">
               <td><strong>{{ req.requisition_number }}</strong></td>
-              <td>{{ req.department }}</td>
+              <td>{{ humanizeValue(req.department) }}</td>
               <td>{{ (req.items || []).length }}</td>
               <td>{{ formatDate(req.created_at) }}</td>
             </tr>
@@ -110,6 +110,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRoute } from 'vue-router'
 import { inventoryApi, purchaseRequisitionApi, goodsReceivedNoteApi } from '@/api'
 import { shelfId, shelfName, outletId } from '@/composables/useOutletContext'

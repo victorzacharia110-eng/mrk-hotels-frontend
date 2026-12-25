@@ -215,7 +215,7 @@
               </router-link>
               <span class="muted">{{ tenant.city || '—' }}</span>
             </div>
-            <span class="badge" :class="statusBadge(tenant.status)">{{ tenant.status }}</span>
+            <span class="badge" :class="statusBadge(tenant.status)">{{ humanizeValue(tenant.status) }}</span>
             <span class="item-price">{{ tenant.subscription_plan }}</span>
           </div>
           <p v-if="!data.recent_registrations?.length" class="empty-mini">
@@ -231,6 +231,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { superadminReportApi } from '@/api'
 

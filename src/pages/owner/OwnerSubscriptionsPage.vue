@@ -29,7 +29,7 @@
               <tr v-for="r in filtered" :key="r.tenant_id">
                 <td><router-link class="hotel-link" :to="{name:'owner-hotel-detail', params:{id:r.tenant_id}}">{{ r.hotel_name }}</router-link></td>
                 <td>{{ r.subscription_plan || '—' }}</td>
-                <td><span class="badge" :class="badge(r.subscription_status || r.status)">{{ r.subscription_status || r.status }}</span></td>
+                <td><span class="badge" :class="badge(r.subscription_status || r.status)">{{ humanizeValue(r.subscription_status || r.status) }}</span></td>
                 <td>{{ range(r.created_at, r.subscription_renewal_at || r.trial_ends_at) }}</td>
                 <td>{{ fmt(r.subscription_renewal_at || r.trial_ends_at) }}</td>
                 <td><button class="btn btn-sm btn-secondary" @click="openManage(r)">{{ $t('common.manage') || 'Manage' }}</button></td>
@@ -63,6 +63,7 @@
 </template>
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { ownerApi } from '@/api'
 const loading=ref(false); const error=ref(''); const data=ref(null); const q=ref(''); const status=ref(''); const plan=ref('')
 const manage=ref(null); const manageForm=ref({}); const saving=ref(false); const saveError=ref('')

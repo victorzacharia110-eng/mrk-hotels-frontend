@@ -65,7 +65,7 @@
               <span v-if="log.details" class="action-detail">{{ log.details }}</span>
             </td>
             <td>{{ log.user || '—' }}</td>
-            <td>{{ log.role || '—' }}</td>
+            <td>{{ humanizeValue(log.role || '—') }}</td>
             <td>{{ log.ip || '—' }}</td>
             <td>{{ fmtBusinessDate(log.old_date) }}</td>
             <td>{{ fmtBusinessDate(log.new_date) }}</td>
@@ -79,6 +79,7 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { nightAuditApi } from '@/api'
 import { formatDateDMY } from '@/utils/dates'
 import { useI18n } from 'vue-i18n'

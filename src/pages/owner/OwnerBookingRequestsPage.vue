@@ -31,7 +31,7 @@
               <td>{{ r.contact_person || r.full_name || r.name || '—' }}</td>
               <td>{{ r.email || '—' }}</td>
               <td>{{ r.phone || '—' }}</td>
-              <td><span class="badge" :class="statusBadge(r.status)">{{ r.status || 'pending' }}</span></td>
+              <td><span class="badge" :class="statusBadge(r.status)">{{ humanizeValue(r.status || 'pending') }}</span></td>
               <td>{{ formatDate(r.created_at) }}</td>
             </tr>
             <tr v-if="!filtered.length">
@@ -46,6 +46,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { ownerApi } from '@/api'
 

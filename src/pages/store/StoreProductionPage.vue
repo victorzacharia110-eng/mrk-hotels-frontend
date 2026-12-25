@@ -53,7 +53,7 @@
             <td>{{ run.run_number }}</td>
             <td>{{ run.recipe?.name || '—' }}</td>
             <td>{{ run.batches }}</td>
-            <td><span class="chip" :class="{ danger: run.status === 'voided' }">{{ run.status }}</span></td>
+            <td><span class="chip" :class="{ danger: run.status === 'voided' }">{{ humanizeValue(run.status) }}</span></td>
             <td>
               <button v-if="run.status === 'completed'" class="sm-btn ghost slim-btn" @click="askVoid(run)">
                 {{ $t('storeManager.common.void') }}
@@ -146,6 +146,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { inventoryApi, inventoryOpsApi } from '../../api'
 import PaginationBar from '@/components/store/PaginationBar.vue'

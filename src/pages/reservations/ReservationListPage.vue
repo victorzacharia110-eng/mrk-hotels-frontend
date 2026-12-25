@@ -130,7 +130,7 @@
             </td>
             <td>
               <span class="badge" :class="statusBadge(r.status)">{{
-                r.status.replace('_', ' ')
+                humanizeValue(r.status)
               }}</span>
             </td>
             <td>
@@ -178,7 +178,7 @@
           <h2>
             <i class="fas fa-calendar-check"></i> {{ detail?.guest_name }}
             <span v-if="detail" class="badge" :class="statusBadge(detail.status)">
-              {{ detail.status.replace('_', ' ') }}
+              {{ humanizeValue(detail.status) }}
             </span>
           </h2>
           <button class="modal-close" @click="showDetail = false">
@@ -307,7 +307,7 @@
                   {{ $t('reservations.room') }} {{ room.room_number }}
                   <span v-if="room.is_primary" class="badge badge-yellow">{{ $t('reservations.primaryRoom') }}</span>
                 </span>
-                <span class="muted">{{ room.guest_name }} · {{ room.status.replace('_', ' ') }}</span>
+                <span class="muted">{{ room.guest_name }} · {{ humanizeValue(room.status) }}</span>
               </li>
             </ul>
           </template>

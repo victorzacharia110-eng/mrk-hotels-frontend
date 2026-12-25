@@ -47,7 +47,7 @@
               <td>{{ fmt(m.date) }}</td>
               <td><span class="chip" :class="m.kind">{{ movementLabel(m.kind) }}</span></td>
               <td>{{ m.description }}</td>
-              <td><span v-if="m.category" class="chip">{{ m.category }}</span><span v-else>—</span></td>
+              <td><span v-if="m.category" class="chip">{{ humanizeValue(m.category) }}</span><span v-else>—</span></td>
               <td :class="m.signed < 0 ? 'neg' : 'pos'">
                 <strong>{{ m.signed < 0 ? '−' : '+' }}{{ curCode() }} {{ Number(Math.abs(m.signed)).toLocaleString() }}</strong>
               </td>
@@ -149,6 +149,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { storeApi } from '../../api'
 import CalendarInput from '@/components/CalendarInput.vue'

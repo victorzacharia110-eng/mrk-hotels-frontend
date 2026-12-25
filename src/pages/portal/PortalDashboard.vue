@@ -109,7 +109,7 @@
           </div>
           <div class="info-item">
             <span class="info-label">Status</span>
-            <span class="info-value"><span class="status-dot" :class="`status-dot--${tenant?.status}`"></span>{{ tenant?.status }}</span>
+            <span class="info-value"><span class="status-dot" :class="`status-dot--${tenant?.status}`"></span>{{ humanizeValue(tenant?.status) }}</span>
           </div>
           <div class="info-item">
             <span class="info-label">Subdomain</span>
@@ -127,6 +127,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useAuthStore } from '@/stores/auth'
 import { hotelSettingsApi, portalAnalyticsApi } from '@/api'
 

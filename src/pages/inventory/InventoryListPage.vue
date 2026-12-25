@@ -102,7 +102,7 @@
               <strong>{{ item.item_name }}</strong>
               <div class="muted">{{ item.unit || '-' }}</div>
             </td>
-            <td class="capitalize">{{ item.category }}</td>
+            <td class="capitalize">{{ humanizeValue(item.category) }}</td>
             <td>
               <strong>{{ Number(item.quantity_in_stock).toLocaleString() }}</strong>
             </td>
@@ -111,7 +111,7 @@
             <td>{{ item.supplier || '-' }}</td>
             <td>
               <span class="badge" :class="stockBadge(item.status)">{{
-                item.status.replace('_', ' ')
+                humanizeValue(item.status)
               }}</span>
             </td>
             <td>
@@ -425,7 +425,7 @@
                   <span
                     class="badge"
                     :class="m.movement_type === 'out' ? 'badge-red' : 'badge-green'"
-                    >{{ m.movement_type }}</span
+                    >{{ humanizeValue(m.movement_type) }}</span
                   >
                 </td>
                 <td>{{ Number(m.quantity).toLocaleString() }}</td>
@@ -446,6 +446,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRoute } from 'vue-router'
 import { inventoryApi, inventoryOpsApi, unitsApi } from '@/api'
 import { SI_UNITS, normalizeSiUnit } from '@/constants/units'

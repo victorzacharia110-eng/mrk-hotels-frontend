@@ -675,10 +675,10 @@
                   <div v-for="(tk, i) in roomTasks" :key="'t' + i" class="sv-task-row">
                     <span class="sv-task-icon"><i class="fas fa-broom" aria-hidden="true"></i></span>
                     <div class="sv-task-main">
-                      <strong>{{ tk.task_type }}</strong>
-                      <span class="sv-cap">{{ tk.priority }} · {{ fmtDate(tk.created_at) }}</span>
+                      <strong>{{ humanizeValue(tk.task_type) }}</strong>
+                      <span class="sv-cap">{{ humanizeValue(tk.priority) }} · {{ fmtDate(tk.created_at) }}</span>
                     </div>
-                    <span class="sv-task-status">{{ tk.status }}</span>
+                    <span class="sv-task-status">{{ humanizeValue(tk.status) }}</span>
                     <span v-if="canSeeFrontDesk" class="sv-task-actions">
                       <button v-if="tk.status === 'verified'" type="button" class="sv-icon-link"
                         :title="$t('stayview.taskComplete')" :disabled="actionBusy"
@@ -1552,8 +1552,7 @@
                         <span class="sv-split-op-text">
                           <span><strong>{{ tt.guest_name || '—' }}</strong> <span class="sv-cap">· {{ tt.folio_code
                               }}</span></span>
-                          <span class="sv-cap sv-muted">{{ tt.room_number || '—' }} · {{ (tt.status || '').replace('_',
-                            ' ') }}</span>
+                          <span class="sv-cap sv-muted">{{ tt.room_number || '—' }} · {{ humanizeValue(tt.status || '') }}</span>
                         </span>
                         <span class="sv-cap num">{{ tt.balance_due !== undefined && tt.balance_due !== null
                           ? `${curCode()} ${fmtNum(tt.balance_due, 0)}`
@@ -1720,7 +1719,7 @@
                     <tbody>
                       <tr v-for="(it, i) in viewEntryReceipt.items" :key="i">
                         <td>{{ it.item_name }}</td>
-                        <td>{{ it.category || '—' }}</td>
+                        <td>{{ humanizeValue(it.category || '—') }}</td>
                         <td class="num">{{ it.quantity }}</td>
                         <td class="num">{{ curCode() }} {{ fmtNum(it.subtotal, 2) }}</td>
                       </tr>
@@ -1943,7 +1942,7 @@
                     <option value="group">{{ $t('common.bookingTypes.group') }}</option>
                   </select>
                   <span v-if="bookingErrors.booking_type" class="sv-field-msg" role="alert"><i
-                      class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ bookingErrors.booking_type }}</span>
+                      class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ humanizeValue(bookingErrors.booking_type) }}</span>
                 </label>
                 <label class="sv-field">
                   <span>{{ $t('stayview.room') }}</span>
@@ -2268,8 +2267,8 @@
               <p v-if="!tasks.length" class="sv-muted">{{ $t('stayview.noTasks') }}</p>
               <div v-for="task in tasks" :key="task.task_id" class="sv-task-row">
                 <span class="sv-task-room">{{ task.room?.room_number || '—' }}</span>
-                <span class="sv-task-type sv-cap">{{ (task.task_type || 'cleaning').replace('_', ' ') }}</span>
-                <span class="sv-task-status">{{ task.status.replace('_', ' ') }}</span>
+                <span class="sv-task-type sv-cap">{{ humanizeValue(task.task_type || 'cleaning') }}</span>
+                <span class="sv-task-status">{{ humanizeValue(task.status) }}</span>
               </div>
               <p class="sv-cap sv-note">{{ $t('stayview.tasksAutoHint') }}</p>
               <p v-if="actionError" class="sv-action-error">{{ actionError }}</p>
@@ -2293,7 +2292,7 @@
               <span class="sv-modal-head-icon"><i class="fas fa-bed" aria-hidden="true"></i></span>
               <div class="sv-modal-head-text">
                 <h3>{{ $t('stayview.room') }} {{ roomModal.room_number }}</h3>
-                <span class="sv-modal-status sv-cap">{{ roomModal.status }}</span>
+                <span class="sv-modal-status sv-cap">{{ humanizeValue(roomModal.status) }}</span>
               </div>
               <button type="button" class="sv-modal-close" :aria-label="$t('common.close')" @click="roomModal = null">
                 <i class="fas fa-times" aria-hidden="true"></i>
@@ -2507,7 +2506,7 @@
                           </tr>
                           <tr v-for="(row, i) in item.rows" :key="i">
                             <td>{{ row.date }}</td>
-                            <td>{{ row.type }}</td>
+                            <td>{{ humanizeValue(row.type) }}</td>
                             <td>{{ row.ref }}</td>
                             <td class="num">{{ row.stockIn }}</td>
                             <td class="num">{{ row.stockOut }}</td>
@@ -3059,7 +3058,7 @@ function toPanelBar(r, colorClass = '') {
     label: (r.guest_name || '—').toUpperCase(),
     colorClass,
     rawStatus: r.status,
-    statusLabel: r.status.replace('_', ' '),
+    statusLabel: humanizeValue(r.status),
     folio_code: r.folio_code || '',
     dates: arrival && departure ? `${fmt(arrival)} → ${fmt(departure)}` : '—',
     nights: arrival && departure ? diffDays(arrival, departure) : 0,
@@ -3077,7 +3076,7 @@ function toPanelBar(r, colorClass = '') {
     roomType: roomTypeLabel(r.room_type || r.room?.room_type || ''),
     total: Number(r.total_amount || 0).toLocaleString(),
     advance: Number(r.advance_payment || 0).toLocaleString(),
-    source: (r.booking_source || '—').replace('_', ' '),
+    source: humanizeValue(r.booking_source || '—'),
     specialRequests: r.special_requests || '',
     notes: r.notes || '',
     checkedInAt: r.checked_in_at ? fmtDate(r.checked_in_at) : '',
@@ -3544,14 +3543,14 @@ function paymentMethodLabel(method) {
   )
   if (configured?.label) return configured.label
   const key = `paymentFields.methods.${method}`
-  return te(key) ? t(key) : String(method).replace(/_/g, ' ')
+  return te(key) ? t(key) : humanizeValue(String(method))
 }
 
 /** Human-readable provider label (M-Pesa, Tigo Pesa, ...). */
 function paymentProviderLabel(provider) {
   if (!provider) return ''
   const key = `paymentFields.providers.${provider}`
-  return te(key) ? t(key) : String(provider).replace(/_/g, ' ')
+  return te(key) ? t(key) : humanizeValue(String(provider))
 }
 
 /** Endpoint label only when the provider has a registered tenant account. */
@@ -3977,9 +3976,9 @@ const bookingGrid = computed(() => {
     : ''
   return [
     { label: t('reservations.guestName'), value: show(src.guest_name || src.label) },
-    { label: t('common.status'), value: show(String(src.status || '').replace('_', ' ')) },
-    { label: t('reservations.bookingType'), value: show(String(src.booking_type || '').replace('_', ' ')) },
-    { label: t('reservations.bookingSource'), value: show(String(src.booking_source || src.source || '').replace('_', ' ')) },
+    { label: t('common.status'), value: show(humanizeValue(String(src.status || ''))) },
+    { label: t('reservations.bookingType'), value: show(humanizeValue(String(src.booking_type || ''))) },
+    { label: t('reservations.bookingSource'), value: show(humanizeValue(String(src.booking_source || src.source || ''))) },
     { label: t('reservations.bookingDate'), value: show(fmtDay(src.booking_date)) },
     {
       label: t('stayview.advancePaid'),
@@ -3992,7 +3991,7 @@ const bookingGrid = computed(() => {
       ? [{ label: t('reservations.channel'), value: `${show(src.channel)}${src.external_ref ? ` · ${src.external_ref}` : ''}` }]
       : []),
     { label: t('stayview.company'), value: show(src.company_name) },
-    { label: t('reservations.businessSource'), value: show(String(src.business_source || '').replace('_', ' ')) },
+    { label: t('reservations.businessSource'), value: show(humanizeValue(String(src.business_source || ''))) },
     { label: t('stayview.rate'), value: `${curCode()} ${fmtNum(src.rate ?? src.room?.price_per_night ?? 0, 2)}` },
     { label: t('stayview.room'), value: show(roomName || src.roomNumber) },
     {
@@ -4886,7 +4885,7 @@ function openPaymentHistory(entry) {
 
 function paymentHistoryFieldLabel(field) {
   const key = `stayview.paymentEditFields.${field}`
-  return te(key) ? t(key) : String(field || '').replace(/_/g, ' ')
+  return te(key) ? t(key) : humanizeValue(String(field || ''))
 }
 
 function paymentHistoryValue(field, value) {
@@ -4962,7 +4961,7 @@ function folioEntryLabel(type) {
   if (te(snake)) return t(snake)
   const camel = `folio.${raw.replace(/_([a-z])/g, (_, c) => c.toUpperCase())}`
   if (te(camel)) return t(camel)
-  return raw.replace(/_/g, ' ')
+  return humanizeValue(raw)
 }
 
 function particularLabel(raw, fallback) {

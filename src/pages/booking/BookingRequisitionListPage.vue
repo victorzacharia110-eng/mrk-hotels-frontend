@@ -122,7 +122,7 @@
                 {{ $t('bookingRequisitions.roomSuffix') }}
               </div>
             </td>
-            <td class="capitalize">{{ r.booking_type }}</td>
+            <td class="capitalize">{{ humanizeValue(r.booking_type) }}</td>
             <td>
               <span v-if="r.quoted_amount" class="price"
                 >{{ curCode() }} {{ Number(r.quoted_amount).toLocaleString() }}</span
@@ -131,7 +131,7 @@
               <div v-if="r.hotel_notes" class="muted">{{ r.hotel_notes }}</div>
             </td>
             <td>
-              <span class="badge" :class="statusBadge(r.status)">{{ r.status }}</span>
+              <span class="badge" :class="statusBadge(r.status)">{{ humanizeValue(r.status) }}</span>
             </td>
             <td>
               <!-- Workflow actions, each visible only for the statuses where it is valid -->
@@ -275,6 +275,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { bookingRequisitionApi } from '@/api'
 import { collectAllRows } from '@/utils/export'

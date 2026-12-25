@@ -56,7 +56,7 @@
                 </td>
                 <td>{{ user.email }}</td>
                 <td><span class="role-badge" :class="`role-badge--${user.user_role}`">{{ user.user_role }}</span></td>
-                <td>{{ user.department || '—' }}</td>
+                <td>{{ humanizeValue(user.department || '—') }}</td>
                 <td><span class="status-pill" :class="user.is_active ? 'status-pill--active' : 'status-pill--inactive'">{{ user.is_active ? 'Active' : 'Inactive' }}</span></td>
                 <td>
                   <button class="btn-icon" title="Edit"><i class="fas fa-pen"></i></button>
@@ -86,6 +86,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { userApi } from '@/api'
 
 const staff = ref([])

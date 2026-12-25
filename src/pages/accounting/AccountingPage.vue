@@ -72,7 +72,7 @@
             <tbody>
               <tr v-for="row in trial.accounts" :key="row.account">
                 <td>{{ row.account }}</td>
-                <td class="num capitalize">{{ row.type }}</td>
+                <td class="num capitalize">{{ humanizeValue(row.type) }}</td>
                 <td class="num">{{ money(row.debit) }}</td>
                 <td class="num">{{ money(row.credit) }}</td>
               </tr>
@@ -279,7 +279,7 @@
                 :key="method"
                 class="summary-row"
               >
-                <span class="capitalize">{{ method.replace('_', ' ') }}</span>
+                <span class="capitalize">{{ humanizeValue(method) }}</span>
                 <span class="price">{{ money(amount) }}</span>
               </div>
               <div class="summary-row total-row">
@@ -368,6 +368,7 @@
 <script setup>
 
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { accountingApi } from '@/api'
 import TableExportButton from '@/components/TableExportButton.vue'

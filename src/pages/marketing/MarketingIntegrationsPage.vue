@@ -10,7 +10,7 @@
         <h1 class="mrk-page-title">{{ $t('marketing.integrations') }}</h1>
         <div v-if="grouped.length" style="margin-top:24px;">
           <div v-for="group in grouped" :key="group.category" class="mrk-integration-group">
-            <h3>{{ group.category }}</h3>
+            <h3>{{ humanizeValue(group.category) }}</h3>
             <div class="mrk-grid mrk-grid-3">
               <article v-for="item in group.items" :key="item.id || item.slug" class="mrk-card">
                 <h3>{{ item.name }}</h3>
@@ -27,6 +27,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useMarketingContent } from '@/composables/useMarketingContent'
 import MarketingSections from './MarketingSections.vue'

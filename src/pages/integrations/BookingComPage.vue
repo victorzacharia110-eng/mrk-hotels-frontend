@@ -211,7 +211,7 @@
                   class="badge"
                   :class="log.status === 'success' ? 'badge-green' : 'badge-red'"
                 >
-                  {{ log.status }}
+                  {{ humanizeValue(log.status) }}
                 </span>
               </td>
               <td>{{ log.duration_ms ? log.duration_ms + 'ms' : '—' }}</td>
@@ -252,6 +252,7 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { bookingComApi } from '@/api'
 import { toast } from '@/utils/toast'
 

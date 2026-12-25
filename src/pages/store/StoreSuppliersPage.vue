@@ -41,8 +41,8 @@
               <td>{{ s.contact_person || '-' }}</td>
               <td>{{ s.phone || '-' }}</td>
               <td>{{ s.email || '-' }}</td>
-              <td><span class="chip">{{ s.category }}</span></td>
-              <td><span class="chip" :class="s.status === 'active' ? 'passed' : 'pending'">{{ s.status }}</span></td>
+              <td><span class="chip">{{ humanizeValue(s.category) }}</span></td>
+              <td><span class="chip" :class="s.status === 'active' ? 'passed' : 'pending'">{{ humanizeValue(s.status) }}</span></td>
               <td>
                 <div class="row-actions">
                   <button class="sm-btn sm ghost" @click="openEdit(s)"><i class="fas fa-pen"></i></button>
@@ -110,6 +110,7 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { supplierApi } from '@/api'

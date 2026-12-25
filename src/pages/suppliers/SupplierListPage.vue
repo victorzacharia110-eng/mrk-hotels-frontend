@@ -115,14 +115,14 @@
               <div>{{ s.contact_person || '-' }}</div>
               <div class="muted">{{ s.email || s.phone || '-' }}</div>
             </td>
-            <td class="capitalize">{{ s.category.replace('_', ' ') }}</td>
+            <td class="capitalize">{{ humanizeValue(s.category) }}</td>
             <td>{{ s.payment_terms || '-' }}</td>
             <td>
               <span class="price">{{ curCode() }} {{ Number(s.current_balance || 0).toLocaleString() }}</span>
             </td>
             <td>{{ stars(s.rating) }}</td>
             <td>
-              <span class="badge" :class="statusBadge(s.status)">{{ s.status }}</span>
+              <span class="badge" :class="statusBadge(s.status)">{{ humanizeValue(s.status) }}</span>
             </td>
             <td>
               <div class="actions">
@@ -266,6 +266,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRoute } from 'vue-router'
 import { supplierApi } from '@/api'
 import { useI18n } from 'vue-i18n'

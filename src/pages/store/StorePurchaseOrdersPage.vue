@@ -105,7 +105,7 @@
                 @change="onPickItem(item, $event)"
               >
                 <template #option="{ option }">
-                  <span>{{ option.label }} <small class="muted">{{ option.category }} · {{ curCode() }} {{ Number(option.unit_cost || 0).toLocaleString() }}</small></span>
+                  <span>{{ option.label }} <small class="muted">{{ humanizeValue(option.category) }} · {{ curCode() }} {{ Number(option.unit_cost || 0).toLocaleString() }}</small></span>
                 </template>
               </SearchableSelect>
               <input v-model.number="item.quantity" type="number" min="1" class="sm-input" :placeholder="$t('inventory.quantity')" required />
@@ -217,6 +217,7 @@
 
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { goodsReceivedNoteApi, purchaseOrderApi, purchaseRequisitionApi, supplierApi } from '@/api'

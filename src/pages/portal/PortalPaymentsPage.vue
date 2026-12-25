@@ -78,12 +78,12 @@
                 <td class="ref-cell">{{ p.reference_number || p.transaction_reference || '—' }}</td>
                 <td>
                   <span class="method-badge" :class="`method-badge--${methodKey(p.payment_method)}`">
-                    <i :class="methodIcon(p.payment_method)"></i> {{ p.payment_method || '—' }}
+                    <i :class="methodIcon(p.payment_method)"></i> {{ humanizeValue(p.payment_method || '—') }}
                   </span>
                 </td>
                 <td class="amount-cell">{{ curCode() }} {{ Number(p.amount || 0).toLocaleString() }}</td>
                 <td>
-                  <span class="status-pill" :class="`status-pill--${p.status}`">{{ p.status }}</span>
+                  <span class="status-pill" :class="`status-pill--${p.status}`">{{ humanizeValue(p.status) }}</span>
                 </td>
                 <td>{{ p.description || p.purpose || '—' }}</td>
               </tr>
@@ -219,6 +219,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { portalPaymentApi } from '@/api'
 
 import { useTenantCurrency } from '@/utils/currency'

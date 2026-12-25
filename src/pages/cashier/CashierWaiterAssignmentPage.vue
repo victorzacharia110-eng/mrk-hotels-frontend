@@ -265,7 +265,7 @@
                     <td>{{ order.table_number || '—' }}</td>
                     <td class="center">{{ order.covers ?? '—' }}</td>
                     <td class="right">{{ fmtMoney(order.total_amount) }}</td>
-                    <td><span class="status-chip" :class="order.payment_status">{{ order.payment_status }}</span></td>
+                    <td><span class="status-chip" :class="order.payment_status">{{ humanizeValue(order.payment_status) }}</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -341,6 +341,7 @@
 <script setup>
 
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { cashierApi, tableApi, orderApi } from '@/api'

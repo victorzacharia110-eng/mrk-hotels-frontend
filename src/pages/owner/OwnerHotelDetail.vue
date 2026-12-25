@@ -20,7 +20,7 @@
           <p class="muted">{{ [hotel.address, hotel.phone, hotel.email].filter(Boolean).join(' · ') || '—' }}</p>
         </div>
         <div class="head-badges">
-          <span class="badge" :class="statusBadge(hotel.status)">{{ hotel.status }}</span>
+          <span class="badge" :class="statusBadge(hotel.status)">{{ humanizeValue(hotel.status) }}</span>
           <span class="badge badge-blue">{{ hotel.subscription_plan || '—' }}</span>
           <button class="btn btn-secondary btn-sm" @click="startEdit"><i class="fas fa-pen"></i> {{ $t('common.edit') }}</button>
         </div>
@@ -44,7 +44,7 @@
           <div class="field"><span class="label">{{ $t('owner.email') }}</span><strong>{{ hotel.email || '—' }}</strong></div>
           <div class="field"><span class="label">{{ $t('owner.phone') }}</span><strong>{{ hotel.phone || '—' }}</strong></div>
           <div class="field"><span class="label">{{ $t('owner.rooms') }}</span><strong>{{ hotel.rooms ?? hotel.total_rooms_declared ?? '—' }}</strong></div>
-          <div class="field"><span class="label">{{ $t('owner.status') }}</span><strong>{{ hotel.status || '—' }}</strong></div>
+          <div class="field"><span class="label">{{ $t('owner.status') }}</span><strong>{{ humanizeValue(hotel.status || '—') }}</strong></div>
         </div>
       </div>
 
@@ -52,7 +52,7 @@
         <div class="card-head-row"><h2 class="card-title">{{ $t('owner.subscriptionsTab') }}</h2></div>
         <div class="detail-grid">
           <div class="field"><span class="label">{{ $t('owner.subscriptionPlan') }}</span><strong>{{ hotel.subscription_plan || '—' }}</strong></div>
-          <div class="field"><span class="label">{{ $t('owner.status') }}</span><strong>{{ hotel.subscription_status || hotel.status || '—' }}</strong></div>
+          <div class="field"><span class="label">{{ $t('owner.status') }}</span><strong>{{ humanizeValue(hotel.subscription_status || hotel.status || '—') }}</strong></div>
           <div class="field"><span class="label">{{ $t('superadmin.trialEnds') }}</span><strong>{{ formatDate(hotel.trial_ends_at) }}</strong></div>
           <div class="field"><span class="label">{{ $t('owner.subscriptionDates') }}</span><strong>{{ formatRange(hotel.created_at, hotel.subscription_renewal_at || hotel.trial_ends_at) }}</strong></div>
         </div>
@@ -78,7 +78,7 @@
           <div class="sub-actions"><button class="btn btn-primary" :disabled="saving">{{ integrationForm.id ? $t('common.update') : $t('common.add') }}</button><button v-if="integrationForm.id" type="button" class="btn btn-secondary" @click="resetIntegration">Cancel</button></div>
         </form>
         <div class="table-scroll" style="margin-top:14px"><table class="table"><thead><tr><th>Name</th><th>Provider</th><th>Status</th><th>Notes</th><th>{{ $t('owner.actions') }}</th></tr></thead><tbody>
-          <tr v-for="r in integrations" :key="r.id"><td>{{ r.name }}</td><td>{{ r.provider || '—' }}</td><td>{{ r.status || '—' }}</td><td>{{ r.notes || '—' }}</td><td class="actions"><button class="btn btn-sm btn-secondary" @click="editIntegration(r)">Edit</button><button class="btn btn-sm btn-danger" @click="removeIntegration(r)">Delete</button></td></tr>
+          <tr v-for="r in integrations" :key="r.id"><td>{{ r.name }}</td><td>{{ humanizeValue(r.provider || '—') }}</td><td>{{ humanizeValue(r.status || '—') }}</td><td>{{ r.notes || '—' }}</td><td class="actions"><button class="btn btn-sm btn-secondary" @click="editIntegration(r)">Edit</button><button class="btn btn-sm btn-danger" @click="removeIntegration(r)">Delete</button></td></tr>
           <tr v-if="!integrations.length"><td colspan="5" class="empty">{{ $t('owner.noData') }}</td></tr>
         </tbody></table></div>
       </div>
@@ -95,7 +95,7 @@
           <div class="sub-actions"><button class="btn btn-primary" :disabled="saving">{{ licenseForm.id ? $t('common.update') : $t('common.add') }}</button><button v-if="licenseForm.id" type="button" class="btn btn-secondary" @click="resetLicense">Cancel</button></div>
         </form>
         <div class="table-scroll" style="margin-top:14px"><table class="table"><thead><tr><th>Name</th><th>Number</th><th>Issuer</th><th>Expires</th><th>Status</th><th>{{ $t('owner.actions') }}</th></tr></thead><tbody>
-          <tr v-for="r in licenses" :key="r.id"><td>{{ r.name }}</td><td>{{ r.license_number || '—' }}</td><td>{{ r.issuer || '—' }}</td><td>{{ formatDate(r.expires_at) }}</td><td>{{ r.status || '—' }}</td><td class="actions"><button class="btn btn-sm btn-secondary" @click="editLicense(r)">Edit</button><button class="btn btn-sm btn-danger" @click="removeLicense(r)">Delete</button></td></tr>
+          <tr v-for="r in licenses" :key="r.id"><td>{{ r.name }}</td><td>{{ r.license_number || '—' }}</td><td>{{ r.issuer || '—' }}</td><td>{{ formatDate(r.expires_at) }}</td><td>{{ humanizeValue(r.status || '—') }}</td><td class="actions"><button class="btn btn-sm btn-secondary" @click="editLicense(r)">Edit</button><button class="btn btn-sm btn-danger" @click="removeLicense(r)">Delete</button></td></tr>
           <tr v-if="!licenses.length"><td colspan="6" class="empty">{{ $t('owner.noData') }}</td></tr>
         </tbody></table></div>
       </div>
@@ -119,7 +119,7 @@
         </form>
         <h3 class="subhead">{{ $t('owner.revenueExpenses') }}</h3>
         <div class="table-scroll"><table class="table"><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th class="num">Amount</th><th>{{ $t('owner.actions') }}</th></tr></thead><tbody>
-          <tr v-for="r in entries" :key="r.id"><td>{{ formatDate(r.occurred_on) }}</td><td>{{ r.type }}</td><td>{{ r.category || '—' }}</td><td>{{ r.description || '—' }}</td><td class="num">{{ curCode() }} {{ Number(r.amount||0).toLocaleString() }}</td><td class="actions"><button class="btn btn-sm btn-secondary" @click="editEntry(r)">Edit</button><button class="btn btn-sm btn-danger" @click="removeEntry(r)">Delete</button></td></tr>
+          <tr v-for="r in entries" :key="r.id"><td>{{ formatDate(r.occurred_on) }}</td><td>{{ humanizeValue(r.type) }}</td><td>{{ humanizeValue(r.category || '—') }}</td><td>{{ r.description || '—' }}</td><td class="num">{{ curCode() }} {{ Number(r.amount||0).toLocaleString() }}</td><td class="actions"><button class="btn btn-sm btn-secondary" @click="editEntry(r)">Edit</button><button class="btn btn-sm btn-danger" @click="removeEntry(r)">Delete</button></td></tr>
           <tr v-if="!entries.length"><td colspan="6" class="empty">{{ $t('owner.noData') }}</td></tr>
         </tbody></table></div>
       </div>
@@ -163,6 +163,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { ownerApi } from '@/api'

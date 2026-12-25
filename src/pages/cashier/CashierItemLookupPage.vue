@@ -59,7 +59,7 @@
           <tbody>
             <tr v-for="item in pagedItems" :key="item.menu_item_id">
               <td><strong>{{ item.item_name }}</strong></td>
-              <td>{{ item.category || '—' }}</td>
+              <td>{{ humanizeValue(item.category || '—') }}</td>
               <td>{{ item.sub_category || '—' }}</td>
               <td>{{ item.si_unit || '—' }}</td>
               <td>{{ item.tax_group || '—' }}</td>
@@ -79,6 +79,7 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { menuItemApi } from '@/api'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import PaginationBar from '@/components/store/PaginationBar.vue'

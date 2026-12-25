@@ -254,7 +254,7 @@
                 <td>{{ prettyDate(r.check_in_date) }}</td>
                 <td>{{ prettyDate(r.check_out_date) }}</td>
                 <td>{{ r.guest_name }}<span v-if="r.company_name" class="cap"> · {{ r.company_name }}</span></td>
-                <td>{{ r.room }}<span v-if="r.room_type" class="cap"> · {{ r.room_type }}</span></td>
+                <td>{{ r.room }}<span v-if="r.room_type" class="cap"> · {{ humanizeValue(r.room_type) }}</span></td>
                 <td class="num">{{ r.pax }}</td>
                 <td>{{ displayBookingReference(r.booking_reference) }}</td>
                 <td>
@@ -1500,7 +1500,7 @@ function statusLabel(status) {
     dirty: 'reports.statusDirty',
   }
   const key = keys[status]
-  return key && te(key) ? t(key) : status.replace('_', ' ')
+  return key && te(key) ? t(key) : humanizeValue(status)
 }
 
 const showCloseModal = ref(false)
@@ -1750,7 +1750,7 @@ async function exportCsv() {
         { section: 'Revenue', item: t('nightAudit.totalRevenue'), value: report.value.revenue.total },
         ...Object.entries(report.value.collections.by_method).map(([m, v]) => ({
           section: 'Collections',
-          item: m.replace('_', ' '),
+          item: humanizeValue(m),
           value: v,
         })),
         { section: 'Collections', item: t('nightAudit.totalCollected'), value: report.value.collections.total },

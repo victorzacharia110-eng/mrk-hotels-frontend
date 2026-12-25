@@ -970,8 +970,7 @@
         <div class="forward-list">
           <button v-for="room in roomLinkResults" :key="room.room_id" class="forward-item" @click="linkRoom(room)">
             <span class="avatar avatar-room"><i class="fas fa-bed"></i></span>
-            <span class="forward-item-name">{{ room.room_number }} <span class="muted">{{ room.room_type || ''
-            }}</span></span>
+            <span class="forward-item-name">{{ room.room_number }} <span class="muted">{{ humanizeValue(room.room_type || '') }}</span></span>
             <i class="fas fa-link forward-go"></i>
           </button>
           <div v-if="!roomLinkResults.length" class="muted forward-empty">
@@ -1119,7 +1118,7 @@
               <div class="ws-card-body">
                 <span class="muted">{{ m.organizer?.full_name }}</span>
                 <span class="invitee-chip" :class="inv.status" v-for="inv in m.invitees" :key="inv.id">
-                  {{ inv.user?.full_name }} · {{ inv.status }}
+                  {{ inv.user?.full_name }} · {{ humanizeValue(inv.status) }}
                 </span>
               </div>
               <div v-if="m.my_invitee" class="ws-card-foot">
@@ -1207,8 +1206,7 @@
               </div>
               <p class="ws-card-body">{{ g.body }}</p>
               <div class="ws-card-foot">
-                <span class="badge" :class="g.status === 'delivered' ? 'badge-green' : 'badge-blue'">{{ g.status
-                }}</span>
+                <span class="badge" :class="g.status === 'delivered' ? 'badge-green' : 'badge-blue'">{{ humanizeValue(g.status) }}</span>
               </div>
             </div>
             <div v-if="!guestMessages.length" class="muted side-empty">
@@ -1374,6 +1372,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'

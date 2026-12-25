@@ -19,7 +19,7 @@
             <div class="peek-meta">
               <span><strong>{{ $t('cashier.summary.guest') }}:</strong> {{ order.guest_name || '—' }}</span>
               <span><strong>{{ $t('cashier.summary.waiter') }}:</strong> {{ order.waiter_name || '—' }}</span>
-              <span><strong>{{ $t('common.status') }}:</strong> {{ order.status }}</span>
+              <span><strong>{{ $t('common.status') }}:</strong> {{ humanizeValue(order.status) }}</span>
             </div>
             <p v-if="order.status === 'cancelled'" class="peek-reason">
               <strong>{{ $t('storeManager.common.reason') }}:</strong> {{ order.void_reason || '—' }}
@@ -64,6 +64,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { orderApi } from '@/api'
 
 const props = defineProps({

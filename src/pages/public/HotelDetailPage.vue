@@ -65,7 +65,7 @@
 
         <div v-if="pagedRooms.length" class="room-grid">
           <article v-for="room in pagedRooms" :key="room.room_id" class="room-card">
-            <span class="badge" :class="statusBadge(room.status)">{{ room.status }}</span>
+            <span class="badge" :class="statusBadge(room.status)">{{ humanizeValue(room.status) }}</span>
             <h3>{{ roomTypeLabel(room.room_type) }}</h3>
             <p class="muted">{{ $t('hotelDetail.capacity', { count: room.max_occupancy }) }}</p>
             <p class="room-price">{{ curCode() }} {{ room.price_per_night.toLocaleString() }} {{ $t('home.perNight') }}</p>
@@ -94,6 +94,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { publicApi } from '@/api'

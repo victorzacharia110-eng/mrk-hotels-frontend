@@ -77,7 +77,7 @@
                 <td>{{ h.subscription_plan || '—' }}</td>
                 <td>{{ formatRange(h.created_at, h.subscription_renewal_at || h.trial_ends_at) }}</td>
                 <td>{{ h.cloud_storage_consumed || '—' }}</td>
-                <td><span class="badge" :class="statusBadge(h.status)">{{ h.status }}</span></td>
+                <td><span class="badge" :class="statusBadge(h.status)">{{ humanizeValue(h.status) }}</span></td>
                 <td><button class="btn btn-sm btn-secondary" @click="openPanel(h)"><i class="fas fa-arrow-up-right-from-square"></i> {{ $t('owner.viewPanel') }}</button></td>
               </tr>
               <tr v-if="!filtered.length"><td colspan="9" class="empty">{{ $t('owner.noHotels') }}</td></tr>
@@ -123,6 +123,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRouter } from 'vue-router'
 import { ownerApi } from '@/api'
 import { useTenantCurrency } from '@/utils/currency'

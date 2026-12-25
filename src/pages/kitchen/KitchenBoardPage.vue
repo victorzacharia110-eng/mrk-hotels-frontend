@@ -124,7 +124,7 @@
 
             <p class="open-total">
               {{ $t('orderTaker.orderTotal') }}: <strong>{{ curCode() }} {{ money(order.total_amount) }}</strong>
-              · <span :class="order.payment_status === 'unpaid' ? 'pay-unpaid' : 'pay-ok'">{{ order.payment_status }}</span>
+              · <span :class="order.payment_status === 'unpaid' ? 'pay-unpaid' : 'pay-ok'">{{ humanizeValue(order.payment_status) }}</span>
             </p>
           </article>
         </div>
@@ -170,6 +170,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { orderApi } from '@/api'
 import { useOrderRealtime } from '@/composables/useOrderRealtime'

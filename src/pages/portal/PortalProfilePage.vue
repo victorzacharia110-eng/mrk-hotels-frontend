@@ -78,7 +78,7 @@
             <span class="info-label">{{ $t('portalProfile.status') }}</span>
             <span class="info-value">
               <span class="status-dot" :class="`status-dot--${tenant?.subscription_status}`"></span>
-              {{ tenant?.subscription_status }}
+              {{ humanizeValue(tenant?.subscription_status) }}
             </span>
           </div>
           <div class="info-item">
@@ -136,6 +136,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { authApi, hotelSettingsApi } from '@/api'

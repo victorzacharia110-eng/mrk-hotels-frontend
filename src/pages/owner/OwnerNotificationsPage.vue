@@ -8,7 +8,7 @@
       <div class="table-scroll"><table class="table"><thead><tr><th>{{ $t('common.date') || 'Date' }}</th><th>{{ $t('owner.hotel') }}</th><th>Type</th><th>Title</th><th>Message</th><th>Status</th></tr></thead>
       <tbody>
         <tr v-for="n in filtered" :key="n.id">
-          <td>{{ fmt(n.created_at) }}</td><td>{{ n.hotel_name || '—' }}</td><td class="mono">{{ n.type || '—' }}</td><td>{{ n.title || '—' }}</td><td class="msg">{{ n.message || '—' }}</td>
+          <td>{{ fmt(n.created_at) }}</td><td>{{ n.hotel_name || '—' }}</td><td class="mono">{{ humanizeValue(n.type || '—') }}</td><td>{{ n.title || '—' }}</td><td class="msg">{{ n.message || '—' }}</td>
           <td><span class="badge" :class="n.read_at ? 'badge-gray':'badge-yellow'">{{ n.read_at ? 'Read':'Unread' }}</span></td>
         </tr>
         <tr v-if="!filtered.length"><td colspan="6" class="empty">{{ $t('owner.noData') }}</td></tr>
@@ -18,6 +18,7 @@
 </template>
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { ownerApi } from '@/api'
 const loading=ref(false); const error=ref(''); const rows=ref([]); const q=ref('')
 const filtered=computed(()=>{ const t=q.value.toLowerCase(); return t?rows.value.filter(r=>JSON.stringify(r).toLowerCase().includes(t)):rows.value })

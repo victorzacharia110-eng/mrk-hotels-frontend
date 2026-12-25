@@ -170,7 +170,7 @@
         </thead>
         <tbody>
           <tr v-for="(r, i) in sheet.daily_sales.rows" :key="'ds' + i">
-            <td>{{ r.type }}</td>
+            <td>{{ humanizeValue(r.type) }}</td>
             <td class="num">{{ money(r.room_charges) }}</td>
             <td class="num">{{ money(r.extra_charges) }}</td>
             <td class="num">{{ money(r.room_tax) }}</td>
@@ -198,7 +198,7 @@
       <h3 class="na-sec-title">Receipt - Detail</h3>
       <template v-if="sheet.receipts.detail.groups.length">
         <div v-for="(group, gi) in sheet.receipts.detail.groups" :key="'r' + gi">
-          <div class="na-pay-method">Pay Method <b>{{ group.method }}(TSh)</b></div>
+          <div class="na-pay-method">Pay Method <b>{{ humanizeValue(group.method) }}(TSh)</b></div>
           <table class="na-table">
             <thead>
               <tr>
@@ -262,7 +262,7 @@
           </thead>
           <tbody>
             <tr v-for="(r, i) in sheet.receipts.summary_by_method" :key="'rm' + i">
-              <td>{{ r.method }}</td>
+              <td>{{ humanizeValue(r.method) }}</td>
               <td class="num">{{ money(r.amount) }}</td>
             </tr>
             <tr class="na-total">
@@ -366,7 +366,7 @@
           </thead>
           <tbody>
             <tr v-for="(r, i) in sheet.pax_status.rows" :key="'ps' + i">
-              <td>{{ r.status }}</td>
+              <td>{{ humanizeValue(r.status) }}</td>
               <td class="num">{{ r.rooms }}</td>
               <td class="num">{{ r.adults }}</td>
               <td class="num">{{ r.children }}</td>
@@ -451,7 +451,7 @@
       <h3 class="na-sec-title">POS Payment Summary</h3>
       <template v-if="sheet.pos_payment_summary.groups.length">
         <div v-for="(group, gi) in sheet.pos_payment_summary.groups" :key="'pp' + gi">
-          <div class="na-pay-method">Pay Method <b>{{ group.method }}</b></div>
+          <div class="na-pay-method">Pay Method <b>{{ humanizeValue(group.method) }}</b></div>
           <table class="na-table">
             <thead>
               <tr>
@@ -508,6 +508,7 @@
 </template>
 
 <script setup>
+import { humanizeValue } from '@/utils/numbers'
 defineProps({
   sheet: { type: Object, required: true },
   variant: { type: String, default: 'screen' },

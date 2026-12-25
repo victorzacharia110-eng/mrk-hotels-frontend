@@ -138,7 +138,7 @@
         <div v-for="request in requests" :key="request.id" class="request-item">
           <div class="request-head">
             <strong>#{{ request.id }}</strong>
-            <span class="status-badge" :class="`status-${request.status}`">{{ request.status }}</span>
+            <span class="status-badge" :class="`status-${request.status}`">{{ humanizeValue(request.status) }}</span>
             <span class="muted">{{ formatDate(request.created_at) }}</span>
           </div>
           <p v-if="request.requester_name" class="muted">
@@ -161,6 +161,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { hotelMarketingApi } from '@/api'

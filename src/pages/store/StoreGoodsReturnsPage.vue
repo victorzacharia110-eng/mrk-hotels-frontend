@@ -24,7 +24,7 @@
               <td>{{ ret.return_number }}</td>
               <td>{{ lineSummary(ret.items) }}</td>
               <td>{{ totalQty(ret) }}</td>
-              <td><span class="chip" :class="{ danger: ret.status === 'voided' }">{{ ret.status }}</span></td>
+              <td><span class="chip" :class="{ danger: ret.status === 'voided' }">{{ humanizeValue(ret.status) }}</span></td>
               <td>
                 <button v-if="ret.status === 'completed'" class="sm-btn ghost slim-btn" @click="askVoid(ret)">
                   {{ $t('storeManager.common.void') }}
@@ -83,6 +83,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { inventoryApi, inventoryOpsApi } from '../../api'
 import PaginationBar from '@/components/store/PaginationBar.vue'

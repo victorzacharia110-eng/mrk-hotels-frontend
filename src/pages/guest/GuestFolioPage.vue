@@ -25,7 +25,7 @@
           <tr v-for="item in folio" :key="item.id">
             <td>{{ fmtDate(item.date) }}</td>
             <td>{{ item.description }}</td>
-            <td><span class="type-pill" :class="`type-pill--${item.type}`">{{ item.type }}</span></td>
+            <td><span class="type-pill" :class="`type-pill--${item.type}`">{{ humanizeValue(item.type) }}</span></td>
             <td class="amount-col" :class="{ negative: item.type === 'payment' }">
               {{ item.type === 'payment' ? '−' : '' }} {{ curCode() }} {{ Number(item.amount).toLocaleString() }}
             </td>
@@ -42,6 +42,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRouter } from 'vue-router'
 import { guestPortalApi } from '@/api'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'

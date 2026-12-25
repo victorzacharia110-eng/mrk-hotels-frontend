@@ -16,8 +16,8 @@
               <td>{{ fmt(p.created_at) }}</td>
               <td>{{ p.hotel_name || p.tenant_id }}</td>
               <td>{{ Number(p.amount||0).toLocaleString() }}</td>
-              <td>{{ p.payment_method || '—' }}</td>
-              <td><span class="badge" :class="badge(p.payment_status)">{{ p.payment_status || '—' }}</span></td>
+              <td>{{ humanizeValue(p.payment_method || '—') }}</td>
+              <td><span class="badge" :class="badge(p.payment_status)">{{ humanizeValue(p.payment_status || '—') }}</span></td>
               <td class="mono">{{ p.transaction_reference || '—' }}</td>
             </tr>
             <tr v-if="!filtered.length"><td colspan="6" class="empty">{{ $t('owner.noData') }}</td></tr>
@@ -29,6 +29,7 @@
 </template>
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { ownerApi } from '@/api'
 const loading=ref(false); const error=ref(''); const rows=ref([]); const q=ref('')
 const filtered=computed(()=>{ const t=q.value.toLowerCase(); if(!t) return rows.value; return rows.value.filter(r=>JSON.stringify(r).toLowerCase().includes(t)) })

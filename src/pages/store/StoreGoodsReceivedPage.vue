@@ -35,7 +35,7 @@
                   <td>{{ m.created_at ? new Date(m.created_at).toLocaleDateString() : '—' }}</td>
                   <td>{{ m.created_at ? new Date(m.created_at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '—' }}</td>
                   <td><strong>{{ m.item_name || m.item?.item_name }}</strong></td>
-                  <td>{{ m.type || m.movement_type }}</td>
+                  <td>{{ humanizeValue(m.type || m.movement_type) }}</td>
                   <td>{{ m.quantity }}</td>
                   <td>{{ movementReference(m) }}</td>
                   <td>{{ m.user_name || m.user?.name || '—' }}</td>
@@ -314,6 +314,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { goodsReceivedNoteApi, purchaseOrderApi, storeApi } from '@/api'

@@ -84,7 +84,7 @@
             <td><strong>{{ dept.name }}</strong></td>
             <td>
               <span class="badge" :class="dept.status === 'active' ? 'badge-green' : 'badge-gray'">
-                {{ dept.status }}
+                {{ humanizeValue(dept.status) }}
               </span>
             </td>
             <td>
@@ -157,6 +157,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { inventoryOpsApi } from '@/api'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'

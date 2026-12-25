@@ -176,6 +176,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { companyApi, paymentApi, reservationApi } from '@/api'
 import {
@@ -252,7 +253,7 @@ function providerLabel(provider) {
 function statusLabel(s) {
   if (s === 'completed') return t('payments.statusCompleted')
   if (s === 'awaiting_confirmation') return t('payments.statusAwaiting')
-  return String(s || '').replace(/_/g, ' ')
+  return humanizeValue(String(s || ''))
 }
 
 function paymentDate(p) {

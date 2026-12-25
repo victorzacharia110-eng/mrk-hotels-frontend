@@ -234,7 +234,7 @@
                 class="fas fa-broom hk-occupied-flag"
                 :title="$t('housekeeping.occupiedNeedsClean')"
               ></i>
-              <div class="muted capitalize">{{ task.room.room_type }}</div>
+              <div class="muted capitalize">{{ humanizeValue(task.room.room_type) }}</div>
               <div v-if="task.remarks" class="muted">{{ task.remarks }}</div>
             </td>
             <td v-else>-</td>
@@ -519,6 +519,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useBusinessDateStore } from '@/stores/businessDate'

@@ -24,7 +24,7 @@
               <td>{{ list.ml_number }}</td>
               <td>{{ list.indent?.indent_number || '—' }}</td>
               <td>{{ lineSummary(list.items) }}</td>
-              <td><span class="chip" :class="{ danger: list.status === 'voided' }">{{ list.status }}</span></td>
+              <td><span class="chip" :class="{ danger: list.status === 'voided' }">{{ humanizeValue(list.status) }}</span></td>
               <td class="actions">
                 <button v-if="list.status === 'draft'" class="sm-btn slim-btn ok" @click="submit(list)">
                   {{ $t('storeManager.marketLists.submit') }}
@@ -99,6 +99,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { inventoryApi, inventoryOpsApi } from '../../api'
 import PaginationBar from '@/components/store/PaginationBar.vue'

@@ -84,7 +84,7 @@
                 </td>
                 <td>
                   <span class="status-dot" :class="`status-dot--${hotel.status}`"></span>
-                  {{ hotel.status }}
+                  {{ humanizeValue(hotel.status) }}
                 </td>
                 <td class="col-integration">
                   <IntegrationStatusCell :data="hotel.integrations.booking_com" name="Booking.com" />
@@ -109,6 +109,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { integrationDashboardApi } from '@/api'
 import IntegrationStatusCell from '@/components/IntegrationStatusCell.vue'
 

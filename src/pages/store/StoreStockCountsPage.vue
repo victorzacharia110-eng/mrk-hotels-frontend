@@ -51,7 +51,7 @@
         <tbody>
           <tr v-for="row in pagedActiveRows" :key="row.take_item_id">
             <td>{{ row.item?.item_name || '—' }}</td>
-            <td>{{ row.item?.category || row.category || '—' }}</td>
+            <td>{{ humanizeValue(row.item?.category || row.category || '—') }}</td>
             <td class="muted-cell">{{ row.item?.description || '—' }}</td>
             <td>{{ row.expected_qty }}</td>
             <td><input v-model.number="row.counted_qty" type="number" min="0" class="sm-input slim" :data-row="row.take_item_id" @input="markDirty" @change="markDirty" @keydown.enter.prevent="focusNextCount($event)" /></td>
@@ -132,7 +132,7 @@
           <div class="take-meta">
             <p><strong>{{ $t('common.date') }}:</strong> {{ fmtDate(detailTake.business_date || detailTake.created_at) }}</p>
             <p><strong>{{ $t('common.time') }}:</strong> {{ fmtTime(detailTake.created_at) }}</p>
-            <p><strong>{{ $t('common.status') }}:</strong> <span class="chip" :class="{ danger: detailTake.status === 'voided' }">{{ detailTake.status }}</span></p>
+            <p><strong>{{ $t('common.status') }}:</strong> <span class="chip" :class="{ danger: detailTake.status === 'voided' }">{{ humanizeValue(detailTake.status) }}</span></p>
             <p><strong>{{ $t('storeManager.adjustments.costValue') }}:</strong> {{ money(takeCost(detailTake)) }}</p>
           </div>
           <p v-if="detailTake.notes"><strong>{{ $t('common.description') }}:</strong> {{ detailTake.notes }}</p>
@@ -191,6 +191,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { inventoryOpsApi } from '../../api'
 import PaginationBar from '@/components/store/PaginationBar.vue'

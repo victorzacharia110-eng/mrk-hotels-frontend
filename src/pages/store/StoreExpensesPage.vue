@@ -39,7 +39,7 @@
               <td class="ref-cell">{{ e.reference || '-' }}</td>
               <td>{{ e.description }}</td>
               <td>{{ e.particular || '-' }}</td>
-              <td><span class="chip">{{ e.category }}</span></td>
+              <td><span class="chip">{{ humanizeValue(e.category) }}</span></td>
               <td><strong>{{ curCode() }} {{ Number(e.amount || 0).toLocaleString() }}</strong></td>
               <td><button class="sm-btn sm danger" @click="remove(e)"><i class="fas fa-trash"></i></button></td>
             </tr>
@@ -85,6 +85,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
 import { storeApi, inventoryOpsApi } from '../../api'
 import CalendarInput from '@/components/CalendarInput.vue'
