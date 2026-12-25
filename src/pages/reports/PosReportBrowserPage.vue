@@ -596,7 +596,7 @@ import { usePrintSettingsStore } from '@/stores/printSettings'
 import { printHtmlSilently } from '@/utils/reportPrint'
 import ConfirmModal from '@/components/ConfirmModal.vue'
 import { selectedOutlet } from '@/composables/useOutletContext'
-import { formatNumber, isIdentifierKey } from '@/utils/numbers'
+import { formatNumber, humanizeValue, isIdentifierKey } from '@/utils/numbers'
 import { fmtLedgerMoney, fmtQty, unitSuffix, fmtLedgerDateTime, ledgerTypeLabel, buildLedgerGroups, INVENTORY_CATEGORIES } from '@/utils/ezeeLedger'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import { useWorkingDateStore } from '@/stores/workingDate'
@@ -1381,7 +1381,8 @@ const businessSources = computed(() => ({
 function columnLabel(key, fallback) {
   if (te(`reportColumns.${key}`)) return t(`reportColumns.${key}`)
   if (te(`posReports.columns.${String(key).replace(/-/g, '_')}`)) return t(`posReports.columns.${String(key).replace(/-/g, '_')}`)
-  return fallback || String(key).replace(/_/g, ' ')
+  if (fallback) return humanizeValue(String(fallback))
+  return humanizeValue(String(key))
 }
 
 /** Rows carrying a `band` marker render as stacked band/header/footer rows. */
@@ -1398,7 +1399,12 @@ function formatCell(value, format, key = null) {
   if (format === 'money' && typeof value === 'number') return money(value)
   if (format === 'pct') return `${value}%`
   if (typeof value === 'number') return formatNumber(value, key)
-  if (Array.isArray(value)) return value.join(', ') || '—'
+  if (typeof value === 'string' && !isIdentifierKey(key)) {
+    const n = Number(value)
+    if (value.trim() !== '' && Number.isFinite(n) && /^-?\d+(\.\d+)?$/.test(value.trim())) return formatNumber(n, key)
+  }
+  if (Array.isArray(value)) return value.map((v) => humanizeValue(String(v ?? ''))).join(', ') || '—'
+  if (typeof value === 'string') return humanizeValue(value)
   return String(value)
 }
 
@@ -1413,6 +1419,8 @@ function summaryValue(value, key) {
     if (isIdentifierKey(key)) return String(value)
     return Number.isInteger(value) ? formatNumber(value, key) : money(value)
   }
+  if (typeof value === 'string') return humanizeValue(value)
+  if (Array.isArray(value)) return value.map((v) => humanizeValue(String(v ?? ''))).join(', ') || '—'
   return value === null || value === undefined ? '—' : String(value)
 }
 

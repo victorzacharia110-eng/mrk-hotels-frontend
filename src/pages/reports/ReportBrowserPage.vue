@@ -295,7 +295,7 @@
             <tbody>
               <tr v-for="(count, statusKey) in report.by_status" :key="statusKey">
                 <td class="capitalize">{{ statusLabel(statusKey) }}</td>
-                <td class="num">{{ count }}</td>
+                <td class="num">{{ formatNumber(count) }}</td>
               </tr>
               <tr v-if="!Object.keys(report.by_status || {}).length">
                 <td colspan="2" class="rb-empty">{{ $t('reportBrowser.noRows') }}</td>
@@ -317,8 +317,8 @@
             </thead>
             <tbody>
               <tr v-for="(count, type) in report.by_type" :key="type">
-                <td>{{ type }}</td>
-                <td class="num">{{ count }}</td>
+                <td>{{ humanizeValue(type) }}</td>
+                <td class="num">{{ formatNumber(count) }}</td>
               </tr>
               <tr v-if="!Object.keys(report.by_type || {}).length">
                 <td colspan="2" class="rb-empty">{{ $t('reportBrowser.noRows') }}</td>
@@ -536,7 +536,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useWorkingDateStore } from '@/stores/workingDate'
 import { currencyCode } from '@/utils/currency'
 import { displayBookingReference } from '@/utils/bookingReference'
-import { formatNumber, isIdentifierKey } from '@/utils/numbers'
+import { formatNumber, humanizeValue, isIdentifierKey } from '@/utils/numbers'
 import { nightAuditApi, guestReportApi, reportApi, hotelSettingsApi } from '@/api'
 import { exportCSV } from '@/utils/export'
 import { usePrintSettingsStore } from '@/stores/printSettings'
@@ -1375,7 +1375,8 @@ async function loadEngine() {
 
 function engineColumnLabel(key, fallback) {
   if (te(`reportColumns.${key}`)) return t(`reportColumns.${key}`)
-  return fallback || String(key).replace(/_/g, ' ')
+  if (fallback) return humanizeValue(String(fallback))
+  return humanizeValue(String(key))
 }
 
 function formatEngineCell(value, key, format) {
@@ -1384,15 +1385,12 @@ function formatEngineCell(value, key, format) {
   if (format === 'money' && typeof value === 'number') return money(value)
   if (format === 'pct') return `${value}%`
   if (typeof value === 'number') return formatNumber(value, key)
-  if (Array.isArray(value)) return value.join(', ') || '—'
-  // Enum/status codes come through as snake_case from the engine
-  // ("walk_in", "billed_to_room"); render them as plain words.
-  if (typeof value === 'string' && value.includes('_')) {
-    return value
-      .split('_')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ')
+  if (typeof value === 'string' && !isIdentifierKey(key)) {
+    const n = Number(value)
+    if (value.trim() !== '' && Number.isFinite(n) && /^-?\d+(\.\d+)?$/.test(value.trim())) return formatNumber(n, key)
   }
+  if (Array.isArray(value)) return value.map((v) => humanizeValue(String(v ?? ''))).join(', ') || '—'
+  if (typeof value === 'string') return humanizeValue(value)
   return String(value)
 }
 
@@ -1408,7 +1406,12 @@ function engineSummaryValue(value, key) {
     if (isIdentifierKey(key)) return String(value)
     return Number.isInteger(value) ? formatNumber(value, key) : money(value)
   }
-  return value === null || value === undefined ? '—' : String(value)
+  if (typeof value === 'string' && !isIdentifierKey(key)) {
+    const n = Number(value)
+    if (value.trim() !== '' && Number.isFinite(n) && /^-?\d+(\.\d+)?$/.test(value.trim())) return formatNumber(n, key)
+  }
+  if (typeof value === 'string') return humanizeValue(value)
+  return value === null || value === undefined ? '—' : humanizeValue(String(value))
 }
 
 async function loadGuestList() {

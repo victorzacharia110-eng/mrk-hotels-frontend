@@ -49,5 +49,31 @@ export function formatNumber(value, key = null) {
         : NaN
   if (!Number.isFinite(n)) return String(value)
   if (isIdentifierKey(key)) return String(value)
+  if (typeof value === 'string' && !/^-?\d+(\.\d+)?$/.test(value.trim())) return String(value)
   return n.toLocaleString('en', { maximumFractionDigits: 2 })
+}
+
+const ACRONYMS = { id: 'ID', vat: 'VAT', tin: 'TIN', pin: 'PIN', pos: 'POS', ota: 'OTA', usd: 'USD', tzs: 'TZS' }
+
+/**
+ * Turns a machine-style value like "national_id" into "National ID".
+ * Leaves normal text unchanged.
+ * @param {*} value
+ * @returns {string}
+ */
+export function humanizeValue(value) {
+  if (typeof value !== 'string') return String(value ?? '')
+  if (!value.includes('_')) return value
+  if (/\s/.test(value)) return value
+  if (!/^[A-Za-z0-9_]+$/.test(value)) return value
+  return value
+    .split('_')
+    .filter(Boolean)
+    .map((word) => {
+      const lower = word.toLowerCase()
+      if (ACRONYMS[lower]) return ACRONYMS[lower]
+      if (/^\d+$/.test(word)) return word
+      return lower.charAt(0).toUpperCase() + lower.slice(1)
+    })
+    .join(' ')
 }
