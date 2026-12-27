@@ -68,7 +68,6 @@
     <div class="sm-toolbar">
       <CalendarInput v-model="businessDate" :clearable="false" @change="load" />
       <div class="sm-search"><i class="fas fa-magnifying-glass"></i><input v-model="q" type="text" :placeholder="$t('common.search')" /></div>
-      <select v-if="statuses.length" v-model="status" class="sm-select"><option value="">{{ $t('common.status') }}</option><option v-for="s in statuses" :key="s" :value="s">{{ s }}</option></select>
       <button v-if="isCurrentBusinessDate && register?.status !== 'open'" class="sm-btn" @click="showOpen = true"><i class="fas fa-lock-open"></i> {{ $t('storeManager.register.open') }}</button>
       <template v-else-if="isCurrentBusinessDate">
         <button class="sm-btn ghost" @click="showFloat = true"><i class="fas fa-plus-circle"></i> {{ $t('storeManager.register.addFloat') }}</button>
@@ -166,7 +165,7 @@ const register = ref(null)
 const businessDate = ref('')
 const workingDateStore = useWorkingDateStore()
 const shifts = ref([])
-const { q, status, statuses, page, lastPage, paged } = useClientTable(shifts, { pageSize: 15, searchFields: ['status', (s) => s.user?.name] })
+const { q, page, lastPage, paged } = useClientTable(shifts, { pageSize: 15, searchFields: ['status', (s) => s.user?.name] })
 const loading = ref(false)
 const saving = ref(false)
 const showOpen = ref(false)

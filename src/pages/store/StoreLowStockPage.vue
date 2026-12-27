@@ -57,11 +57,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { humanizeValue } from '@/utils/numbers'
 import { useRouter } from 'vue-router'
 import { storeApi } from '../../api'
-import { shelfId } from '@/composables/useOutletContext'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import { useCategoriesStore } from '@/stores/categories'
 
@@ -99,16 +98,11 @@ function reorder() {
 async function load() {
   loading.value = true
   try {
-    const res = await storeApi.lowStock({ department_id: shelfId.value || undefined })
+    const res = await storeApi.lowStock()
     const items = res.data.data || res.data || []
     alerts.value = items.filter((i) => Number(i.quantity_in_stock) <= Number(i.reorder_level || 0) || i.status === 'out_of_stock')
   } finally { loading.value = false }
 }
-watch(shelfId, () => {
-  selected.value = []
-  load()
-})
-
 onMounted(async () => {
   await categoriesStore.ensureLoaded()
   load()
@@ -120,4 +114,7 @@ onMounted(async () => {
 .chip-amber { background: #fef3c7; color: #92400e; }
 .pick-col { width: 36px; }
 .pick-col input { width: 16px; height: 16px; cursor: pointer; }
+.sm-table th:nth-child(4), .sm-table td:nth-child(4) { width: 150px; }
+.sm-table th:nth-child(7), .sm-table td:nth-child(7) { width: 220px; }
+.sm-table .chip { display: inline-flex; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 </style>

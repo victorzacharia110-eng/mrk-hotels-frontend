@@ -71,9 +71,7 @@
             <tr>
               <th>{{ $t('goodsReceived.number') }}</th>
               <th>{{ $t('goodsReceived.supplier') }}</th>
-              <th>{{ $t('goodsReceived.receivedDate') }}</th>
-              <th>{{ $t('goodsReceived.deliveryNote') }}</th>
-              <th>{{ $t('goodsReceived.attachments') }}</th>
+              <th>{{ $t('goodsReceived.value') }}</th>
               <th>{{ $t('common.actions') }}</th>
             </tr>
           </thead>
@@ -81,14 +79,7 @@
             <tr v-for="grn in paged" :key="grn.grn_id">
               <td><strong>{{ grn.grn_number }}</strong></td>
               <td>{{ grn.supplier?.supplier_name || '-' }}</td>
-              <td>{{ formatDate(grn.received_date) }}</td>
-              <td>{{ grn.delivery_note_number || '-' }}</td>
-              <td>
-                <span v-if="(grn.attachments || []).length" class="paperclip" :title="grn.attachments.length + ' file(s)'">
-                  <i class="fas fa-paperclip"></i> {{ grn.attachments.length }}
-                </span>
-                <span v-else>-</span>
-              </td>
+              <td>{{ money(grnValue(grn)) }}</td>
               <td>
                 <div class="row-actions">
                   <button class="sm-btn sm ghost" @click="openDetail(grn)"><i class="fas fa-eye"></i></button>
@@ -117,7 +108,7 @@
         <form class="sm-modal-body" @submit.prevent="save">
           <div class="form-grid">
             <div class="form-field">
-              <label>{{ $t('goodsReceived.purchaseOrder') }}</label>
+              <label>{{ $t('goodsReceived.selectPurchaseOrder') }}</label>
               <SearchableSelect
                 v-model="form.po_id"
                 :options="poSelectOptions"
@@ -134,7 +125,16 @@
             <div class="form-field full"><label>{{ $t('common.notes') }}</label><textarea v-model="form.notes" rows="2" class="sm-textarea"></textarea></div>
           </div>
 
-          <div v-if="!editingGrnId" class="delivery-files">
+          <div class="delivery-files">
+            <ul v-if="editingGrnId && recallAttachments.length" class="file-list">
+              <li v-for="a in recallAttachments" :key="a.grn_attachment_id">
+                <label>
+                  <input v-model="removedAttachmentIds" type="checkbox" :value="a.grn_attachment_id" />
+                  <i class="fas fa-file"></i> {{ a.original_name }} <small>{{ formatBytes(a.size) }}</small>
+                  <a class="dl-link" :href="a.download_url || a.url" :download="a.original_name" target="_blank" rel="noopener"><i class="fas fa-download"></i> {{ $t('common.download') }}</a>
+                </label>
+              </li>
+            </ul>
             <label class="file-label">
               <i class="fas fa-paperclip"></i> {{ $t('goodsReceived.deliveryNoteFiles') }}
               <input type="file" multiple accept=".jpg,.jpeg,.png,.pdf" @change="onFilesChange" />
@@ -142,7 +142,7 @@
             <ul v-if="form.delivery_notes.length" class="file-list">
               <li v-for="(file, i) in form.delivery_notes" :key="i">
                 <i class="fas fa-file"></i> {{ file.name }} <small>{{ formatBytes(file.size) }}</small>
-                <button type="button" class="sm-btn sm danger" @click="form.delivery_notes.splice(i, 1)"><i class="fas fa-xmark"></i></button>
+                <button type="button" class="dl-link" @click="form.delivery_notes.splice(i, 1)"><i class="fas fa-xmark"></i></button>
               </li>
             </ul>
           </div>
@@ -210,7 +210,7 @@
           <div class="detail-actions">
             <button class="sm-btn sm ghost" @click="printDetail"><i class="fas fa-print"></i> {{ $t('common.print') }}</button>
             <button v-if="canRecall" class="sm-btn sm primary" @click="startRecall"><i class="fas fa-pen"></i> {{ $t('goodsReceived.recall') }}</button>
-            <button v-if="canVoidGrn" class="sm-btn sm danger" @click="voidGrn"><i class="fas fa-trash"></i> {{ $t('goodsReceived.voided') }}</button>
+            <button v-if="canVoidGrn" class="sm-btn sm danger" @click="voidGrn"><i class="fas fa-ban"></i> {{ $t('common.void') }}</button>
             <button v-if="detail.supplier?.email" class="sm-btn sm ghost" @click="emailSupplier"><i class="fas fa-envelope"></i> {{ $t('common.email') }}</button>
           </div>
           <p v-if="detail.voided_by" class="void-note"><i class="fas fa-circle-info"></i> {{ $t('goodsReceived.voided') }}: {{ detail.void_reason }}</p>
@@ -226,7 +226,7 @@
             <ul v-if="(detail.attachments || []).length" class="file-list">
               <li v-for="a in detail.attachments" :key="a.grn_attachment_id">
                 <i class="fas fa-file"></i> {{ a.original_name }} <small>{{ formatBytes(a.size) }}</small>
-                <a class="dl-link" :href="a.url" target="_blank" rel="noopener"><i class="fas fa-download"></i> {{ $t('common.download') }}</a>
+                <a class="dl-link" :href="a.download_url || a.url" :download="a.original_name" target="_blank" rel="noopener"><i class="fas fa-download"></i> {{ $t('common.download') }}</a>
               </li>
             </ul>
             <p v-else class="muted">{{ $t('goodsReceived.noAttachments') }}</p>
@@ -356,6 +356,8 @@ const editingGrnId = ref(null)
 const formError = ref('')
 const dateFilter = ref(todayStr())
 const printData = ref(null)
+const recallAttachments = ref([])
+const removedAttachmentIds = ref([])
 
 // Today's stock movement rows (date/time + reference per line) used to build
 // the Stock Ledger detail table when this page handles the ledger view.
@@ -404,9 +406,7 @@ const canRecall = computed(() => {
   if (!sameDay(detail.value.received_date)) return auth.can(80)
   return true
 })
-const canVoidGrn = computed(() =>
-  !!detail.value && !detail.value.voided_by && !detail.value.recalled_by,
-)
+const canVoidGrn = computed(() => !!detail.value && !detail.value.voided_by)
 const isManagementPanel = computed(() => route.meta?.management === true || String(route.path || '').startsWith('/app/goods-received'))
 
 // Ledger mode: ?view=ledger-detail swaps the GRN list for the Stock Ledger
@@ -442,6 +442,10 @@ function sameDay(d) {
 
 function formatMoney(n) {
   return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })
+}
+function money(v) { return curCode() + ' ' + Number(v || 0).toLocaleString() }
+function grnValue(grn) {
+  return (grn.items || []).reduce((sum, item) => sum + (Number(item.quantity_received || 0) * Number(item.unit_price || 0)), 0)
 }
 
 /** Purchase orders as searchable choices, with their order and delivery dates. */
@@ -483,7 +487,6 @@ async function load(page = meta.value.current_page) {
   try {
     const params = { page, per_page: 100 }
     if (dateFilter.value) params.date = dateFilter.value
-    if (outletId.value) params.outlet_id = outletId.value
     if (q.value.trim()) params.search = q.value.trim()
     const res = await goodsReceivedNoteApi.index(params)
     grns.value = res.data.data || res.data || []
@@ -498,6 +501,8 @@ function go(page) { load(page) }
 function closeForm() {
   showForm.value = false
   editingGrnId.value = null
+  recallAttachments.value = []
+  removedAttachmentIds.value = []
   formError.value = ''
 }
 
@@ -556,6 +561,8 @@ async function startRecall() {
     })),
     delivery_notes: [],
   })
+  recallAttachments.value = grn.attachments || []
+  removedAttachmentIds.value = []
   formError.value = ''
   const po = grn.purchase_order
   if (po && !poOptions.value.some((p) => p.po_id === po.po_id)) poOptions.value = [...poOptions.value, po]
@@ -606,20 +613,22 @@ async function save() {
   formError.value = ''
   try {
     if (editingGrnId.value) {
-      await goodsReceivedNoteApi.update(editingGrnId.value, {
-        reason: reason.trim(),
-        received_date: form.received_date || undefined,
-        delivery_note_number: form.delivery_note_number || undefined,
-        inspection_status: form.inspection_status,
-        notes: form.notes || undefined,
-        items: form.items.map((i) => ({
-          grn_item_id: i.grn_item_id,
-          quantity_received: i.quantity_received,
-          quantity_rejected: i.quantity_rejected || undefined,
-          rejection_reason: i.rejection_reason || undefined,
-          unit_cost: i.unit_cost == null || i.unit_cost === '' ? undefined : i.unit_cost,
-        })),
+      const fd = new FormData()
+      fd.append('reason', reason.trim())
+      if (form.received_date) fd.append('received_date', form.received_date)
+      if (form.delivery_note_number) fd.append('delivery_note_number', form.delivery_note_number)
+      fd.append('inspection_status', form.inspection_status)
+      if (form.notes) fd.append('notes', form.notes)
+      form.items.forEach((item, idx) => {
+        fd.append(`items[${idx}][grn_item_id]`, item.grn_item_id)
+        fd.append(`items[${idx}][quantity_received]`, item.quantity_received)
+        if (item.quantity_rejected) fd.append(`items[${idx}][quantity_rejected]`, item.quantity_rejected)
+        if (item.rejection_reason) fd.append(`items[${idx}][rejection_reason]`, item.rejection_reason)
+        if (item.unit_cost != null && item.unit_cost !== '') fd.append(`items[${idx}][unit_cost]`, String(item.unit_cost))
       })
+      removedAttachmentIds.value.forEach((id) => fd.append('remove_attachment_ids[]', id))
+      form.delivery_notes.forEach((file, i) => fd.append(`delivery_notes[${i}]`, file))
+      await goodsReceivedNoteApi.update(editingGrnId.value, fd)
       const id = editingGrnId.value
       closeForm()
       await load()

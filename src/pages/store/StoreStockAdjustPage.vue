@@ -96,7 +96,7 @@
         <div class="sheet-meta">
           <label class="fld">
             <span>{{ $t('storeManager.adjustments.type') }}</span>
-            <select v-if="isNew" v-model="form.type" class="sm-select">
+            <select v-if="isEditable" v-model="form.type" class="sm-select">
               <option value="wastage">{{ $t('storeManager.adjustType.wastage') }}</option>
               <option value="consumption">{{ $t('storeManager.adjustType.consumption') }}</option>
               <option value="adjustment">{{ $t('storeManager.adjustType.adjustment') }}</option>
@@ -113,8 +113,12 @@
           </div>
           <div class="fld">
             <span>{{ $t('storeManager.adjustments.costValue') }}</span>
-            <strong>{{ money(isNew ? newTotal : activeSheet.total_cost) }}</strong>
+            <strong>{{ money(isEditable ? newTotal : activeSheet.total_cost) }}</strong>
           </div>
+          <label v-if="recallMode" class="fld grow">
+            <span>{{ $t('storeManager.adjustments.recallReason') }}</span>
+            <input v-model="recallReason" class="sm-input" />
+          </label>
         </div>
 
         <p class="type-hint"><i class="fas fa-circle-info"></i> {{ typeHint }}</p>
@@ -134,7 +138,7 @@
         </div>
 
         <template v-if="sheetTab === 'items'">
-          <div v-if="isNew" class="line-picker">
+          <div v-if="isEditable" class="line-picker">
             <label class="fld grow">
               <span>{{ $t('inventory.itemName') }}</span>
               <SearchableSelect
@@ -173,11 +177,11 @@
                   <th>#</th>
                   <th>{{ $t('inventory.itemName') }}</th>
                   <th>{{ $t('inventory.unit') }}</th>
-                  <th>{{ isNew ? (isReset ? $t('storeManager.adjustments.newLevel') : $t('storeManager.adjustments.quantityRemoved')) : $t('storeManager.adjustments.before') }}</th>
-                  <th v-if="!isNew">{{ $t('storeManager.adjustments.after') }}</th>
+                  <th>{{ isEditable ? (isReset ? $t('storeManager.adjustments.newLevel') : $t('storeManager.adjustments.quantityRemoved')) : $t('storeManager.adjustments.before') }}</th>
+                  <th v-if="!isEditable">{{ $t('storeManager.adjustments.after') }}</th>
                   <th>{{ $t('inventory.unitCost') }}</th>
                   <th>{{ $t('storeManager.adjustments.costValue') }}</th>
-                  <th v-if="isNew"></th>
+                  <th v-if="isEditable"></th>
                 </tr>
               </thead>
               <tbody>
@@ -188,11 +192,11 @@
                     <small v-if="line.note" class="line-note">{{ line.note }}</small>
                   </td>
                   <td>{{ lineDisplayUnit(line) }}</td>
-                  <td>{{ isNew ? lineDisplayQty(line) : line.quantity_before }}</td>
-                  <td v-if="!isNew">{{ line.quantity_after }}</td>
+                  <td>{{ isEditable ? lineDisplayQty(line) : line.quantity_before }}</td>
+                  <td v-if="!isEditable">{{ line.quantity_after }}</td>
                   <td>{{ money(line.input_unit_cost ?? line.unit_cost ?? itemCost(line.item_id), 0) }}</td>
                   <td><strong>{{ money(line.total_cost ?? lineCost(line)) }}</strong></td>
-                  <td v-if="isNew">
+                  <td v-if="isEditable">
                     <button class="icon-btn" :title="$t('common.delete')" @click="removeLine(idx)">
                       <i class="fas fa-trash"></i>
                     </button>
@@ -206,23 +210,23 @@
 
         <template v-else>
           <p class="tab-copy">{{ $t('storeManager.adjustments.descriptionHint') }}</p>
-          <div v-if="!isNew" class="description-lines">
+          <div v-if="!isEditable" class="description-lines">
             <div v-for="line in shownLines" :key="line.adjustment_item_id" class="description-line">
               <strong>{{ line.item_name }}</strong>
               <span>{{ line.note || $t('storeManager.adjustments.noItemReason') }}</span>
             </div>
           </div>
-          <label v-if="isNew" class="fld">
+          <label v-if="isEditable" class="fld">
             <span>{{ $t('storeManager.adjustments.sheetDescription') }}</span>
             <textarea v-model="form.description" class="sm-textarea" rows="3" :placeholder="$t('storeManager.adjustments.descriptionPlaceholder')"></textarea>
           </label>
-          <div v-if="isNew && form.lines.length" class="description-lines">
+          <div v-if="isEditable && form.lines.length" class="description-lines">
             <div v-for="line in form.lines" :key="line.item_id" class="description-line reason-row">
               <strong>{{ itemName(line.item_id) }}</strong>
               <input v-model="line.note" class="sm-input" :placeholder="$t('storeManager.adjustments.itemReasonPlaceholder')" />
             </div>
           </div>
-          <div v-if="!isNew" class="description-box">
+          <div v-if="!isEditable" class="description-box">
             <span>{{ $t('storeManager.adjustments.sheetDescription') }}</span>
             <p>{{ activeSheet.description || '—' }}</p>
           </div>
@@ -231,15 +235,22 @@
         <p v-if="formError" class="sm-error">{{ formError }}</p>
 
         <div class="sm-modal-foot">
-          <template v-if="isNew">
-            <button class="sm-btn ghost" @click="closeSheet">{{ $t('common.cancel') }}</button>
-            <button class="sm-btn" :disabled="saving || !form.lines.length" @click="saveSheet">
+          <template v-if="isEditable">
+            <button class="sm-btn ghost" @click="recallMode ? openDetail(activeSheet) : closeSheet()">{{ $t('common.cancel') }}</button>
+            <button class="sm-btn" :disabled="saving || !form.lines.length || (recallMode && !recallReason.trim())" @click="saveSheet">
               <i class="fas fa-floppy-disk"></i> {{ saving ? $t('common.saving') : $t('common.save') }}
             </button>
           </template>
           <template v-else>
             <button class="sm-btn ghost" @click="printSheet(activeSheet)"><i class="fas fa-print"></i> {{ $t('common.print') }}</button>
             <button class="sm-btn ghost" @click="openEmail(activeSheet)"><i class="fas fa-share-nodes"></i> {{ $t('common.share') }}</button>
+            <button
+              v-if="activeSheet.status === 'saved' && canRecall(activeSheet)"
+              class="sm-btn ghost"
+              @click="openRecall(activeSheet)"
+            >
+              <i class="fas fa-rotate-left"></i> {{ $t('storeManager.adjustments.recall') }}
+            </button>
             <button
               v-if="activeSheet.status === 'saved'"
               class="sm-btn danger"
@@ -299,15 +310,14 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { inventoryOpsApi } from '@/api'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import CalendarInput from '@/components/CalendarInput.vue'
 import { useWorkingDateStore } from '@/stores/workingDate'
 import { useAuthStore } from '@/stores/auth'
-import { selectedOutlet, selectedStore, shelfId } from '@/composables/useOutletContext'
-import { fetchAllInventoryItems, stockOnShelf } from '@/utils/inventoryItems'
+import { fetchAllInventoryItems } from '@/utils/inventoryItems'
 import { formatMoney } from '@/utils/currency'
 import '@/pages/store/store-shared.css'
 
@@ -329,6 +339,8 @@ const error = ref('')
 const sheetOpen = ref(false)
 const sheetTab = ref('items')
 const activeSheet = ref(null)
+const recallMode = ref(false)
+const recallReason = ref('')
 const form = reactive({ type: 'wastage', description: '', lines: [] })
 const draft = reactive({ item_id: null, quantity: 1, unit: '' })
 const formError = ref('')
@@ -339,7 +351,8 @@ const emailTarget = ref(null)
 const emailAddress = ref('')
 
 const isNew = computed(() => !activeSheet.value)
-const isReset = computed(() => (isNew.value ? form.type : activeSheet.value?.type) === 'adjustment')
+const isEditable = computed(() => isNew.value || recallMode.value)
+const isReset = computed(() => (isEditable.value ? form.type : activeSheet.value?.type) === 'adjustment')
 const currentUserName = computed(() => auth.user?.full_name || auth.user?.name || auth.user?.email || '—')
 const itemOptions = computed(() =>
   allItems.value.map((item) => ({
@@ -349,9 +362,9 @@ const itemOptions = computed(() =>
 )
 const selectedItem = computed(() => allItems.value.find((item) => item.item_id === draft.item_id) || null)
 const selectedStock = computed(
-  () => (selectedItem.value ? stockOnShelf(selectedItem.value, shelfId.value) : 0),
+  () => Number(selectedItem.value?.quantity_in_stock || 0),
 )
-const shownLines = computed(() => (isNew.value ? form.lines : (activeSheet.value?.items || [])))
+const shownLines = computed(() => (isEditable.value ? form.lines : (activeSheet.value?.items || [])))
 const newTotal = computed(() =>
   form.lines.reduce((sum, line) => sum + Math.abs(Number(line.total_cost || lineCost(line))), 0),
 )
@@ -399,8 +412,14 @@ function money(value, decimals = 2) {
 }
 function fmtDate(value) {
   if (!value) return '—'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString()
+  const iso = String(value).slice(0, 10)
+  const date = new Date(`${iso}T00:00:00Z`)
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
+}
+function canRecall(sheet) {
+  return String(sheet?.business_date || '').slice(0, 10) >= workingDateStore.workingDate
 }
 function typeLabel(value) {
   return t(`storeManager.adjustType.${value}`)
@@ -429,7 +448,7 @@ function lineDisplayQty(line) {
 function lineCost(line) {
   const item = allItems.value.find((row) => row.item_id === line.item_id)
   if (!item) return 0
-  const before = stockOnShelf(item, shelfId.value)
+  const before = Number(item.quantity_in_stock || 0)
   const quantity = Number(line.quantity || 0)
   const delta = isReset.value ? Math.abs(quantity - before) : quantity
   return delta * Number(item.unit_cost || 0)
@@ -456,7 +475,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const params = { per_page: 250, department_id: shelfId.value }
+    const params = { per_page: 250 }
     if (businessDate.value) params.date = businessDate.value
     if (typeFilter.value) params.type = typeFilter.value
     if (voidFilter.value === 'voided') params.voided = 1
@@ -473,7 +492,7 @@ async function load() {
 
 async function loadItems() {
   try {
-    allItems.value = await fetchAllInventoryItems({ department_id: shelfId.value })
+    allItems.value = await fetchAllInventoryItems()
   } catch {
     allItems.value = []
   }
@@ -481,6 +500,8 @@ async function loadItems() {
 
 function openCreate() {
   activeSheet.value = null
+  recallMode.value = false
+  recallReason.value = ''
   Object.assign(form, { type: 'wastage', description: '', lines: [] })
   Object.assign(draft, { item_id: null, quantity: 1, unit: '' })
   sheetTab.value = 'items'
@@ -491,14 +512,42 @@ function openCreate() {
 
 function openDetail(row) {
   activeSheet.value = row
+  recallMode.value = false
+  recallReason.value = ''
   sheetTab.value = 'items'
   formError.value = ''
   sheetOpen.value = true
 }
 
+function openRecall(row) {
+  activeSheet.value = row
+  recallMode.value = true
+  recallReason.value = ''
+  form.type = row.type || 'wastage'
+  form.description = row.description || ''
+  form.lines = (row.items || []).map((line) => {
+    const item = allItems.value.find((entry) => entry.item_id === line.item_id)
+    return {
+      item_id: line.item_id,
+      item_name: line.item_name || item?.item_name || '',
+      unit: line.unit || item?.unit || '',
+      input_unit: line.input_unit || line.unit || item?.unit || '',
+      quantity: Number(line.quantity),
+      note: line.note || '',
+    }
+  })
+  Object.assign(draft, { item_id: null, quantity: 1, unit: '' })
+  sheetTab.value = 'items'
+  formError.value = ''
+  sheetOpen.value = true
+  if (!allItems.value.length) loadItems()
+}
+
 function closeSheet() {
   sheetOpen.value = false
   activeSheet.value = null
+  recallMode.value = false
+  recallReason.value = ''
   formError.value = ''
 }
 
@@ -509,7 +558,7 @@ function addLine() {
   const inputUnit = draft.unit || item.unit || ''
   const factor = draftUnitFactor.value
   const quantity = draftBaseQuantity.value
-  const before = stockOnShelf(item, shelfId.value)
+  const before = Number(item.quantity_in_stock || 0)
   const baseCost = Number(item.unit_cost || 0)
   const inputUnitCost = Math.round(baseCost * factor * 100) / 100
   const totalCost = Math.round(
@@ -543,19 +592,26 @@ async function saveSheet() {
   }
   saving.value = true
   try {
-    const payload = {
-      type: form.type,
-      business_date: businessDate.value,
-      description: form.description || null,
-      outlet_id: selectedStore.value?.outlet_id || selectedOutlet.value?.outlet_id || undefined,
-      items: form.lines.map((line) => ({
-        item_id: line.item_id,
-        quantity: Number(line.quantity),
-        note: line.note || null,
-      })),
-    }
-    const res = await inventoryOpsApi.storeStockAdjustment(payload)
-    success.value = t('storeManager.adjustments.savedMessage', {
+    const items = form.lines.map((line) => ({
+      item_id: line.item_id,
+      quantity: Number(line.quantity),
+      note: line.note || null,
+    }))
+    const res = recallMode.value
+      ? await inventoryOpsApi.recallStockAdjustment(activeSheet.value.adjustment_id, {
+          recall_reason: recallReason.value.trim(),
+          type: form.type,
+          date: activeSheet.value.business_date,
+          description: form.description || null,
+          items,
+        })
+      : await inventoryOpsApi.storeStockAdjustment({
+          type: form.type,
+          business_date: businessDate.value,
+          description: form.description || null,
+          items,
+        })
+    success.value = t(recallMode.value ? 'storeManager.adjustments.recalledMessage' : 'storeManager.adjustments.savedMessage', {
       reference: res.data.adjustment?.adjustment_number || '',
     })
     setTimeout(() => (success.value = ''), 4000)
@@ -662,11 +718,6 @@ function printSheet(row) {
   </body></html>`)
   w.document.close()
 }
-
-watch(shelfId, async () => {
-  closeSheet()
-  await Promise.all([load(), loadItems()])
-})
 
 onMounted(async () => {
   await workingDateStore.ensureLoaded()

@@ -19,7 +19,7 @@
           <span class="kpi-icon red"><i class="fas fa-triangle-exclamation"></i></span>
           <div><strong>{{ stats.lowStock }}</strong><small>{{ $t('storeManager.dashboard.lowStock') }}</small></div>
         </router-link>
-        <router-link :to="{ name: routeNames.requisitions, query: { status: 'pending' } }" class="kpi-card kpi-link">
+        <router-link :to="{ name: routeNames.indents }" class="kpi-card kpi-link">
           <span class="kpi-icon amber"><i class="fas fa-file-signature"></i></span>
           <div><strong>{{ stats.pendingRequisitions }}</strong><small>{{ $t('storeManager.dashboard.pendingRequisitions') }}</small></div>
         </router-link>
@@ -63,16 +63,16 @@
       <section class="panel">
         <header class="panel-head">
           <h2><i class="fas fa-file-signature"></i> {{ $t('storeManager.dashboard.pendingRequisitions') }}</h2>
-          <router-link :to="{ name: routeNames.requisitions, query: { status: 'pending' } }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
+          <router-link :to="{ name: routeNames.indents }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
         </header>
         <div class="table-scroll">
         <SkeletonLoader v-if="loading" variant="table" :count="4" :cols="4" />
         <table class="sm-table" v-else-if="pendingReqs.length">
           <thead><tr><th>{{ $t('requisitions.number') }}</th><th>{{ $t('requisitions.department') }}</th><th>{{ $t('requisitions.items') }}</th><th>{{ $t('common.date') }}</th></tr></thead>
           <tbody>
-            <tr v-for="req in pendingReqs" :key="req.requisition_id">
-              <td><strong>{{ req.requisition_number }}</strong></td>
-              <td>{{ humanizeValue(req.department) }}</td>
+            <tr v-for="req in pendingReqs" :key="req.indent_id">
+              <td><strong>{{ req.indent_number }}</strong></td>
+              <td>{{ humanizeValue(req.department_name || req.department) }}</td>
               <td>{{ (req.items || []).length }}</td>
               <td>{{ formatDate(req.created_at) }}</td>
             </tr>
@@ -112,8 +112,8 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { humanizeValue } from '@/utils/numbers'
 import { useRoute } from 'vue-router'
-import { inventoryApi, purchaseRequisitionApi, goodsReceivedNoteApi } from '@/api'
-import { shelfId, shelfName, outletId } from '@/composables/useOutletContext'
+import { inventoryApi, inventoryOpsApi, goodsReceivedNoteApi } from '@/api'
+import { shelfId, outletId, selectedDepartmentId } from '@/composables/useOutletContext'
 import { useStockRealtime } from '@/composables/useStockRealtime'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import '@/pages/store/store-shared.css'
@@ -124,7 +124,7 @@ const routeNames = computed(() => inAppLayout.value
   ? {
       items: 'hotel-inventory',
       lowStock: 'hotel-store-low-stock',
-      requisitions: 'hotel-requisitions',
+      indents: 'hotel-requisitions',
       purchaseOrders: 'hotel-purchase-orders',
       goodsReceived: 'hotel-goods-received',
       suppliers: 'hotel-suppliers',
@@ -132,7 +132,7 @@ const routeNames = computed(() => inAppLayout.value
   : {
       items: 'store-items',
       lowStock: 'store-low-stock',
-      requisitions: 'store-requisitions',
+      indents: 'store-indents',
       purchaseOrders: 'store-purchase-orders',
       goodsReceived: 'store-goods-received',
       suppliers: 'store-suppliers',
@@ -147,7 +147,7 @@ const grns = ref([])
 // real number even when the table only carries the first page of rows.
 const totals = ref({ items: 0, lowStock: 0, pendingRequisitions: 0 })
 
-const lowStock = computed(() => lowStockAlerts.value.slice(0, 5))
+const lowStock = computed(() => lowStockAlerts.value.slice(0, 3))
 const pendingReqs = computed(() => requisitions.value.slice(0, 8))
 const recentGrns = computed(() => grns.value.slice(0, 3))
 
@@ -159,21 +159,23 @@ const stats = computed(() => ({
 
 function formatDate(d) {
   if (!d) return '-'
-  return new Date(d).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })
+  const day = String(d).slice(0, 10)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return '-'
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
 }
 
 async function loadDashboard() {
-  const department = shelfId.value || undefined
+  const department = selectedDepartmentId.value || undefined
   const [inv, low, req, grn] = await Promise.allSettled([
-    inventoryApi.index({ per_page: 1, department_id: department }),
+    inventoryApi.index({ per_page: 1 }),
     inventoryApi.index({ low_stock: 1, per_page: 5, department_id: department, sort: 'item_name', order: 'asc' }),
-    purchaseRequisitionApi.index({
+    inventoryOpsApi.indents({
+      mine: 0,
       status: 'pending',
       per_page: 8,
-      department: shelfName.value || undefined,
       outlet_id: outletId.value || undefined,
     }),
-    goodsReceivedNoteApi.index({ per_page: 3, outlet_id: outletId.value || undefined }),
+    goodsReceivedNoteApi.index({ per_page: 3 }),
   ])
   if (inv.status === 'fulfilled') {
     totals.value.items = inv.value.data.meta?.total ?? (inv.value.data.data || inv.value.data || []).length
@@ -186,7 +188,7 @@ async function loadDashboard() {
     totals.value.lowStock = 0
   }
   if (req.status === 'fulfilled') {
-    requisitions.value = req.value.data.data || req.value.data || []
+    requisitions.value = req.value.data.indents || req.value.data.data || req.value.data || []
     totals.value.pendingRequisitions = req.value.data.meta?.total ?? requisitions.value.length
   }
   if (grn.status === 'fulfilled') grns.value = grn.value.data.data || grn.value.data || []
@@ -194,7 +196,7 @@ async function loadDashboard() {
 
 let stockRealtime = null
 
-watch([shelfId, outletId], () => {
+watch([selectedDepartmentId, shelfId, outletId], () => {
   loadDashboard()
 })
 

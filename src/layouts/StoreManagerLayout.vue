@@ -110,7 +110,7 @@
                 <span v-else class="sm-user-avatar" aria-hidden="true">{{ userInitials }}</span>
                 <strong>{{ accountName }}</strong>
               </div>
-              <router-link :to="{ name: 'user-manual' }" class="sm-profile-link" @click="profileOpen = false">
+              <router-link :to="{ name: 'store-user-manual' }" class="sm-profile-link" @click="profileOpen = false">
                 <i class="fas fa-book-open" aria-hidden="true"></i> {{ $t('nav.userManual') }}
               </router-link>
               <router-link :to="{ name: 'store-profile' }" class="sm-profile-link" @click="profileOpen = false">

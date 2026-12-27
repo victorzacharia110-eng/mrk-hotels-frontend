@@ -33,13 +33,19 @@
 .kpi-icon.navy { background: var(--mrk-charcoal); color: #fff; }
 
 .quick-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.qa-btn {
+.qa-btn, a.qa-btn {
   display: inline-flex; align-items: center; gap: 8px;
   background: var(--mrk-blue); color: #fff; text-decoration: none;
   padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
   border: none; cursor: pointer; font-family: inherit;
 }
-.qa-btn:hover { background: var(--mrk-blue-deep); }
+.qa-btn:hover, a.qa-btn:hover { background: var(--mrk-blue-deep); color: #fff; }
+html[data-theme='dark'] .qa-btn, html[data-theme='dark'] a.qa-btn {
+  background: var(--mrk-blue-bright); color: #fff;
+}
+html[data-theme='dark'] .qa-btn:hover, html[data-theme='dark'] a.qa-btn:hover {
+  background: var(--mrk-blue); color: #fff;
+}
 .qa-btn.outline { background: #fff; color: var(--mrk-blue); border: 1px solid var(--mrk-blue); }
 .qa-btn.outline:hover { background: var(--mrk-blue-pale); }
 

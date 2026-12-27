@@ -28,17 +28,14 @@
         <table class="sm-table" v-if="expenses.length">
           <thead><tr>
             <th class="bulk-col"><input type="checkbox" :checked="bulk.allSelected" :indeterminate.prop="bulk.someSelected && !bulk.allSelected" :aria-label="$t('common.selectAll')" @change="bulk.toggleAll()" /></th>
-            <th>{{ $t('common.date') }}</th><th>{{ $t('common.reference') }}</th><th>{{ $t('common.description') }}</th>
-            <th>{{ $t('storeManager.expenses.particular') }}</th>
+            <th>{{ $t('common.reference') }}</th><th>{{ $t('common.description') }}</th>
             <th>{{ $t('inventory.category') }}</th><th>{{ $t('storeManager.expenses.amount') }}</th><th>{{ $t('common.actions') }}</th>
           </tr></thead>
           <tbody>
             <tr v-for="e in expenses" :key="e.id">
               <td class="bulk-col"><input type="checkbox" :checked="bulk.isSelected(e.id)" @change="bulk.toggle(e.id)" /></td>
-              <td>{{ fmtDate(e.spent_at || e.created_at) }}</td>
               <td class="ref-cell">{{ e.reference || '-' }}</td>
-              <td>{{ e.description }}</td>
-              <td>{{ e.particular || '-' }}</td>
+              <td class="desc-cell" :title="e.description">{{ e.description }}</td>
               <td><span class="chip">{{ humanizeValue(e.category) }}</span></td>
               <td><strong>{{ curCode() }} {{ Number(e.amount || 0).toLocaleString() }}</strong></td>
               <td><button class="sm-btn sm danger" @click="remove(e)"><i class="fas fa-trash"></i></button></td>
@@ -53,11 +50,9 @@
     <div v-if="showForm" class="sm-modal-backdrop" @click.self="showForm = false">
       <div class="sm-modal">
         <div class="sm-modal-head"><h3>{{ $t('storeManager.expenses.add') }}</h3><button class="x" @click="showForm = false">×</button></div>
-        <label class="fld"><span>{{ $t('common.description') }}</span><input v-model="form.description" class="sm-input" /></label>
-        <label class="fld"><span>{{ $t('storeManager.expenses.particular') }}</span><input v-model="form.particular" class="sm-input" /></label>
+        <label class="fld"><span>{{ $t('common.description') }}</span><input v-model="form.description" maxlength="80" class="sm-input" /></label>
         <label class="fld"><span>{{ $t('inventory.category') }}</span>
           <SearchableSelect v-model="form.category" :options="expenseCategoryOptions" force-search />
-          <button type="button" class="link-btn" @click="createCategory"><i class="fas fa-plus"></i> {{ $t('storeManager.expenses.newCategory') }}</button>
         </label>
         <label class="fld"><span>{{ $t('storeManager.expenses.amount') }}</span><input v-model.number="form.amount" type="number" min="0" class="sm-input" /></label>
         <p v-if="formError" class="sm-error">{{ formError }}</p>
@@ -87,7 +82,7 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
-import { storeApi, inventoryOpsApi } from '../../api'
+import { storeApi } from '../../api'
 import CalendarInput from '@/components/CalendarInput.vue'
 import PaginationBar from '@/components/store/PaginationBar.vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
@@ -129,7 +124,6 @@ const voidReason = ref('')
 const voidError = ref('')
 const deleting = ref(false)
 const total = computed(() => expenses.value.reduce((s, e) => s + Number(e.amount || 0), 0))  // current page only
-function fmtDate(d) { return d ? new Date(d).toLocaleDateString() : '-' }
 
 async function load(page = 1) {
   loading.value = true
@@ -186,19 +180,6 @@ async function confirmVoid() {
     deleting.value = false
   }
 }
-async function createCategory() {
-  const label = window.prompt(t('storeManager.expenses.categoryPrompt'))
-  if (!label?.trim()) return
-  const clean = label.trim()
-  const value = clean.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
-  try {
-    await inventoryOpsApi.createCategory({ group: 'expense', value, label: clean, is_active: true })
-    await categoriesStore.reload()
-    form.category = value
-  } catch (err) {
-    formError.value = err.response?.data?.message || t('common.error')
-  }
-}
 watch(outletId, () => load(1))
 
 onMounted(async () => {
@@ -213,6 +194,7 @@ onMounted(async () => {
 .link-btn { margin-top: 6px; background: none; border: 0; color: #1d4ed8; font-size: 12px; cursor: pointer; padding: 0; }
 .void-copy { color: #4b5563; margin-bottom: 12px; }
 .ref-cell { font-family: monospace; font-size: 12px; color: #6b7280; }
+.desc-cell { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bulk-col {
   width: 40px;
 }

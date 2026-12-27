@@ -155,7 +155,9 @@
     "voided": "Imebatilishwa",
     "menuToggle": "Badilisha menyu",
     "language": "Lugha",
-    "remove": "Ondoa"
+    "remove": "Ondoa",
+    "void": "Ghairi",
+    "type": "Aina"
   },
   "laundry": {
     "title": "Dobi",
@@ -2509,7 +2511,11 @@
     "businessDayNote": "Baada ya siku ya kupokea, wajibu wa meneja pekee kurejesha au kutenga ingizo hili.",
     "printError": "Imeshindikana kuunda PDF ya rekodi ya kupokea bidhaa.",
     "emailSuccess": "Rekodi ya kupokea bidhaa imetumwa kwa barua pepe kwa {recipient}.",
-    "emailError": "Imeshindikana kutuma rekodi ya kupokea bidhaa kwa barua pepe. {message}"
+    "emailError": "Imeshindikana kutuma rekodi ya kupokea bidhaa kwa barua pepe. {message}",
+    "value": "Thamani",
+    "void": "Ghairi",
+    "selectPurchaseOrder": "Chagua agizo la ununuzi la kupokea",
+    "searchPurchaseOrder": "Tafuta maagizo ya ununuzi"
   },
   "staff": {
     "title": "Usimamizi wa Wafanyakazi",
@@ -5377,7 +5383,11 @@
       "successMessage": "Akiba imesasishwa katika maduka yote mawili.",
       "successRef": "Uhamishaji",
       "viewTransfer": "Tazama uhamishaji",
-      "done": "Tayari"
+      "done": "Tayari",
+      "shareTitle": "Shiriki kupitia gumu la mazungumzo",
+      "selectGroup": "Chagua kundi la ndani",
+      "noGroups": "Bado hujiunga na kundi lolote la ndani.",
+      "sharedInGroup": "Imeshirikiwa katika {group}."
     },
     "counts": {
       "new": "Uhesabuji mpya",
@@ -5529,6 +5539,9 @@
       "selectItemsError": "Ongeza angalau bidhaa moja kabla ya kuhifadhi.",
       "saved": "Imehifadhiwa",
       "savedMessage": "Marekebisho ya hisa {reference} yamehifadhiwa.",
+      "recall": "Rejesha na urekebishe",
+      "recallReason": "Sababu ya kurejesha",
+      "recalledMessage": "Marekebisho ya hisa {reference} yamerejeshwa na kurekebishwa.",
       "voidedMessage": "Marekebisho ya hisa yamefutwa na hisa zimerejeshwa.",
       "voidTitle": "Futa {reference}",
       "voidHint": "Kufuta karatasi hii kutarejesha kila mwendo wa hisa uliorekodiwa. Sababu inahitajika na itahifadhiwa kwenye kumbukumbu.",

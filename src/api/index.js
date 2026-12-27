@@ -1382,6 +1382,7 @@ export const inventoryOpsApi = {
   stockAdjustments: (params) => api.get(`${v1}/inventory-stock-adjustments`, { params }),
   showStockAdjustment: (id) => api.get(`${v1}/inventory-stock-adjustments/${id}`),
   storeStockAdjustment: (data) => api.post(`${v1}/inventory-stock-adjustments`, data),
+  recallStockAdjustment: (id, data) => api.put(`${v1}/inventory-stock-adjustments/${id}/recall`, data),
   voidStockAdjustment: (id, reason) =>
     api.post(`${v1}/inventory-stock-adjustments/${id}/void`, { reason }),
   emailStockAdjustment: (id, to) =>

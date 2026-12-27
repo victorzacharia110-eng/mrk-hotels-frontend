@@ -257,6 +257,31 @@
         </div>
       </div>
     </div>
+
+    <div v-if="shareTarget" class="sm-modal-backdrop" @click.self="closeShare">
+      <div class="sm-modal">
+        <div class="sm-modal-head"><h3>{{ $t('storeManager.transfers.shareTitle') }}</h3><button class="x" @click="closeShare">×</button></div>
+        <div class="sm-modal-body">
+          <p><strong>{{ shareTarget.transfer_number }}</strong></p>
+          <label class="fld">
+            <span>{{ $t('storeManager.transfers.selectGroup') }}</span>
+            <select v-model="shareGroupId" class="sm-select">
+              <option value="">{{ $t('storeManager.transfers.selectGroup') }}</option>
+              <option v-for="g in shareGroups" :key="g.group_conversation_id" :value="g.group_conversation_id">{{ g.name }}</option>
+            </select>
+          </label>
+          <p v-if="shareLoading" class="empty">{{ $t('common.loading') }}</p>
+          <p v-else-if="!shareGroups.length" class="empty">{{ $t('storeManager.transfers.noGroups') }}</p>
+          <p v-if="shareError" class="sm-error">{{ shareError }}</p>
+        </div>
+        <div class="sm-modal-foot">
+          <button class="sm-btn ghost" @click="closeShare">{{ $t('common.cancel') }}</button>
+          <button class="sm-btn" :disabled="!shareGroupId || shareSending || shareLoading" @click="confirmShare">
+            {{ shareSending ? $t('common.saving') : $t('common.share') }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -264,7 +289,8 @@
 import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { humanizeValue } from '@/utils/numbers'
 import { useI18n } from 'vue-i18n'
-import { inventoryOpsApi } from '../../api'
+import { inventoryOpsApi, groupApi } from '../../api'
+import { jsPDF } from 'jspdf'
 import CalendarInput from '@/components/CalendarInput.vue'
 import { useOutletContext } from '@/composables/useOutletContext'
 import { useWorkingDateStore } from '@/stores/workingDate'
@@ -298,6 +324,12 @@ const formError = ref('')
 const voidTarget = ref(null)
 const voidReason = ref('')
 const detailTransfer = ref(null)
+const shareTarget = ref(null)
+const shareGroups = ref([])
+const shareGroupId = ref('')
+const shareLoading = ref(false)
+const shareSending = ref(false)
+const shareError = ref('')
 const confirmSend = ref(null)
 const successInfo = ref(null)
 const form = reactive({
@@ -655,10 +687,81 @@ function printTransfer(tr) {
     <script>window.print()${closeScript}</body></html>`)
   w.document.close()
 }
+function transferPdfFile(tr) {
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+  let y = 20
+  doc.setFontSize(16)
+  doc.text(String(tr.transfer_number || ''), 14, y)
+  y += 9
+  doc.setFontSize(10)
+  doc.text(`${fromName(tr)} -> ${toName(tr)}`, 14, y)
+  y += 6
+  doc.text(`${t('common.date')}: ${fmtDate(tr.business_date || tr.created_at)}`, 14, y)
+  y += 6
+  doc.text(`${t('storeManager.transfers.movedBy')}: ${managerName(tr)}`, 14, y)
+  y += 6
+  doc.text(`${t('storeManager.transfers.recordedAt')}: ${fmtDateTime(tr.created_at)}`, 14, y)
+  y += 10
+  for (const line of tr.items || []) {
+    if (y > 270) { doc.addPage(); y = 20 }
+    const qty = Number(line.quantity || 0)
+    const unitCost = Number(line.unit_cost || 0)
+    doc.text(`${line.item?.item_name || line.item_name || ''}  |  ${qty} ${line.unit || ''}  |  ${money(unitCost)}  |  ${money(qty * unitCost)}`, 14, y)
+    y += 7
+  }
+  if (y > 270) { doc.addPage(); y = 20 }
+  doc.setFont(undefined, 'bold')
+  doc.text(`${t('storeManager.transfers.totalCost')}: ${money(tr.total_cost)}`, 14, y + 4)
+  return new File([doc.output('blob')], `${tr.transfer_number || 'transfer'}.pdf`, { type: 'application/pdf' })
+}
+
+function closeShare() {
+  shareTarget.value = null
+  shareGroups.value = []
+  shareGroupId.value = ''
+  shareError.value = ''
+}
+
 async function shareTransfer(tr) {
-  const text = `${tr.transfer_number}: ${lineSummary(tr)} (${fromName(tr)} → ${toName(tr)}) · ${money(tr.total_cost)} · ${managerName(tr)} · ${fmtDateTime(tr.created_at)}`
-  if (navigator.share) { try { await navigator.share({ title: tr.transfer_number, text }) } catch { /* cancelled */ } }
-  else window.location.href = `mailto:?subject=${encodeURIComponent(tr.transfer_number)}&body=${encodeURIComponent(text)}`
+  shareTarget.value = tr
+  shareGroupId.value = ''
+  shareError.value = ''
+  shareGroups.value = []
+  shareLoading.value = true
+  try {
+    const res = await groupApi.index({ per_page: 50 })
+    shareGroups.value = res.data.data || res.data.groups || res.data || []
+  } catch (e) {
+    shareError.value = e.response?.data?.message || t('common.error')
+  } finally {
+    shareLoading.value = false
+  }
+}
+
+async function confirmShare() {
+  const tr = shareTarget.value
+  const group = shareGroups.value.find((g) => g.group_conversation_id === shareGroupId.value)
+  if (!tr || !group) return
+  shareSending.value = true
+  shareError.value = ''
+  try {
+    const text = `${tr.transfer_number}: ${lineSummary(tr)} (${fromName(tr)} -> ${toName(tr)}) · ${money(tr.total_cost)} · ${managerName(tr)} · ${fmtDateTime(tr.created_at)}`
+    const fd = new FormData()
+    fd.append('body', text.slice(0, 5000))
+    fd.append('type', 'file')
+    fd.append('media', transferPdfFile(tr))
+    await groupApi.send(shareGroupId.value, fd)
+    closeShare()
+    successInfo.value = {
+      title: t('storeManager.transfers.shareTitle'),
+      message: t('storeManager.transfers.sharedInGroup', { group: group.name }),
+      transferId: null,
+    }
+  } catch (e) {
+    shareError.value = e.response?.data?.message || t('common.error')
+  } finally {
+    shareSending.value = false
+  }
 }
 function askVoid(tr) {
   voidReason.value = ''

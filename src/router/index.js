@@ -741,6 +741,12 @@ const routes = [
         component: () => import('@/pages/profile/ProfilePage.vue'),
         meta: { titleKey: 'storeManager.nav.profile' },
       },
+      {
+        path: 'user-manual',
+        name: 'store-user-manual',
+        component: () => import('@/pages/guide/UserManualPage.vue'),
+        meta: { titleKey: 'nav.userManual' },
+      },
       // The F&B business day close, shared with the cashier/bar panels: the
       // inventory manager closes the same business date, so the store panel
       // mounts the same page inside its own shell.

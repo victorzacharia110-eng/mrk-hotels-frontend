@@ -199,8 +199,8 @@ import CalendarInput from '@/components/CalendarInput.vue'
 import SearchableSelect from '@/components/SearchableSelect.vue'
 import { useCategoriesStore } from '@/stores/categories'
 import { useWorkingDateStore } from '@/stores/workingDate'
-import { shelfId } from '@/composables/useOutletContext'
 import { useClientTable } from '@/composables/useClientTable.js'
+import { shelfId } from '@/composables/useOutletContext'
 import { useTenantCurrency } from '@/utils/currency'
 import '@/pages/store/store-shared.css'
 
@@ -316,7 +316,7 @@ async function load() {
   loading.value = true
   try {
     const date = businessDate.value
-    const res = await inventoryOpsApi.stockTakes({ per_page: 50, date, department_id: shelfId.value })
+    const res = await inventoryOpsApi.stockTakes({ per_page: 50, date })
     takes.value = res.data.takes || []
     loadedDate.value = date
     // Resume an open sheet only on the current business day. An earlier date
@@ -332,7 +332,6 @@ async function startCount() {
   try {
     const res = await inventoryOpsApi.openStockTake({
       business_date: businessDate.value,
-      department_id: shelfId.value,
     })
     activeTake.value = res.data.take
     dirty.value = false

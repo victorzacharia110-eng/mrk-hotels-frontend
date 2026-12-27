@@ -14,12 +14,12 @@ const api = vi.hoisted(() => {
         return target[prop]
       },
     })
-  return { inventoryApi: mk(), purchaseRequisitionApi: mk(), goodsReceivedNoteApi: mk() }
+  return { inventoryApi: mk(), inventoryOpsApi: mk(), goodsReceivedNoteApi: mk() }
 })
 
 vi.mock('@/api', () => ({
   inventoryApi: api.inventoryApi,
-  purchaseRequisitionApi: api.purchaseRequisitionApi,
+  inventoryOpsApi: api.inventoryOpsApi,
   goodsReceivedNoteApi: api.goodsReceivedNoteApi,
 }))
 
@@ -36,6 +36,7 @@ async function mountPage() {
       { path: '/store/items', name: 'store-items', component: { template: '<div />' } },
       { path: '/store/low-stock', name: 'store-low-stock', component: { template: '<div />' } },
       { path: '/store/requisitions', name: 'store-requisitions', component: { template: '<div />' } },
+      { path: '/store/indents', name: 'store-indents', component: { template: '<div />' } },
       { path: '/store/purchase-orders', name: 'store-purchase-orders', component: { template: '<div />' } },
       { path: '/store/goods-received', name: 'store-goods-received', component: { template: '<div />' } },
       { path: '/store/suppliers', name: 'store-suppliers', component: { template: '<div />' } },
@@ -65,7 +66,7 @@ describe('StoreDashboardPage KPI counts', () => {
       }
       return Promise.resolve({ data: { data: [], meta: { total: 42 } } })
     })
-    api.purchaseRequisitionApi.index.mockResolvedValue({ data: { data: [], meta: { total: 3 } } })
+    api.inventoryOpsApi.indents.mockResolvedValue({ data: { data: [], meta: { total: 3 } } })
     api.goodsReceivedNoteApi.index.mockResolvedValue({ data: { data: [], meta: { total: 0 } } })
 
     const wrapper = await mountPage()
@@ -75,8 +76,11 @@ describe('StoreDashboardPage KPI counts', () => {
     expect(cards[0].text()).toContain('42')
     expect(cards[1].text()).toContain('7')
     expect(cards[2].text()).toContain('3')
-    expect(api.inventoryApi.index).toHaveBeenCalledWith(expect.objectContaining({ per_page: 1 }))
+    expect(api.inventoryApi.index).toHaveBeenCalledWith({ per_page: 1 })
     expect(api.inventoryApi.index).toHaveBeenCalledWith(expect.objectContaining({ low_stock: 1, per_page: 5, sort: 'item_name', order: 'asc' }))
+    expect(api.inventoryOpsApi.indents).toHaveBeenCalledWith(expect.objectContaining({ mine: 0, status: 'pending', per_page: 8 }))
+    expect(cards[2].attributes('href')).toBe('/store/indents')
+    expect(wrapper.findAll('.panel-link')[1].attributes('href')).toBe('/store/indents')
   })
 
   it('separates the SI unit from qty and reorder in the low-stock table', async () => {
@@ -93,7 +97,7 @@ describe('StoreDashboardPage KPI counts', () => {
       }
       return Promise.resolve({ data: { data: [], meta: { total: 1 } } })
     })
-    api.purchaseRequisitionApi.index.mockResolvedValue({ data: { data: [], meta: {} } })
+    api.inventoryOpsApi.indents.mockResolvedValue({ data: { data: [], meta: {} } })
     api.goodsReceivedNoteApi.index.mockResolvedValue({ data: { data: [], meta: {} } })
 
     const wrapper = await mountPage()
@@ -121,7 +125,7 @@ describe('StoreDashboardPage KPI counts', () => {
       }
       return Promise.resolve({ data: { data: [{ item_id: 1 }, { item_id: 2 }], meta: {} } })
     })
-    api.purchaseRequisitionApi.index.mockResolvedValue({ data: { data: [], meta: {} } })
+    api.inventoryOpsApi.indents.mockResolvedValue({ data: { data: [], meta: {} } })
     api.goodsReceivedNoteApi.index.mockResolvedValue({ data: { data: [] } })
 
     const wrapper = await mountPage()

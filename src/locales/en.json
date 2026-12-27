@@ -155,7 +155,9 @@
     "voided": "Voided",
     "language": "Language",
     "menuToggle": "Toggle menu",
-    "remove": "Remove"
+    "remove": "Remove",
+    "void": "Void",
+    "type": "Type"
   },
   "laundry": {
     "title": "Laundry",
@@ -2509,7 +2511,11 @@
     "businessDayNote": "After the receiving day, only managers can recall or void this entry.",
     "printError": "Could not generate the goods received note PDF.",
     "emailSuccess": "Goods received note e-mailed to {recipient}.",
-    "emailError": "Could not e-mail the goods received note. {message}"
+    "emailError": "Could not e-mail the goods received note. {message}",
+    "value": "Value",
+    "void": "Void",
+    "selectPurchaseOrder": "Select purchase order to receive",
+    "searchPurchaseOrder": "Search purchase orders"
   },
   "staff": {
     "title": "Staff Management",
@@ -5377,7 +5383,11 @@
       "successMessage": "The stock has been updated for both stores.",
       "successRef": "Transfer",
       "viewTransfer": "View transfer",
-      "done": "Done"
+      "done": "Done",
+      "shareTitle": "Share via group chat",
+      "selectGroup": "Select internal group",
+      "noGroups": "You are not a member of any internal group yet.",
+      "sharedInGroup": "Shared in {group}."
     },
     "counts": {
       "new": "New stock count",
@@ -5529,6 +5539,9 @@
       "selectItemsError": "Add at least one item before saving.",
       "saved": "Saved",
       "savedMessage": "Stock adjustment {reference} saved.",
+      "recall": "Recall",
+      "recallReason": "Reason for recall",
+      "recalledMessage": "Stock adjustment {reference} recalled.",
       "voidedMessage": "Stock adjustment voided and stock restored.",
       "voidTitle": "Void {reference}",
       "voidHint": "Voiding this sheet reverses every stock movement it posted. A reason is required and will be kept on the audit trail.",
