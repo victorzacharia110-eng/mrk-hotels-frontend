@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import StoreDashboardPage from '@/pages/store/StoreDashboardPage.vue'
 import i18n from '@/locales/i18n'
 
@@ -26,9 +27,23 @@ vi.mock('@/composables/useStockRealtime', () => ({
   useStockRealtime: () => ({ stop: vi.fn() }),
 }))
 
-function mountPage() {
+async function mountPage() {
   setActivePinia(createPinia())
-  return mount(StoreDashboardPage, { global: { plugins: [i18n] } })
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/store', name: 'store-dashboard', component: { template: '<div />' } },
+      { path: '/store/items', name: 'store-items', component: { template: '<div />' } },
+      { path: '/store/low-stock', name: 'store-low-stock', component: { template: '<div />' } },
+      { path: '/store/requisitions', name: 'store-requisitions', component: { template: '<div />' } },
+      { path: '/store/purchase-orders', name: 'store-purchase-orders', component: { template: '<div />' } },
+      { path: '/store/goods-received', name: 'store-goods-received', component: { template: '<div />' } },
+      { path: '/store/suppliers', name: 'store-suppliers', component: { template: '<div />' } },
+    ],
+  })
+  await router.push('/store')
+  await router.isReady()
+  return mount(StoreDashboardPage, { global: { plugins: [i18n, router] } })
 }
 
 describe('StoreDashboardPage KPI counts', () => {
@@ -36,54 +51,52 @@ describe('StoreDashboardPage KPI counts', () => {
     vi.clearAllMocks()
   })
 
-  it('reports the real server totals, not just the visible rows', async () => {
+  it('reports the real server totals and loads low-stock rows from the API', async () => {
     api.inventoryApi.index.mockImplementation((params = {}) => {
-      if (params.low_stock) return Promise.resolve({ data: { data: [], meta: { total: 7 } } })
-      return Promise.resolve({
-        data: {
-          data: [
-            { item_id: 1, item_name: 'Rice', quantity_in_stock: 2, reorder_level: 5 },
-            { item_id: 2, item_name: 'Oil', quantity_in_stock: 40, reorder_level: 10 },
-          ],
-          meta: { total: 42 },
-        },
-      })
+      if (params.low_stock) {
+        return Promise.resolve({
+          data: {
+            data: [
+              { item_id: 1, item_name: 'Rice', category: 'Food', unit: 'KG', quantity_in_stock: 2, reorder_level: 5 },
+            ],
+            meta: { total: 7 },
+          },
+        })
+      }
+      return Promise.resolve({ data: { data: [], meta: { total: 42 } } })
     })
     api.purchaseRequisitionApi.index.mockResolvedValue({ data: { data: [], meta: { total: 3 } } })
     api.goodsReceivedNoteApi.index.mockResolvedValue({ data: { data: [], meta: { total: 0 } } })
 
-    const wrapper = mountPage()
+    const wrapper = await mountPage()
     await flushPromises()
 
     const cards = wrapper.findAll('.kpi-card')
     expect(cards[0].text()).toContain('42')
     expect(cards[1].text()).toContain('7')
     expect(cards[2].text()).toContain('3')
+    expect(api.inventoryApi.index).toHaveBeenCalledWith(expect.objectContaining({ per_page: 1 }))
+    expect(api.inventoryApi.index).toHaveBeenCalledWith(expect.objectContaining({ low_stock: 1, per_page: 5, sort: 'item_name', order: 'asc' }))
   })
 
   it('separates the SI unit from qty and reorder in the low-stock table', async () => {
     api.inventoryApi.index.mockImplementation((params = {}) => {
-      if (params.low_stock) return Promise.resolve({ data: { data: [], meta: { total: 1 } } })
-      return Promise.resolve({
-        data: {
-          data: [
-            {
-              item_id: 1,
-              item_name: 'Rice',
-              category: 'Food',
-              unit: 'KG',
-              quantity_in_stock: 2,
-              reorder_level: 5,
-            },
-          ],
-          meta: { total: 1 },
-        },
-      })
+      if (params.low_stock) {
+        return Promise.resolve({
+          data: {
+            data: [
+              { item_id: 1, item_name: 'Rice', category: 'Food', unit: 'KG', quantity_in_stock: 2, reorder_level: 5 },
+            ],
+            meta: { total: 1 },
+          },
+        })
+      }
+      return Promise.resolve({ data: { data: [], meta: { total: 1 } } })
     })
     api.purchaseRequisitionApi.index.mockResolvedValue({ data: { data: [], meta: {} } })
     api.goodsReceivedNoteApi.index.mockResolvedValue({ data: { data: [], meta: {} } })
 
-    const wrapper = mountPage()
+    const wrapper = await mountPage()
     await flushPromises()
 
     const lowStockTable = wrapper.findAll('.sm-table')[0]
@@ -95,21 +108,23 @@ describe('StoreDashboardPage KPI counts', () => {
 
   it('falls back to the derived count when the API omits a total', async () => {
     api.inventoryApi.index.mockImplementation((params = {}) => {
-      if (params.low_stock) return Promise.resolve({ data: { data: [], meta: {} } })
-      return Promise.resolve({
-        data: {
-          data: [
-            { item_id: 1, item_name: 'Rice', quantity_in_stock: 1, reorder_level: 5 },
-            { item_id: 2, item_name: 'Sugar', quantity_in_stock: 0, reorder_level: 2 },
-          ],
-          meta: {},
-        },
-      })
+      if (params.low_stock) {
+        return Promise.resolve({
+          data: {
+            data: [
+              { item_id: 1, item_name: 'Rice', quantity_in_stock: 1, reorder_level: 5 },
+              { item_id: 2, item_name: 'Sugar', quantity_in_stock: 0, reorder_level: 2 },
+            ],
+            meta: {},
+          },
+        })
+      }
+      return Promise.resolve({ data: { data: [{ item_id: 1 }, { item_id: 2 }], meta: {} } })
     })
     api.purchaseRequisitionApi.index.mockResolvedValue({ data: { data: [], meta: {} } })
     api.goodsReceivedNoteApi.index.mockResolvedValue({ data: { data: [] } })
 
-    const wrapper = mountPage()
+    const wrapper = await mountPage()
     await flushPromises()
 
     const cards = wrapper.findAll('.kpi-card')

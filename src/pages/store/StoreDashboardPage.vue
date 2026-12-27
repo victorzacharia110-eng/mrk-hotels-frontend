@@ -39,7 +39,7 @@
       <section class="panel">
         <header class="panel-head">
           <h2><i class="fas fa-triangle-exclamation"></i> {{ $t('storeManager.dashboard.lowStockAlerts') }}</h2>
-          <router-link :to="{ name: routeNames.items, query: { filter: 'low' } }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
+          <router-link :to="{ name: routeNames.lowStock }" class="panel-link">{{ $t('common.viewAll') }}</router-link>
         </header>
         <div class="table-scroll">
         <SkeletonLoader v-if="loading" variant="table" :count="4" :cols="4" />
@@ -139,7 +139,6 @@ const routeNames = computed(() => inAppLayout.value
     })
 
 const loading = ref(true)
-const items = ref([])
 const lowStockAlerts = ref([])
 const requisitions = ref([])
 const grns = ref([])
@@ -166,8 +165,8 @@ function formatDate(d) {
 async function loadDashboard() {
   const department = shelfId.value || undefined
   const [inv, low, req, grn] = await Promise.allSettled([
-    inventoryApi.index({ per_page: 100, department_id: department }),
-    inventoryApi.index({ low_stock: 1, per_page: 1, department_id: department }),
+    inventoryApi.index({ per_page: 1, department_id: department }),
+    inventoryApi.index({ low_stock: 1, per_page: 5, department_id: department, sort: 'item_name', order: 'asc' }),
     purchaseRequisitionApi.index({
       status: 'pending',
       per_page: 8,
@@ -177,16 +176,15 @@ async function loadDashboard() {
     goodsReceivedNoteApi.index({ per_page: 3, outlet_id: outletId.value || undefined }),
   ])
   if (inv.status === 'fulfilled') {
-    items.value = inv.value.data.data || inv.value.data || []
-    totals.value.items = inv.value.data.meta?.total ?? items.value.length
-    // Derive the alerts from the full inventory list so the IN STOCK column
-    // always shows the real quantity on hand, not a possibly stale aggregate.
-    lowStockAlerts.value = items.value.filter((i) => Number(i.quantity_in_stock || 0) <= Number(i.reorder_level || 0))
+    totals.value.items = inv.value.data.meta?.total ?? (inv.value.data.data || inv.value.data || []).length
   }
-  // The low-stock KPI is the server total, not the length of the capped table.
-  totals.value.lowStock = low.status === 'fulfilled'
-    ? (low.value.data.meta?.total ?? lowStockAlerts.value.length)
-    : lowStockAlerts.value.length
+  if (low.status === 'fulfilled') {
+    lowStockAlerts.value = low.value.data.data || low.value.data || []
+    totals.value.lowStock = low.value.data.meta?.total ?? lowStockAlerts.value.length
+  } else {
+    lowStockAlerts.value = []
+    totals.value.lowStock = 0
+  }
   if (req.status === 'fulfilled') {
     requisitions.value = req.value.data.data || req.value.data || []
     totals.value.pendingRequisitions = req.value.data.meta?.total ?? requisitions.value.length

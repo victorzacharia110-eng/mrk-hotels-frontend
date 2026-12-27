@@ -78,9 +78,6 @@
     <section class="panel">
       <div class="panel-head-row">
         <h3 class="panel-title">{{ $t('storeManager.register.shifts') }}</h3>
-        <router-link class="history-link" :to="{ name: 'hotel-store-reports' }">
-          {{ $t('storeManager.register.viewReports') }} <i class="fas fa-arrow-right"></i>
-        </router-link>
       </div>
       <div v-if="loading" class="sm-loading"><i class="fas fa-circle-notch"></i> {{ $t('common.loading') }}</div>
       <template v-else>
@@ -88,7 +85,7 @@
         <table class="sm-table" v-if="shifts.length">
           <thead><tr>
             <th>{{ $t('storeManager.register.openedAt') }}</th><th>{{ $t('storeManager.register.closedAt') }}</th>
-            <th>{{ $t('storeManager.register.openingFloat') }}</th><th>{{ $t('storeManager.register.salesTotal') }}</th>
+            <th>{{ $t('storeManager.register.openingFloat') }}</th>
             <th>{{ $t('storeManager.register.cashExpenses') }}</th>
             <th>{{ $t('storeManager.register.expected') }}</th><th>{{ $t('storeManager.register.counted') }}</th><th>{{ $t('storeManager.register.difference') }}</th>
           </tr></thead>
@@ -96,7 +93,6 @@
             <tr v-for="s in paged" :key="s.id">
               <td>{{ fmt(s.opened_at) }}</td><td>{{ fmt(s.closed_at) }}</td>
               <td>{{ Number(s.opening_float || 0).toLocaleString() }}</td>
-              <td>{{ Number(s.sales_total || 0).toLocaleString() }}</td>
               <td>{{ Number(s.expenses_total || 0).toLocaleString() }}</td>
               <td>{{ Number(s.expected_cash || 0).toLocaleString() }}</td>
               <td>{{ Number(s.counted_cash || 0).toLocaleString() }}</td>
