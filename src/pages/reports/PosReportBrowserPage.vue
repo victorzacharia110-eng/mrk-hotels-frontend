@@ -1191,10 +1191,7 @@ const scopedVenueId = computed(() => {
     return usesDepartments.value ? selectedShelfId.value : (selectedOutlet.value?.outlet_id || '')
   }
   if (usesStoreOutletPicker.value) {
-    const preferred = selectedShelfId.value
-    return storeVenueOptions.value.some((o) => o.id === preferred)
-      ? preferred
-      : (storeVenueOptions.value[0]?.id || '')
+    return ''
   }
   if (usesSellingOutletPicker.value) {
     const preferred = String(selectedOutlet.value?.outlet_id || '')

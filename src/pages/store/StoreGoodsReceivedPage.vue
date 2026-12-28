@@ -377,7 +377,6 @@ async function loadMovements(date, page = 1) {
   try {
     const params = { page, per_page: 100 }
     if (date) params.date = date
-    if (shelfId.value) params.department_id = shelfId.value
     const res = await storeApi.movements(params)
     movementRows.value = res.data.data || res.data || []
     movementMeta.value = res.data.meta || { current_page: 1, last_page: 1 }

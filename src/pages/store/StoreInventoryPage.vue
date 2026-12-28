@@ -276,7 +276,7 @@ import { formatCategory } from '@/utils/format'
 import { useCategoriesStore } from '@/stores/categories'
 import { useAuthStore } from '@/stores/auth'
 import { SI_UNITS, normalizeSiUnit } from '@/constants/units'
-import { selectedOutlet, selectedStore, shelfId, shelfName, selectedDepartment, selectedDepartmentId } from '@/composables/useOutletContext'
+import { selectedOutlet, selectedStore, shelfName, selectedDepartment, selectedDepartmentId } from '@/composables/useOutletContext'
 
 import { useTenantCurrency } from '@/utils/currency'
 
@@ -310,10 +310,11 @@ const bulk = useBulkSelection(() => items.value, { idKey: 'item_id' })
 const showBulkDelete = ref(false)
 const deleting = ref(false)
 
-// Department scope follows the store chosen in the layout gate, with the
-// store's configured shelf as the fallback until a department is chosen.
+// Department scope follows the store chosen in the layout gate. Items stay
+// universal by default so every store outlet can see the full catalog; the
+// manual department filter narrows the list only when the user picks one.
 const departments = ref([])
-const departmentId = computed(() => selectedDepartmentId.value || shelfId.value)
+const departmentId = computed(() => selectedDepartmentId.value || null)
 
 const activeDepartmentName = computed(() =>
   selectedDepartment.value?.name

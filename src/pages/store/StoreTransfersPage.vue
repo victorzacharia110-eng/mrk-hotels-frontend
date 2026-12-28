@@ -505,7 +505,7 @@ async function loadTransfers() {
 }
 async function loadItems() {
   try {
-    items.value = await fetchAllInventoryItems({ department_id: formShelfId.value })
+    items.value = await fetchAllInventoryItems()
   } catch { items.value = [] }
 }
 async function load() {
@@ -785,7 +785,6 @@ watch(businessDate, async (date) => {
 watch(() => form.from_outlet_id, (id, previous) => {
   if (!showForm.value || !id || !previous || id === previous) return
   form.items = [emptyLine()]
-  loadItems()
 })
 watch(stockOutletId, async () => {
   showForm.value = false
