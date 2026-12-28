@@ -52,7 +52,12 @@ export function ledgerTypeLabel(type, t) {
     wastage: 'ezWastage',
     transfer: 'ezTransfer',
     adjustment: 'ezAdjustment',
+    indent_forwarded: 'ezIndentForwarded',
   }
+  if (type === 'sale') return t('reports.ezSale', 'Sales')
+  if (type === 'indent_forwarded') return t('reports.ezIndentForwarded', 'Indent Forwarded')
+  if (type === 'transfer') return t('reports.ezTransfer', 'Stock Transfer')
+  if (type === 'received') return t('reports.ezReceived', 'Stock Received')
   return t('reports.' + (map[type] || 'ezAdjustment'))
 }
 

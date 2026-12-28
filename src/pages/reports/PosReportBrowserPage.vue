@@ -385,9 +385,14 @@
         <div v-if="editTemplateOpen && engine?.columns?.length" class="posr-template">
           <div class="posr-template-head">
             <span>{{ $t('posReports.editTemplateHint') }}</span>
-            <button type="button" class="rb-btn rb-btn-reset posr-template-reset" @click="resetColumnTemplate">
-              {{ $t('posReports.reset') }}
-            </button>
+            <div class="posr-template-actions">
+              <button type="button" class="rb-btn rb-btn-run posr-template-save" @click="saveCurrentTemplate">
+                <i class="fas fa-save" aria-hidden="true"></i> {{ $t('common.save') }}
+              </button>
+              <button type="button" class="rb-btn rb-btn-reset posr-template-reset" @click="resetColumnTemplate">
+                {{ $t('posReports.reset') }}
+              </button>
+            </div>
           </div>
           <div class="posr-cols">
             <label v-for="col in engine.columns" :key="col.key" class="posr-col">
@@ -962,6 +967,11 @@ function resetColumnTemplate() {
   visibleColumnKeys.value = defaultKeys.length ? defaultKeys : allKeys
   try { localStorage.removeItem(templateStorageKey(activeReport.value)) } catch { /* ignore */ }
 }
+
+function saveCurrentTemplate() {
+  saveColumnTemplate(activeReport.value, visibleColumnKeys.value)
+  Swal.fire({ icon: 'success', title: t('common.saved'), timer: 1200, showConfirmButton: false })
+}
 const exporting = ref(false)
 const error = ref('')
 
@@ -1243,7 +1253,7 @@ const categoryOptions = computed(() => {
 const searchableVenueOptions = computed(() => venueOptions.value.map((o) => ({ value: o.id, label: o.label })))
 const searchableCategoryOptions = computed(() => categoryOptions.value.map((c) => ({
   value: c.category_id,
-  label: c.category_name,
+  label: humanizeValue(String(c.category_name || c.category_id || '')),
 })))
 
 /** Settlement methods offered by the Cashier Report PAYMENT filter. */
@@ -1498,7 +1508,7 @@ function resetFilters() {
 }
 
 async function run() {
-  if (isInventoryScope.value && usesSupplier.value && !filterValues.supplier_id) {
+  if (isInventoryScope.value && usesSupplier.value && !filterValues.supplier_id && activeReport.value !== 'goods-received-detail') {
     error.value = t('posReports.supplierRequired')
     return
   }
