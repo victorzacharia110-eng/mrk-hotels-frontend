@@ -444,6 +444,7 @@
                     <th>{{ $t('reports.date') }}</th>
                     <th>{{ $t('reports.ledgerTranType') }}</th>
                     <th>{{ $t('reports.ledgerRefNo') }}</th>
+                    <th>{{ $t('common.document', 'Document') }}</th>
                     <th class="num">{{ $t('reports.ledgerStockIn') }}</th>
                     <th class="num">{{ $t('reports.ledgerStockOut') }}</th>
                     <th class="num">{{ $t('reports.ledgerCostPerUnit') }}</th>
@@ -457,6 +458,7 @@
                     <td>{{ stockLedger.from || filterValues.from }}</td>
                     <td>{{ ledgerTypeLabel('opening', t) }}</td>
                     <td></td>
+                    <td></td>
                     <td class="num">{{ fmtQty(item.opening_stock) }}{{ unitSuffix(item) }}</td>
                     <td></td>
                     <td></td>
@@ -469,6 +471,10 @@
                     <td>{{ fmtLedgerDateTime(m.date) }}</td>
                     <td>{{ ledgerTypeLabel(m.type, t) }}</td>
                     <td class="mono">{{ m.reference || m.ref || '' }}</td>
+                    <td>
+                      <a v-if="m.document?.url" :href="m.document.url" target="_blank" rel="noopener" class="doc-link">{{ m.document.name || $t('common.document', 'Document') }}</a>
+                      <span v-else>—</span>
+                    </td>
                     <td class="num">{{ m.in != null ? fmtQty(m.in) + unitSuffix(item) : '' }}</td>
                     <td class="num">{{ m.out != null ? fmtQty(m.out) + unitSuffix(item) : '' }}</td>
                     <td class="num">{{ fmtLedgerMoney(m.unit_cost) }}</td>
