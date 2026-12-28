@@ -220,6 +220,11 @@
             <span>{{ $t('storeManager.adjustments.sheetDescription') }}</span>
             <textarea v-model="form.description" class="sm-textarea" rows="3" :placeholder="$t('storeManager.adjustments.descriptionPlaceholder')"></textarea>
           </label>
+          <label v-if="isEditable" class="fld">
+            <span>{{ $t('common.document', 'Document') }}</span>
+            <input type="file" class="sm-input" accept=".jpg,.jpeg,.png,.pdf" @change="onAttachmentChange" />
+            <small v-if="attachmentFile" class="muted">{{ attachmentFile.name }}</small>
+          </label>
           <div v-if="isEditable && form.lines.length" class="description-lines">
             <div v-for="line in form.lines" :key="line.item_id" class="description-line reason-row">
               <strong>{{ itemName(line.item_id) }}</strong>
@@ -229,6 +234,10 @@
           <div v-if="!isEditable" class="description-box">
             <span>{{ $t('storeManager.adjustments.sheetDescription') }}</span>
             <p>{{ activeSheet.description || '—' }}</p>
+          </div>
+          <div v-if="!isEditable && activeSheet?.attachment_url" class="description-box">
+            <span>{{ $t('common.document', 'Document') }}</span>
+            <p><a :href="activeSheet.attachment_url" target="_blank" rel="noopener" class="doc-link">{{ activeSheet.attachment_name || $t('common.document', 'Document') }}</a></p>
           </div>
         </template>
 
@@ -349,6 +358,7 @@ const voidTarget = ref(null)
 const voidReason = ref('')
 const emailTarget = ref(null)
 const emailAddress = ref('')
+const attachmentFile = ref(null)
 
 const isNew = computed(() => !activeSheet.value)
 const isEditable = computed(() => isNew.value || recallMode.value)
@@ -464,6 +474,10 @@ function toggleVoidFilter() {
   load()
 }
 
+function onAttachmentChange(event) {
+  attachmentFile.value = event.target.files?.[0] || null
+}
+
 function onPickAdjustItem(hit) {
   const id = hit?.value ?? hit
   draft.item_id = id ?? null
@@ -502,6 +516,7 @@ function openCreate() {
   activeSheet.value = null
   recallMode.value = false
   recallReason.value = ''
+  attachmentFile.value = null
   Object.assign(form, { type: 'wastage', description: '', lines: [] })
   Object.assign(draft, { item_id: null, quantity: 1, unit: '' })
   sheetTab.value = 'items'
@@ -514,6 +529,7 @@ function openDetail(row) {
   activeSheet.value = row
   recallMode.value = false
   recallReason.value = ''
+  attachmentFile.value = null
   sheetTab.value = 'items'
   formError.value = ''
   sheetOpen.value = true
@@ -597,6 +613,27 @@ async function saveSheet() {
       quantity: Number(line.quantity),
       note: line.note || null,
     }))
+    let payload
+    if (attachmentFile.value && !recallMode.value) {
+      const fd = new FormData()
+      fd.append('type', form.type)
+      fd.append('business_date', businessDate.value)
+      fd.append('description', form.description || '')
+      items.forEach((item, i) => {
+        fd.append(`items[${i}][item_id]`, item.item_id)
+        fd.append(`items[${i}][quantity]`, String(item.quantity))
+        if (item.note) fd.append(`items[${i}][note]`, item.note)
+      })
+      fd.append('attachment', attachmentFile.value)
+      payload = fd
+    } else {
+      payload = {
+        type: form.type,
+        business_date: businessDate.value,
+        description: form.description || null,
+        items,
+      }
+    }
     const res = recallMode.value
       ? await inventoryOpsApi.recallStockAdjustment(activeSheet.value.adjustment_id, {
           recall_reason: recallReason.value.trim(),
@@ -605,12 +642,7 @@ async function saveSheet() {
           description: form.description || null,
           items,
         })
-      : await inventoryOpsApi.storeStockAdjustment({
-          type: form.type,
-          business_date: businessDate.value,
-          description: form.description || null,
-          items,
-        })
+      : await inventoryOpsApi.storeStockAdjustment(payload)
     success.value = t(recallMode.value ? 'storeManager.adjustments.recalledMessage' : 'storeManager.adjustments.savedMessage', {
       reference: res.data.adjustment?.adjustment_number || '',
     })

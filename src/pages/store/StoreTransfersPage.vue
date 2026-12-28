@@ -98,6 +98,7 @@
             <strong>{{ money(transferTotal) }}</strong>
           </div>
           <label class="fld"><span>{{ $t('storeManager.common.notes') }}</span><input v-model="form.notes" class="sm-input" /></label>
+          <label class="fld"><span>{{ $t('common.document', 'Document') }}</span><input type="file" class="sm-input" accept=".jpg,.jpeg,.png,.pdf" @change="onAttachmentChange" /></label>
           <p v-if="formError" class="sm-error">{{ formError }}</p>
           <div class="sm-modal-foot">
             <button type="button" class="sm-btn ghost" @click="showForm = false">{{ $t('common.cancel') }}</button>
@@ -140,6 +141,7 @@
             <p><strong>{{ $t('common.status') }}:</strong> <span class="chip" :class="{ danger: detailTransfer.status === 'voided' }">{{ statusLabel(detailTransfer.status) }}</span></p>
           </div>
           <p v-if="detailTransfer.notes"><strong>{{ $t('common.notes') }}:</strong> {{ detailTransfer.notes }}</p>
+          <p v-if="detailTransfer.attachment_url"><strong>{{ $t('common.document', 'Document') }}:</strong> <a :href="detailTransfer.attachment_url" target="_blank" rel="noopener" class="doc-link">{{ detailTransfer.attachment_name || $t('common.document', 'Document') }}</a></p>
           <p v-if="formError" class="sm-error">{{ formError }}</p>
           <div class="table-scroll">
             <table class="sm-table">
@@ -338,6 +340,7 @@ const form = reactive({
   notes: '',
   items: [],
 })
+const attachmentFile = ref(null)
 
 /** Items are read from the transfer's source shelf, not hotel-wide stock. */
 const formShelfId = computed(() => {
@@ -527,10 +530,12 @@ function openCreate() {
     notes: '',
     items: [emptyLine()],
   })
+  attachmentFile.value = null
   formError.value = ''
   showForm.value = true
   loadItems()
 }
+function onAttachmentChange(event) { attachmentFile.value = event.target.files?.[0] || null }
 
 function openDetail(tr) {
   formError.value = ''
@@ -552,19 +557,25 @@ async function save(send = true) {
     formError.value = t('storeManager.transfers.quantityRequired')
     return
   }
-  const payload = {
-    from_outlet_id: form.from_outlet_id,
-    to_outlet_id: form.to_outlet_id,
-    business_date: businessDate.value,
-    notes: form.notes,
-    send,
-    items: lines.map((line) => ({ item_id: line.item_id, quantity: baseQuantity(line) })),
+  const buildPayload = (sendFlag) => {
+    const fd = new FormData()
+    fd.append('from_outlet_id', form.from_outlet_id)
+    fd.append('to_outlet_id', form.to_outlet_id)
+    fd.append('business_date', businessDate.value)
+    if (form.notes) fd.append('notes', form.notes)
+    fd.append('send', sendFlag ? '1' : '0')
+    lines.forEach((line, i) => {
+      fd.append(`items[${i}][item_id]`, line.item_id)
+      fd.append(`items[${i}][quantity]`, String(baseQuantity(line)))
+    })
+    if (attachmentFile.value) fd.append('attachment', attachmentFile.value)
+    return fd
   }
 
   if (!send) {
     saving.value = true
     try {
-      await inventoryOpsApi.storeTransfer(payload)
+      await inventoryOpsApi.storeTransfer(buildPayload(false))
       showForm.value = false
       await load()
     } catch (e) { formError.value = e.response?.data?.message || t('common.error') } finally { saving.value = false }
@@ -574,7 +585,7 @@ async function save(send = true) {
   // Sending changes stock on both shelves, so show a receipt-style check first.
   confirmSend.value = {
     mode: 'create',
-    payload,
+    payload: buildPayload(true),
     number: null,
     from: outletName(form.from_outlet_id),
     to: outletName(form.to_outlet_id),
