@@ -12,13 +12,13 @@
     <aside class="pos-sidebar">
       <router-link :to="{ name: 'cashier-dine-in' }" class="pos-brand">
         <img src="/MRK_logo_transparent.png" alt="MRK Hotels" class="pos-brand-logo" />
-        <span class="pos-brand-text" v-show="!sidebarCollapsed"><strong>MRK</strong> {{ $t('cashier.panelTitle')
+        <span class="pos-brand-text" v-show="!sidebarCollapsed || mobileOpen"><strong>MRK</strong> {{ $t('cashier.panelTitle')
           }}</span>
       </router-link>
 
       <nav class="pos-nav">
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('ordering') }"
-          @click="toggleGroup('ordering')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('ordering')">
+          @click="toggleGroup('ordering')" v-show="!sidebarCollapsed || mobileOpen" :aria-expanded="isOpen('ordering')">
           {{ $t('cashier.nav.ordering') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
@@ -27,7 +27,7 @@
             <router-link v-for="item in orderingNav" :key="item.to" :to="item.to" class="pos-nav-link"
               :class="{ active: isActive(item.to) }" :title="$t(item.labelKey)" @click="mobileOpen = false">
               <i :class="item.icon" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t(item.labelKey) }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t(item.labelKey) }}</span>
             </router-link>
           </div>
         </div>
@@ -36,24 +36,24 @@
           :class="{ active: isActive('/cashier/requisitions') }" @click="mobileOpen = false"
           :title="$t('cashier.nav.requisitions')">
           <i class="fas fa-file-signature" aria-hidden="true"></i>
-          <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.requisitions') }}</span>
+          <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.requisitions') }}</span>
         </router-link>
 
         <router-link :to="{ name: 'cashier-order-summary' }" class="pos-nav-link"
           :class="{ active: isActive('/cashier/order-summary') }" @click="mobileOpen = false"
           :title="$t('cashier.nav.orderSummary')">
           <i class="fas fa-list-ul" aria-hidden="true"></i>
-          <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.orderSummary') }}</span>
+          <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.orderSummary') }}</span>
         </router-link>
 
         <router-link :to="{ name: 'cashier-sales' }" class="pos-nav-link"
           :class="{ active: isActive('/cashier/sales') }" @click="mobileOpen = false" :title="$t('cashier.nav.sales')">
           <i class="fas fa-receipt" aria-hidden="true"></i>
-          <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.sales') }}</span>
+          <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.sales') }}</span>
         </router-link>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('reports') }"
-          @click="toggleGroup('reports')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('reports')">
+          @click="toggleGroup('reports')" v-show="!sidebarCollapsed || mobileOpen" :aria-expanded="isOpen('reports')">
           {{ $t('cashier.nav.reports') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
@@ -63,19 +63,19 @@
               :class="{ active: isActive('/cashier/reports') }" @click="mobileOpen = false"
               :title="$t('cashier.nav.summaryReport')">
               <i class="fas fa-chart-simple" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.summaryReport') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.summaryReport') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-pos-reports' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/pos-report-browser') }" @click="mobileOpen = false"
               :title="$t('cashier.nav.posReports')">
               <i class="fas fa-utensils" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.posReports') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.posReports') }}</span>
             </router-link>
           </div>
         </div>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('manager') }"
-          @click="toggleGroup('manager')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('manager')">
+          @click="toggleGroup('manager')" v-show="!sidebarCollapsed || mobileOpen" :aria-expanded="isOpen('manager')">
           {{ $t('cashier.nav.managerGroup') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
@@ -84,43 +84,43 @@
             <router-link :to="{ name: 'cashier-item-lookup' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/item-lookup') }" @click="mobileOpen = false">
               <i class="fas fa-book-open" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.itemLookup') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.itemLookup') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-ingredients' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/ingredients') }" @click="mobileOpen = false">
               <i class="fas fa-flask" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.ingredients') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.ingredients') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-shift-manager' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/shift-manager') }" @click="mobileOpen = false">
               <i class="fas fa-cash-register" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.shiftManager') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.shiftManager') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-day-close' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/day-close') }" @click="mobileOpen = false">
               <i class="fas fa-calendar-check" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.dayClose') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.dayClose') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-transaction-lock' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/transaction-lock') }" @click="mobileOpen = false">
               <i class="fas fa-lock" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.transactionLock') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.transactionLock') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-account-lookup' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/account-lookup') }" @click="mobileOpen = false">
               <i class="fas fa-users" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.accountLookup') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.accountLookup') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-drivers' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/drivers') }" @click="mobileOpen = false">
               <i class="fas fa-id-card" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.drivers') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.drivers') }}</span>
             </router-link>
           </div>
         </div>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('inventory') }"
-          @click="toggleGroup('inventory')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('inventory')">
+          @click="toggleGroup('inventory')" v-show="!sidebarCollapsed || mobileOpen" :aria-expanded="isOpen('inventory')">
           {{ $t('cashier.nav.inventoryGroup') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
@@ -129,28 +129,28 @@
             <router-link :to="{ name: 'cashier-low-stock' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/inventory/low-stock') }" @click="mobileOpen = false">
               <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.lowStock') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.lowStock') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-stock-transfers' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/inventory/transfers') }" @click="mobileOpen = false">
               <i class="fas fa-right-left" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.stockTransfers') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.stockTransfers') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-stock-counts' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/inventory/stock-counts') }" @click="mobileOpen = false">
               <i class="fas fa-clipboard-list" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.stockCounts') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.stockCounts') }}</span>
             </router-link>
             <router-link :to="{ name: 'cashier-stock-adjust' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/inventory/stock-adjust') }" @click="mobileOpen = false">
               <i class="fas fa-sliders" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.stockAdjust') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.stockAdjust') }}</span>
             </router-link>
           </div>
         </div>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('printer') }"
-          @click="toggleGroup('printer')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('printer')">
+          @click="toggleGroup('printer')" v-show="!sidebarCollapsed || mobileOpen" :aria-expanded="isOpen('printer')">
           {{ $t('cashier.nav.printerGroup') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
@@ -159,13 +159,13 @@
             <router-link :to="{ name: 'cashier-printer' }" class="pos-nav-link"
               :class="{ active: isActive('/cashier/printer') }" @click="mobileOpen = false">
               <i class="fas fa-print" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.printer') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.printer') }}</span>
             </router-link>
           </div>
         </div>
 
         <button type="button" class="pos-nav-heading pos-group" :class="{ open: isOpen('comm') }"
-          @click="toggleGroup('comm')" v-show="!sidebarCollapsed" :aria-expanded="isOpen('comm')">
+          @click="toggleGroup('comm')" v-show="!sidebarCollapsed || mobileOpen" :aria-expanded="isOpen('comm')">
           {{ $t('cashier.nav.communication') }}
           <i class="fas fa-chevron-down pos-chevron" aria-hidden="true"></i>
         </button>
@@ -175,13 +175,13 @@
               :class="{ active: isActive('/app/messages') }" @click="mobileOpen = false"
               :title="$t('cashier.nav.messages')">
               <i class="fas fa-comments" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.messages') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.messages') }}</span>
             </router-link>
             <router-link :to="{ name: 'hotel-statuses' }" class="pos-nav-link"
               :class="{ active: isActive('/app/statuses') }" @click="mobileOpen = false"
               :title="$t('cashier.nav.statuses')">
               <i class="fas fa-circle-dot" aria-hidden="true"></i>
-              <span v-show="!sidebarCollapsed">{{ $t('cashier.nav.statuses') }}</span>
+              <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.nav.statuses') }}</span>
             </router-link>
           </div>
         </div>
@@ -190,11 +190,11 @@
       <div class="pos-sidebar-footer">
         <button @click="switchOutlet" class="pos-nav-link">
           <i class="fas fa-right-left" aria-hidden="true"></i>
-          <span v-show="!sidebarCollapsed">{{ $t('cashier.topbar.switchOutlet') }}</span>
+          <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('cashier.topbar.switchOutlet') }}</span>
         </button>
         <button @click="handleLogout" class="pos-nav-link pos-logout">
           <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
-          <span v-show="!sidebarCollapsed">{{ $t('common.logout') }}</span>
+          <span v-show="!sidebarCollapsed || mobileOpen">{{ $t('common.logout') }}</span>
         </button>
       </div>
     </aside>
@@ -1795,6 +1795,14 @@ html[data-theme='dark'] .sm-lang-btn.active {
   .collapsed .pos-brand {
     justify-content: flex-start;
     padding-inline: 16px;
+  }
+
+  .collapsed .pos-nav-heading {
+    display: flex;
+  }
+
+  .collapsed .pos-sidebar span {
+    display: inline;
   }
 
   .pos-backdrop {
