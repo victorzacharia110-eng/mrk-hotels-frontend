@@ -38,3 +38,9 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Cache favicon (versioned via query string when changed).
+[[headers]]
+  for = "/mrk.jpeg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, immutable"
