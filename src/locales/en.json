@@ -6177,7 +6177,7 @@
       "actions": "Actions",
       "amount": "Amount",
       "blockedHint": "Some orders are still running and must be settled first.",
-      "alreadyClosedHint": "This business date is already closed. The night audit has advanced the working date, so there is nothing left to close.",
+      "alreadyClosedHint": "This business date is already closed. The next cashier/bar business date is now open, so there is nothing left to close.",
       "blockingCount": "Blocking orders",
       "blockingHint": "Settlement is done on the Order Summary page. These must be settled/voided before closing.",
       "openSummary": "Order Summary",
